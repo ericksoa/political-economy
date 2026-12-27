@@ -1,0 +1,67 @@
+# Work map
+
+The [live issue list](https://github.com/ericksoa/political-economy/issues?q=is%3Aissue) records progress. Each issue defines evidence for completion and has links to its prerequisites. The milestones can overlap. Game observation can proceed independently of the historical study once the PC is available.
+
+## [01 · Establish the research baseline](https://github.com/ericksoa/political-economy/milestone/1)
+
+Define the claim, rival explanations, measures and disconfirming results. Reconcile a small example by hand and with the approved standalone checks. Exit when each fixture balances, deliberate errors are detected, and an empirical validation plan identifies required evidence and limits.
+
+| Work item | Depends on |
+|---|---|
+| [#1 Define the research question and rival political economy mechanisms](https://github.com/ericksoa/political-economy/issues/1) | Independent |
+| [#2 Reconcile one factory, five deposit accounts, a bank and a public budget](https://github.com/ericksoa/political-economy/issues/2) | Independent |
+| [#3 Map real-world benchmarks to claims and define how claims can fail](https://github.com/ericksoa/political-economy/issues/3) | Independent |
+
+## [02 · Specify experiments and institutions](https://github.com/ericksoa/political-economy/milestone/2)
+
+Separate assumptions about production, ownership, credit, housing and political participation. Specify an intervention, comparison population, timing, outcome and rejection condition for each. Obtain human approval for any model rule or technical commitment before implementation.
+
+| Work item | Depends on |
+|---|---|
+| [#4 Choose a historical setting and preregister the first comparison](https://github.com/ericksoa/political-economy/issues/4) | [#1](https://github.com/ericksoa/political-economy/issues/1), [#3](https://github.com/ericksoa/political-economy/issues/3) |
+| [#5 Complete the accounting boundary for housing, production, credit and outside trade](https://github.com/ericksoa/political-economy/issues/5) | [#2](https://github.com/ericksoa/political-economy/issues/2) |
+| [#6 Specify the ownership and automation comparisons without assuming a winner](https://github.com/ericksoa/political-economy/issues/6) | [#1](https://github.com/ericksoa/political-economy/issues/1), [#2](https://github.com/ericksoa/political-economy/issues/2) |
+| [#7 Trace a contested relief proposal from eligibility to disbursement](https://github.com/ericksoa/political-economy/issues/7) | [#1](https://github.com/ericksoa/political-economy/issues/1), [#2](https://github.com/ericksoa/political-economy/issues/2) |
+
+## [03 · Test individual agency in Cities II](https://github.com/ericksoa/political-economy/milestone/3)
+
+Distinguish game-side observation from causal influence. Establish stable identity, compare repeated control runs, verify purchases and test an agent choice. Exit with a measured capability report, including unavailable evidence and rejected actions.
+
+| Work item | Depends on |
+|---|---|
+| [#8 Establish a repeatable resident observation baseline on the Windows PC](https://github.com/ericksoa/political-economy/issues/8) | Independent |
+| [#9 Test whether a purchase decision causes a matching economic transaction](https://github.com/ericksoa/political-economy/issues/9) | [#2](https://github.com/ericksoa/political-economy/issues/2), [#8](https://github.com/ericksoa/political-economy/issues/8) |
+| [#10 Measure what an autonomous decision adds beyond a fixed rule](https://github.com/ericksoa/political-economy/issues/10) | [#8](https://github.com/ericksoa/political-economy/issues/8), [#9](https://github.com/ericksoa/political-economy/issues/9) |
+
+## [04 · Connect residents to political outcomes](https://github.com/ericksoa/political-economy/milestone/4)
+
+Trace a shock from a worker to a firm, neighborhood, ballot and funded policy. Demonstrate that a web observer can detect a mistaken or missing claim. Keep the economics, game and display authority choices open until approved.
+
+| Work item | Depends on |
+|---|---|
+| [#11 Trace a worker cohort through the first funded policy experiment](https://github.com/ericksoa/political-economy/issues/11) | [#4](https://github.com/ericksoa/political-economy/issues/4), [#5](https://github.com/ericksoa/political-economy/issues/5), [#6](https://github.com/ericksoa/political-economy/issues/6), [#7](https://github.com/ericksoa/political-economy/issues/7), [#9](https://github.com/ericksoa/political-economy/issues/9) |
+| [#12 Audit the web observatory against one resident and a whole district](https://github.com/ericksoa/political-economy/issues/12) | [#7](https://github.com/ericksoa/political-economy/issues/7), [#8](https://github.com/ericksoa/political-economy/issues/8), [#11](https://github.com/ericksoa/political-economy/issues/11) |
+| [#13 Evaluate prediction and causal limits against untouched evidence](https://github.com/ericksoa/political-economy/issues/13) | [#4](https://github.com/ericksoa/political-economy/issues/4), [#11](https://github.com/ericksoa/political-economy/issues/11) |
+
+## [05 · Measure five-million-person feasibility](https://github.com/ericksoa/political-economy/milestone/5)
+
+Measure distinct population, visible movement, decisions, memory, elapsed time and fidelity separately. Exit with a defensible capacity range and explicit limits under measured hardware configurations. A negative feasibility result counts.
+
+| Work item | Depends on |
+|---|---|
+| [#14 Benchmark distinct population, visible movement and decision throughput](https://github.com/ericksoa/political-economy/issues/14) | [#8](https://github.com/ericksoa/political-economy/issues/8), [#10](https://github.com/ericksoa/political-economy/issues/10) |
+| [#15 Bound the five-million-person claim and its scientific cost](https://github.com/ericksoa/political-economy/issues/15) | [#12](https://github.com/ericksoa/political-economy/issues/12), [#13](https://github.com/ericksoa/political-economy/issues/13), [#14](https://github.com/ericksoa/political-economy/issues/14) |
+
+## Decisions that change the meaning of the results
+
+| Decision for the human | Alternatives and consequences |
+|---|---|
+| Geographic and historical scope | A specific place can anchor institutions and validation. A fictional comparison can isolate mechanisms but cannot establish a forecast for a real city. The [two historical rehearsals](validation.md#two-possible-historical-rehearsals) test different parts of the problem. |
+| Authority over transactions | Game settlement inherits game rules and blind spots. Independent settlement needs its own calibration. Dividing responsibility by activity risks paying twice or losing a transaction. |
+| Population and observation | Native residents, a separately represented population, and weighted samples support different claims about individual trajectories. A large estimate alone does not establish observable lives. |
+| Institutions | Ownership of claims versus control of a firm, eligibility, representation, credit limits and who bears default all change the interpretation of a result. |
+| Agency and time | Fixed rules, stochastic behavior and model-driven choices have different costs and reproducibility. Pausing for a decision or accepting a late answer changes the opportunity set. |
+| Visibility | A private researcher may need an audit trail far beyond what a resident can know. Exposing it to participants can invalidate a test of information, bargaining or elections. |
+| Execution | Any runtime, framework, data or storage model, interface, dependency, deployment, access rule or change of responsibility needs explicit approval for its exact scope. |
+
+Record each approval with its scope and the research question it serves. The authorization for the standalone arithmetic exercises does not cover a simulation engine. Nothing in this plan authorizes connecting to a personal device, publishing a portal or spending compute budget.

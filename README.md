@@ -1,0 +1,50 @@
+# Political economy in a city of five million
+
+*A private research project exploring how to follow one resident through Cities: Skylines II and test competing explanations of what happens to an entire city.*
+
+A factory installs a machine. Output rises, the evening shift gets shorter and the price of the product falls. Who gets the gains? A researcher should be able to follow a worker home, inspect what changed in the household budget, and find out whether people in similar circumstances turned out to vote. Then they should be able to return to the same starting city and change one condition.
+
+**Current result.** Four fictional factory cases reconcile by hand and in eight standalone Python tests. The game integration, agent population, economic simulation, elections and web observatory are research goals. No in-game experiment or five-million-person benchmark has run.
+
+## Start with a result you can check
+
+Read [the factory accounts](docs/factory.md) and run the checks from the repository root with Python 3. They use only the standard library.
+
+```sh
+python3 -B test_factory.py
+```
+
+In the example, output per paid hour rises 60%. Workers lose $100 of pay and save $80 on the same basket of goods. They end with $20 less cash. At posted prices their cash is equivalent to 40 units, up from 36.7. Only 30 units remain in stock, up from 10. The answer to “Are they better off?” depends on what happens to rent, debt, employment and the rest of the basket.
+
+Giving workers $50 of dividends raises their balance. But if they would also have received $50 without automation, it changes their loss from automation by **zero**. The [missing comparison](docs/experiment.md#a-comparison-that-can-reveal-an-interaction) explains why a better outcome in one branch can mislead.
+
+## Research charter
+
+The aim is to study how production, ownership, prices and political power interact over time. The long-run target is a population of five million with enough continuity to distinguish job loss from migration, a visit from a sale, and a campaign promise from a paid benefit.
+
+| Researcher's question | Where to look |
+|---|---|
+| Which theories disagree, and what observation could change our minds? | [Smith, Ricardo, Marx, Keynes, Friedman, Hayek, Fair and Ostrom](docs/theories.md) |
+| What changes across branches? How could citizens change the rules? | [Automation, ownership and the ballot](docs/experiment.md) |
+| Who acquired an asset, who owes money and where did the cash go? | [Factory balances](docs/factory.md) and [rent, default and external trade](docs/boundaries.md) |
+| Can we follow a particular person and influence a real purchase? | [Evidence from Cities II and a proposed PC trial](docs/city-and-scale.md) |
+| What could an observer see and challenge? | [Street, household and city views, with possible NemoClaw roles](docs/observatory.md) |
+| What would make a result credible outside the simulation? | [Empirical benchmarks, controls and failure criteria](docs/validation.md) |
+
+### What would count as progress?
+
+1. **Arithmetic.** Find a missing counterparty, an unfunded payment or a wrongly credited household even when a citywide total looks right.
+2. **Agency.** Show that a decision changed an identifiable outcome relative to repeated controls. A rendered journey alone establishes movement.
+3. **Political consequences.** Trace a material change through information, participation, collective choice, funding and subsequent action. Show who lost and who was excluded.
+4. **External evidence.** Compare a predeclared prediction with held-out observations and simpler explanations. Preserve failed predictions and unresolved disagreements.
+5. **Scale.** Report unique people, actual game residents, visible movement, decision throughput and simulated time per wall hour separately. Quantify how scale changes coverage and conclusions.
+
+The [five milestones](https://github.com/ericksoa/political-economy/milestones) and [work map](docs/work.md) connect these tests to individual issues, dependencies and evidence. Work on economic examples and empirical design can proceed independently of access to the Windows PC.
+
+### Decisions still belonging to the researcher
+
+Two very different studies could show a worker buying groceries. In one, the game settles the purchase and the experiment verifies it. In another, a separate economic experiment settles it and the city depicts the trip. A division of responsibility by activity is also conceivable. Each supports different claims and creates different opportunities to count a transaction twice. The same question applies to employment, credit, ownership and elections.
+
+No system boundary, population representation, economic institution, deployment, simulation language or web technology has been selected. The owner approved Python 3 standard-library checks for the fixed accounting examples only. Every architectural choice requires direct human approval before implementation, including temporary experiments, dependencies, security, data models and interfaces. A proposal or issue is not approval.
+
+This repository is private. Keep personal connection details, game binaries, private keys, raw saves and restricted datasets out of the research materials.
