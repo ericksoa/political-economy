@@ -2,7 +2,7 @@
 
 A researcher moves one control. Tomorrow, four of six expected food deliveries to the east district will fail. The researcher never chooses a household, orders a truck, fixes a price or tells anyone how to vote. The proposed demonstration follows the city's response and lets the viewer discover who went without food.
 
-This is a fictional storyboard with hand-calculated expectations. It is a proposal to evaluate before building. It has no live agents, web deployment, game data or game automation. The [spending plan](budget.md) separates the cost of building it from the cost of running it.
+The [offline experiment](../food-shock.html) implements the fictional cases below. The [rehearsal record](rehearsal.md) compares the hand calculations with what the browser showed. There are no live agents, web deployment, game data or game automation. The [spending plan](budget.md) separates the cost of building it from the cost of running it.
 
 ## A 90-second storyboard
 
@@ -16,13 +16,13 @@ The times describe a viewer walking through completed histories. A live run coul
 | 55–75 s | Inspect the second day's decision, payment and delivery separately. | Trace the ration from the outside supplier to the public purchase and confirmed delivery. A message promising relief is insufficient. |
 | 75–90 s | Return to the city and ask what the food purchase displaced. | Report unmet need, who bore it, public cash and the competing service. Mark electoral effects unknown until a later study actually observes them. |
 
-The first version of this exercise fits on paper. Pause just after the food order. Ask the reader whether B-04 ate and what proof would change their answer. A correct answer must allow for failed delivery. A later web view could show experimental histories side by side, with a clearly labeled jump to a live camera when a resident can be identified in the running game. A missing game counterpart remains visible as a gap.
+The first version of this exercise fits on paper. Pause just after the food order. Ask whether B-04 received a ration and what evidence would change the answer. An order can fail. Even a confirmed receipt leaves consumption unknown. A later web view could show experimental histories side by side, with a clearly labeled jump to a live camera when a resident can be identified in the running game. A missing game counterpart remains visible as a gap.
 
 ## The arithmetic a reader can challenge
 
 There are six households in each of two districts, A and B. For this small exercise each household represents one adult who needs one ration per day. No carryover or substitute purchases are available. Normal deliveries are prepaid. Day 2 opens with $12 in public cash, of which $6 is already committed elsewhere. The remaining $6 can fund three emergency rations at $2 each or a $6 bus repair. Funds unused on day 2 remain available for the repair on day 3.
 
-In the disrupted case only two normal rations reach B, down from six. A still receives six. A possible comparison rule would purchase as many of the missing units as verified supply and the free budget allow. The outside seller can deliver up to three extra rations that day. In the fixed-policy comparison the office cannot reallocate the bus money. These conditions are illustrative, including the assumed scarcity and delivery timing. An office that knows the disruption in advance would answer a different question.
+In the disrupted case only two normal rations reach B, down from six. A still receives six. The example office orders as many missing units as its purchasing limit and the free budget allow. It learns of any failure after ordering and pays only on delivery. The outside seller can deliver up to three extra rations that day. In the fixed-policy comparison the office cannot reallocate the bus money. These conditions are illustrative, including the assumed scarcity and delivery timing. An office that knows the disruption in advance would answer a different question.
 
 | Day 2 | Ordinary rations | Emergency deliveries | Unmet households | Cash after food | Bus repair affordable? |
 |---|---:|---:|---:|---:|---|
@@ -31,7 +31,7 @@ In the disrupted case only two normal rations reach B, down from six. A still re
 | Disruption, fixed policy | 8 | 0 | 4 | $12 | Yes |
 | Disruption, discretion with the example rule | 8 | 3 | 1 | $6 | No |
 
-Every row must account for twelve needs. In the last row the city pays $6, the outside seller receives $6, its stock falls by three units and three households get one unit each. Reduced unmet need costs $2 per additional household served. The lost repair option matters. A service that remains affordable has not necessarily been delivered. On day 3 normal supply resumes. The prior missed meal and any actual repair remain part of the history.
+Every row must account for twelve needs. In the last row the city pays $6, the outside seller receives $6, its stock falls by three units and three households get one unit each. Reduced unmet need costs $2 per additional household served. The lost repair option matters. A service that remains affordable has not necessarily been delivered. On day 3 normal supply resumes. The day 2 shortfall remains part of the history. No actual repair is simulated.
 
 The shock adds four unmet needs under the fixed policy and one under the illustrative rule. The difference is **three avoided shortfalls**. This follows from the assumptions. It provides a known answer for testing, without establishing that an autonomous mayor works or that people will act this way.
 

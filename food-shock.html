@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>The missing shipment · Civic Observatory</title>
+<style>
+:root{--ink:#192e35;--dim:#51656b;--paper:#f4f5f0;--line:#d8dfdb;--blue:#284eac;--teal:#076754;--rust:#b34826;--gold:#946111;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}button,select,input{font:inherit;color:inherit}button,select,summary{cursor:pointer}button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 12px;font-size:13px;font-weight:600;transition:background .15s}
+button:hover,summary:hover{background:#ecf0f2}button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid #395fca;outline-offset:3px}
+.wrap{max-width:1350px;margin:auto;padding-inline:clamp(18px,4.3vw,64px)}
+.mast{border-bottom:1px solid var(--line);background:#fff}
+.bar,.flex,.brand,.tools,.labels,.key,.stage-buttons,.toggle,.option,.metric,.pill{display:flex;align-items:center}
+.bar,.spread{justify-content:space-between;gap:12px}
+.bar{height:62px}.brand{font-size:17px;letter-spacing:-.55px;font-weight:700;gap:10px}
+.brand svg{width:31px;height:31px}.tools{gap:12px}.tools button{display:flex;gap:7px;align-items:center}
+.chip{font-size:12px;color:var(--dim);display:inline-flex;align-items:center;gap:7px}
+.chip:before,.dot{content:"";display:inline-block;width:7px;height:7px;background:#6d827e;border-radius:50%}
+.dot{background:#108464}.failed .dot{background:var(--rust)}
+.intro{margin:25px 0 20px;align-items:flex-end;flex-wrap:wrap}
+.upper{font:600 11px/1.4 var(--mono);letter-spacing:1.3px;text-transform:uppercase;color:var(--dim)}
+.intro .upper{color:var(--blue)}
+h1{font:normal clamp(35px,3.7vw,52px)/1.1 Georgia,'Times New Roman',serif;letter-spacing:-1.9px;margin:5px 0 7px}
+.dek{font-size:15px;color:var(--dim)}
+.primary{color:#fff;background:var(--blue);padding:11px 19px;border:1px solid var(--blue);display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;font-size:14px}
+.primary:hover{background:#183880}.primary svg{width:14px;height:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 3px #18382c05;overflow:hidden}
+.settings{display:grid;grid-template-columns:1.28fr 1fr 1fr auto;align-items:center;padding:15px 19px;gap:24px}
+.option{gap:12px;flex-wrap:wrap;justify-content:space-between;font-size:13px;font-weight:600;min-width:0}
+.optname{display:block;font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin-bottom:7px}
+input[type=range]{accent-color:var(--blue);margin:0;cursor:pointer;width:100%;min-width:40px}
+#loss{flex:1;min-width:64px}output{font-weight:650;min-width:46px;text-align:right;font-size:15px}
+.toggle{gap:3px;border-radius:9px;padding:3px;background:#eff2f2}
+.toggle button{flex:1;border-radius:7px;white-space:nowrap;border:1px solid transparent;color:var(--dim);background:transparent;padding:4px 8px;min-height:30px}
+.toggle button:hover{background:#f7f9f9}
+.toggle button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #0f2e3516;color:var(--blue);border-color:#d9dfe6}
+#reset{align-self:end;padding:7px 10px;min-height:36px}
+.stage{padding:13px 0 3px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.clock{font:12px var(--mono);color:var(--dim)}
+.stage-buttons{gap:2px;justify-content:space-between;margin-bottom:10px}
+.stage-buttons button{font-size:12px;background:transparent;border:none;padding:4px 7px;color:var(--dim)}
+.stage-buttons button[aria-current="step"]{color:var(--blue);background:#e0e8fa}
+.stage-buttons button:hover{color:var(--blue);text-decoration:underline}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.branchhead{padding:15px 19px 12px;gap:9px}
+h2{font-size:19px;letter-spacing:-.5px;line-height:1.25}
+.branchhead h2{display:flex;align-items:center;gap:10px}
+.branchhead small{font-size:12px;line-height:1.3;color:var(--dim);font-weight:500;display:block;margin-top:5px}
+.tag{font:600 11px var(--mono);letter-spacing:.3px;border-radius:5px;background:#e8eef2;color:#3c5666;padding:4px 6px}
+#response .tag{color:#056555;background:#d9f2e6}
+.land{position:relative;isolation:isolate;background:#e6ebdd;border-block:1px solid #0001}
+.land svg.map{display:block;width:100%;height:auto}
+.home{padding:0;position:absolute;transform:translate(-50%,-50%);height:36%;width:13.7%;background:transparent;border:0;border-radius:12px}
+.home:hover{background:#ffffff4f}.home:focus-visible{outline-offset:-4px}
+.home .signal{position:absolute;left:50%;top:1%;transform:translate(-50%,-20%);box-shadow:0 1px 3px #1b322f42}
+.signal{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:white;background:#486b7d;border:2px solid white;font:bold 13px/1 Arial}
+.signal.miss{background:#c44e25}.signal.rescue{background:#007c60}.signal.wait{background:#96641b}
+.home .code{position:absolute;bottom:0;left:50%;transform:translate(-50%,15%);padding:2px 6px;border-radius:5px;background:#17313a;color:#fff;font:600 11px var(--mono);line-height:1.2;white-space:nowrap;display:none}
+.home:hover .code,.home:focus-visible .code,.home[aria-pressed=true] .code{display:block}
+.home[aria-pressed=true]{outline:2px solid var(--blue);outline-offset:-2px;background:#395ed917;box-shadow:inset 0 0 0 4px #ffffffb3}
+.home[aria-pressed=true] .code{background:var(--blue)}
+.metrics{padding:14px 18px;display:grid;grid-template-columns:1fr .93fr 1.02fr}
+.metric{align-items:start;gap:4px;flex-direction:column}
+.metric+.metric{border-left:1px solid var(--line);padding-left:16px}
+.metric span{color:var(--dim);font-size:12px}.metric b{font-size:25px;letter-spacing:-.9px;font-weight:650;line-height:1.16}.metric b small{font-size:14px;color:var(--dim);font-weight:500;letter-spacing:0}
+.rust{color:var(--rust)}.teal{color:var(--teal)}.gold{color:var(--gold)}
+.key{justify-content:center;gap:17px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin:10px 0 14px}
+.key .signal{width:16px;height:16px;font-size:11px;border-width:0;margin-right:5px}
+.key span{white-space:nowrap}
+.insight{border-radius:12px;padding:14px 19px;background:#1c383f;color:#fff;display:flex;gap:18px;align-items:center}
+.insight .upper{color:#abe1d4;min-width:86px;display:block}
+#cue{font-size:15px;line-height:1.5}
+.subhead{margin:24px 0 12px;flex-wrap:wrap}.subhead h2{font-size:22px}
+.selectors{display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px}
+select{border:1px solid #bccbc8;border-radius:8px;background:#fff;padding:8px 12px;font-size:14px;max-width:100%}
+.history{padding:17px 19px}.history h3{font-size:16px;margin:4px 0;letter-spacing:-.2px}
+.history p{color:var(--dim);font-size:13px}.history .upper{margin-bottom:6px}
+.history ol{list-style:none;padding:0;margin:13px 0 0;font-size:13px}
+.history li{padding:9px 0;border-top:1px solid #e9edeb;display:grid;grid-template-columns:54px 1fr;gap:8px}
+.history li span{font:12px var(--mono);color:var(--dim)}
+.detail{margin-top:18px}.detail h2{padding:16px 19px 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 19px;border-bottom:1px solid #e8eeeb;text-align:right}tr:last-child>*{border-bottom:0}
+th:first-child{text-align:left}tbody th{font-weight:500}
+thead th{color:var(--dim);font-weight:600;font-size:12px}
+tr>*:nth-child(2),tr>*:nth-child(3){width:25%}
+details{margin:18px 0 10px;font-size:14px}summary{font-weight:600;padding:16px 19px}
+details p{padding:0 19px 14px;color:var(--dim);max-width:100ch}
+footer{padding:14px 0 30px;color:var(--dim);font-size:12px}
+dialog{color:var(--ink);border:none;max-width:min(520px,92vw);padding:22px;border-radius:16px;box-shadow:0 8px 45px #17313a38}
+dialog::backdrop{background:#162e34a0}
+dialog p{color:var(--dim);margin:10px 0 14px;font-size:14px}dialog ul{padding:0;margin:8px 0 0;list-style:none}
+dialog li{font-size:14px;display:flex;gap:11px;padding:8px 0;border-top:1px solid var(--line);align-items:flex-start}
+dialog li b{font:600 12px var(--mono);padding-top:2px}
+@media(max-width:1000px){
+ .settings{gap:13px;grid-template-columns:1fr 1fr 1fr auto;padding-inline:14px}.toggle button{padding:5px 6px}
+ .metric b{font-size:21px}.metric+.metric{padding-left:10px}
+ .wrap{padding-inline:22px}.home .signal{width:17px;height:17px;font-size:11px}.home .code{font-size:10px}
+ .branchhead,.metrics{padding-inline:14px}.branchhead small{min-height:30px}
+}
+@media(max-width:790px){
+ .settings{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+ .intro{margin-top:16px}.intro .tools{width:100%}.chip{display:none}.duo{gap:10px}
+ .stage-buttons button{font-size:11px}.key{gap:7px 12px}.wrap{padding-inline:14px}
+ .branchhead h2{font-size:17px}.metric b{font-size:18px}.metrics{padding-inline:10px}
+ .metric span{font-size:11px}.brand{font-size:15px}
+ .home .code{font-size:9px;bottom:-2px}.home .signal{width:16px;height:16px;border-width:1px;font-size:11px}
+ .insight{gap:8px;align-items:flex-start;flex-direction:column}
+}
+@media(max-width:670px){
+ .duo{grid-template-columns:1fr}.branchhead small{min-height:0}
+ .intro{gap:11px}.settings{padding:12px;gap:13px}
+ .intro .tools button{flex:1;padding-inline:6px}.primary{width:auto}h1{font-size:34px}.dek{font-size:14px}
+ .bar{height:51px}.brand svg{width:25px;height:25px}
+ .tools{gap:6px}.tools button:not(.primary){padding:7px 9px;font-size:12px}
+ .stage-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+ .stage-buttons button{font-size:12px;min-height:31px}.stage{margin-top:0}
+ .metric b{font-size:22px}.metric span{font-size:12px}
+ .key{justify-content:flex-start}.selectors{width:100%;justify-content:space-between}
+ .home .signal{width:17px;height:17px}.metrics{padding:13px 15px}
+ .branchhead{padding:12px 15px}th,td{padding:9px 11px;font-size:12px}
+ .optname{font-size:10px}.toggle button{font-size:12px;min-height:31px}
+ #cue{font-size:14px}.home .code{bottom:1px}
+}
+@media(max-width:354px){.settings{grid-template-columns:1fr}.tools .dot{display:none}.tag{font-size:10px}.wrap{padding-inline:10px}.brand{font-size:14px}}
+#finish{min-height:44px;font-size:14px} #finish[hidden], .toggle[hidden], #mask[hidden]{display:none}
+#mask{color:var(--dim);background:#f4f6f6;min-height:36px;width:100%;font-size:12px}
+#mask:hover{background:#ecf0f2}
+@media(max-width:570px){.brand{font-size:14px;gap:5px}.tools button:not(.primary){font-size:11px;padding:7px 6px}#finish{font-size:13px}.tools .dot{display:none}.primary{font-size:13px;gap:5px}.settings{padding:9px;gap:12px 10px}.optname{font-size:10px;letter-spacing:.4px}.toggle button{padding-inline:4px}}
+@media(max-width:365px){.bar{gap:3px}.brand{font-size:13px}.brand svg{width:19px}.tools{gap:3px}#about{max-width:63px;line-height:1.15}.metric b{font-size:19px}}
+</style>
+
+<body>
+<header class="mast"><div class="wrap bar">
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#254cae"/><path d="M6 24V13l6-4v15zm8 0V7l5-3v20zm7 0V12l5 3v9z" fill="white"/><path d="M6 24h20" stroke="#8bdbcd" stroke-width="2"/></svg>Civic Observatory</div>
+ <div class="tools"><span class="chip">Offline · Fictional city</span><button id="showChecks"><i class="dot"></i><span id="checksLabel">Checks</span></button><button id="about">How it works</button></div>
+</div></header>
+<main class="wrap">
+ <section class="intro flex spread">
+  <div><div class="upper">Experiment 01 &nbsp;/&nbsp; Food access</div>
+  <h1>The missing shipment</h1><p class="dek">Twelve households. One supply shock. Should the city spend its bus repair money on food?</p></div>
+  <div class="tools"><button id="finish">See outcome →</button><button class="primary" id="play">Play 90s replay</button></div>
+ </section>
+ <section class="settings panel" aria-label="Experimental conditions">
+  <div><label class="optname" for="loss">East deliveries lost</label><div class="option" style="min-height:36px"><input type="range" min="0" max="6" value="4" id="loss"><output for="loss" id="lossCount">4 of 6</output></div></div>
+  <div><div class="optname" id="queueName">East queue</div><div class="toggle" role="group" aria-labelledby="queueName"><button data-queue="forward" aria-pressed="true">Normal</button><button data-queue="reverse" aria-pressed="false">Reversed</button></div></div>
+  <div><div class="optname" id="sellerName">Emergency delivery</div><button id="mask" title="Show the selected supplier condition">Reveal setting</button><div id="supply" hidden class="toggle" role="group" aria-labelledby="sellerName"><button data-supply="full" aria-pressed="true">Fulfilled</button><button data-supply="failed" aria-pressed="false">Failed</button></div></div>
+  <button id="reset">Reset</button>
+ </section>
+ <div class="stage"><span id="time" class="clock">00:00</span><input id="scrub" aria-label="Replay position in seconds" min="0" max="90" step="1" type="range" value="0"><span class="clock">01:30</span></div>
+ <nav id="steps" aria-label="Jump to a moment in the rehearsal" class="stage-buttons"></nav>
+ <div class="duo" id="compare" aria-label="Day two outcomes"></div>
+ <div class="key" aria-label="Map key">
+  <span><i class="signal">✓</i>Ordinary ration</span><span><i class="signal rescue">+</i>Emergency ration</span><span><i class="signal miss">!</i>Unserved</span><span><i class="signal wait">?</i>Unconfirmed</span>
+ </div>
+ <section class="insight" aria-live="polite" aria-atomic="true"><span class="upper" id="phase"></span><p id="cue"></p></section>
+ <div class="subhead spread flex">
+  <h2>Household explorer</h2>
+  <div class="selectors"><label for="person">Follow</label><select id="person"></select><button id="next" aria-label="Next household">Next →</button></div>
+ </div>
+ <div id="histories" class="duo" aria-live="polite"></div>
+ <section class="detail panel"><h2>Who went without a ration?</h2>
+  <table><thead><tr><th scope="col">Day 2 · unserved</th><th scope="col">Fixed budget</th><th scope="col">Emergency buying</th></tr></thead><tbody id="groups"></tbody></table>
+ </section>
+ <section class="detail panel"><h2>Follow the money</h2>
+  <table><thead><tr><th scope="col">Day 2 · public accounts</th><th scope="col">Fixed budget</th><th scope="col">Emergency buying</th></tr></thead><tbody id="ledger"></tbody></table>
+ </section>
+ <details class="panel" id="notes"><summary>Experiment rules and limitations</summary>
+  <p>Each of the twelve fictional households has one adult who needs one ration a day. West (A) and East (B) each receive six prepaid rations on day 1. On day 2, a disruption removes ordinary deliveries in East. East distributes the surviving rations in queue order. B-01 and B-02 own their homes. B-03 through B-06 rent. West tenure is unspecified.</p>
+  <p>Both cities start day 2 with $12. An unrelated commitment protects $6. The fixed budget preserves the remaining $6 for a possible bus repair. The other city orders as many missing rations as the free cash and the three-unit limit allow, at $2 each. It pays only on delivery. An order is not a receipt. The office learns of delivery failure only after placing its order. Use Reveal setting to change the supplier condition before the delivery chapter.</p>
+  <p>Day 3 brings normal food supply. The maps continue to show day 2 while the final step reports whether a $6 repair is affordable. There is no evidence that the bus was repaired, that anyone ate, or that a vote changed. Reversing the queue changes recipients without changing city totals.</p>
+  <p>This is a fictional offline calculation. All houses and streets are illustrations. Selecting a household only changes the view. The 90-second replay uses the current settings. Scrub or select a chapter to pause. There is no game connection, stream, model inference or saved history.</p>
+ </details>
+ <footer>Private rehearsal &nbsp;·&nbsp; Fictional households &nbsp;·&nbsp; All amounts in whole dollars</footer>
+</main>
+<dialog id="checks" aria-labelledby="checkTitle">
+ <div class="flex spread"><h2 id="checkTitle">Experiment checks</h2><button id="closeChecks">Close</button></div>
+ <p id="auditNote"></p><ul id="testResults"></ul>
+</dialog>
+<script>
+"use strict";
+
+
+const $ = id => document.getElementById(id);
+const all = query => [...document.querySelectorAll(query)];
+const names = ["Fixed budget", "Emergency buying"];
+const branches = ["fixed", "response"];
+const people = Array.from({length:12}, (_,i)=>`${i<6?"A":"B"}-0${i%6+1}`);
+const east = people.slice(6);
+const renters = east.slice(2);
+const steps = ["Day 1", "Shortage", "Households", "Order", "Delivery", "Day 3"];
+const statusText = {ordinary:"Ordinary ration",rescue:"Emergency ration",miss:"Unserved",wait:"Awaiting confirmation"};
+const signs = {ordinary:"✓",rescue:"+",miss:"!",wait:"?"};
+const cash = value => value == null ? "—" : `$${value}`;
+const count = (value,noun) => `${value} ${noun}${value===1?"":"s"}`;
+const money = 12, committed = 6, repair = 6, price = 2, stock = 3;
+
+// First allocate ordinary supply. The office sees the shortfall, never the future.
+function ordinary(loss, reverse) {
+  const queue = reverse ? [...east].reverse() : [...east];
+  return {
+    served: [...people.slice(0,6), ...queue.slice(0,6-loss)],
+    missing: queue.slice(6-loss)
+  };
+}
+function order(missing, allowed) {
+  return allowed ? Math.min(missing.length, stock, Math.floor((money-committed)/price)) : 0;
+}
+
+// Day 2 remains visible when the last chapter looks ahead to the repair.
+function scenario(loss, reverse, failed, allowed, step) {
+  const base = ordinary(step===0 ? 0 : loss, reverse);
+  const decided = step>=3;
+  const closed = step>=4;
+  const request = decided ? order(base.missing,allowed) : null;
+  const delivered = closed ? (failed ? 0 : request) : null;
+  const receipt = closed ? delivered * price : null;
+  const paid = closed ? receipt : null;
+  const free = closed ? money - committed - paid : null;
+  const relief = base.missing.slice(0,delivered ?? 0);
+  const waiting = allowed && !closed;
+  const states = Object.fromEntries(people.map(id => [id,
+    base.served.includes(id) ? "ordinary" :
+    relief.includes(id) ? "rescue" : waiting ? "wait" : "miss"]));
+  return {
+    states, queue:base.missing, regular:base.served.length, request, delivered,
+    receipt, paid, free, canRepair:closed ? free >= repair : null,
+    served:base.served.length + relief.length, closed, decided
+  };
+}
+function unserved(run, group) {
+  return group.filter(id=>["wait","miss"].includes(run.states[id])).length;
+}
+function audit(run) {
+  const quantities = value => Object.values(run.states).filter(s=>s===value).length;
+  return run.closed && quantities("rescue") === run.delivered &&
+    quantities("ordinary") === run.regular && run.served === run.regular + run.delivered &&
+    run.served + quantities("miss") === 12 && run.delivered <= run.request &&
+    run.request <= stock && run.request <= run.queue.length &&
+    run.paid === price * run.delivered && run.receipt === run.paid &&
+    run.free === money - committed - run.paid && run.free >= 0 &&
+    run.canRepair === (run.free>=repair);
+}
+
+// The street illustration is identical in both futures. Only its household markers change.
+function house(x,y,n) {
+  const roofs = ["#557d8a","#b17755","#577365","#64809a","#af6345","#42687c"];
+  const roof = roofs[n%6];
+  const walls = ["#fdf5dc","#f4e7ca","#f6f3df","#f7e9d7"];
+  const wall = walls[n%4];
+  const door = ["#3f635c","#865341","#344e6a"][n%3];
+  return `<g transform="translate(${x} ${y})">
+    <path d="M-20 10L12 2l23 14-28 11-25-4z" fill="#778d80" opacity=".25"/>
+    <path d="M-21 1V16L6 22L23 14V-2Z" fill="#b6b7a4"/>
+    <path d="M-21 1V16L6 22V5Z" fill="${wall}"/>
+    <path d="M6 5L15-9 23-2V14L6 22Z" fill="#cecab6"/>
+    <path d="M-24 1L-12-15L16-10L7 7z" fill="${roof}"/>
+    <path d="M16-10L26-1L23 0L15-7L7 7L4 6Z" fill="#394f50"/>
+    <path d="M-24 1L7 7" fill="none" stroke="#fffcde" stroke-width="1.5"/>
+    <path d="M-9 18V8l6 1v10" fill="${door}"/>
+    <path d="M-18 6l5 1v5l-5-1M0 10l4 1v5l-4-1M12 5l5-2v5l-5 2" fill="#54747e"/>
+    <path d="M-15-7v-10l5 1v9Z" fill="#987663"/><path d="M-15-17l3-1 4 1-2 1z" fill="#efd6b4"/>
+    <path d="M-10 19l-4 3 8 2 4-4" fill="#b7b9ae"/>
+  </g>`;
+}
+function tree(x,y,k) {
+  const shades=["#70a080","#629078","#90ac64","#48796c","#86a582"];
+  const s=[.75,.95,.8,1,.68][k%5];
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <ellipse cx="4" cy="0" rx="9" ry="3.5" fill="#35564e" opacity=".19"/>
+    <path d="M0 0v-10" stroke="#766445" stroke-width="2.8"/>
+    <ellipse cy="-12" rx="7.8" ry="10.5" fill="${shades[k%5]}"/>
+    <path d="M0-22Q-8-19-7-10Q-5-6-2-8L1-18Z" fill="#fafdb0" opacity=".25"/>
+  </g>`;
+}
+const positions=people.map((id,i)=>({
+  id,x:(i<6 ? 61 : 359) + i%3*90,y:(i%6<3 ? 61 : 162)
+}));
+function neighborhood() {
+  const road="M-6 108H610 M104-10V245 M195-10V245 M404-10V245 M495-10V245";
+  const river="M286 -10 C320 33 275 73 299 109 S290 171 313 233";
+  const lines=(path,w,c,d="")=>`<path d="${path}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${d||'none'}"/>`;
+  const lots=positions.map(({x,y},i)=>`<rect x="${x-37}" y="${y-35}" width="73" height="68" rx="6" fill="${i%3===1?'#d9e2c2':'#c7dcb9'}" stroke="#b4cba9"/>
+    <path d="M${x-7} ${y+18}l-6 5v10" fill="none" stroke="#f9efcf" stroke-width="7"/>
+    <path d="M${x+30} ${y-26}v48h-14" fill="none" stroke="#9aba98" stroke-dasharray="2 2" stroke-width="2.5"/>
+    ${tree(x+23,y-16,i+3)}${tree(x-28,y-3,i)}${tree(x+27,y+25,i+6)}
+    ${house(x,y,i)}${tree(x-27,y+25,i+1)}`).join('');
+  const woods = Array.from({length:31},(_,i)=>{
+    const x=i%2 ? 4+(i%4)*4 : 596-(i%6)*2;
+    const y=12+(i*31)%212;
+    return y>94&&y<134?"":tree(x,y,i);
+  }).join("");
+  return `<svg aria-hidden="true" class="map" viewBox="0 0 600 220">
+    <rect width="600" height="220" fill="#e0e8d1"/>
+    <path d="M0 0H600V220H0Z" fill="#d3e3c9"/>
+    ${lines(river,49,'#aecba9')}${lines(river,39,'#a6d1dd')}${lines(river,30,'#91c3d0')}
+    ${lines(river,1.2,'#d3eff1','17 28')}
+    <path d="M289 57l6-1m6-17 5-2m-1 116 8 1m-12 33 5 1m-9-107 8 1" fill="none" stroke="#e5f6f0" stroke-width="1.4"/>
+    ${lines(road,23,"#e9e9d7")}${lines(road,15,"#a4b6b6")}${lines(road,12,"#b6c4c3")}${lines(road,1.3,"#faf8e5","7 6")}
+    <path d="M271 98h58m-58 20h58" stroke="#687f82" stroke-width="3"/><path d="M271 96h57m-56 20h56" stroke="white" stroke-width="1.4"/>
+    ${woods}${lots}
+    <g fill="#476166" style="font:700 10px -apple-system,BlinkMacSystemFont,Arial;letter-spacing:2.5px" text-anchor="middle">
+    <rect x="71" y="2" width="148" height="18" rx="6" fill="#fafbf2" opacity=".89"/><text x="145" y="15">A · WEST</text>
+    <rect x="380" y="2" width="140" height="18" rx="6" fill="#fafbf2" opacity=".89"/><text x="450" y="15">B · EAST</text></g>
+    <g transform="translate(142 102)"><rect x="1" y="2" width="28" height="12" rx="3" fill="#546c72" opacity=".4"/><rect width="28" height="11" rx="3" fill="#f3c76c" stroke="#8d7047"/><path d="M3 7h21v3H3zm19-5h3v5h-3z" fill="#465862"/><path d="M8 7v3m6-3v3m5-3v3" stroke="#e3b35b"/></g>
+    <path d="M28 208h220m112 0h216" stroke="#c0d5b5" stroke-width="9" stroke-linecap="round"/>
+  </svg>`;
+}
+function buildBranch(allowed) {
+  const name=branches[+allowed];
+  const homes=positions.map(({id,x,y})=>`<button data-person="${id}" class="home" style="left:${x/6}%;top:${y/2.2}%">
+    <span class="signal"></span><span class="code">${id}</span></button>`).join('');
+  return `<section class="panel" id="${name}">
+    <header class="branchhead"><h2><span class="tag">${allowed?"02":"01"}</span>${names[+allowed]}</h2>
+    <small>${allowed?"Buy up to three missing rations from the free budget.":"Keep the full $6 available for tomorrow’s bus repair."}</small></header>
+    <div class="land">${neighborhood()}${homes}</div>
+    <div class="metrics"></div></section>`;
+}
+
+
+let loss=4, reverse=false, failed=false, selected="B-04", seconds=0;
+let playing=false, frame, started;
+const chapter=()=>Math.min(5,Math.floor(seconds/15));
+function moment(step, left, right) {
+  const who = selected;
+  const total = count(left.queue.length,"household");
+  const freeCash = right.canRepair ? "The repair is still affordable." : `The city is ${cash(repair-right.free)} short of the repair budget.`;
+  if(step===0) return `All twelve households received a ration. Tomorrow, ${loss===0?"supply stays normal":loss===1?"one of East’s six deliveries will fail":`${loss} of East’s six deliveries will fail`}. Select any house to follow it in both futures.`;
+  if(!loss) return step<4?"All twelve households received ordinary rations. There is no shortfall to cover.":"No emergency purchase was needed. Both cities can afford the $6 repair.";
+  if(step===1) return `${loss===1?"1 delivery":`${loss} deliveries`} ${loss===1?"has":"have"} failed in East. Both cities have ${total} without a confirmed ration.`;
+  if(step===2) return left.states[who]==="ordinary"
+    ? `${who} received an ordinary ration. ${left.queue[0]} is first in line among the ${total} still without one.`
+    : `${who} missed the ordinary shipment. This household is number ${right.queue.indexOf(who)+1} in the remaining queue. Can the city help?`;
+  if(step===3) return `The city ordered ${count(right.request,"ration")} worth ${cash(price*right.request)}. Did it arrive? Payment and receipt are still unconfirmed. ${loss} of 12 households still lack a confirmed ration.`;
+  if(step===4) return right.delivered
+    ? `${count(right.delivered,"ration")} arrived. The seller received ${cash(right.receipt)}. ${unserved(right,people)===1?right.queue.at(-1)+" still has no ration.":unserved(right,people)+" of 12 households have no ration in the emergency case."}`
+    : `The emergency order failed. No extra food arrived, so the seller received $0. ${loss} of 12 households still lack a ration in each city.`;
+  return right.delivered
+    ? `${count(right.delivered,"additional household")} received food on day 2 for ${cash(right.paid)}. ${freeCash} Ordinary supply returns on day 3.`
+    : `The failed order cost $0. Both cities can still afford the repair. Normal supply returns on day 3.`;
+}
+function card(name,run,step) {
+  const box=$(name);
+  for (const btn of box.querySelectorAll(".home")) {
+    const id=btn.dataset.person;
+    const state=run.states[id];
+    const marker=btn.querySelector(".signal");
+    marker.className="signal "+state;
+    marker.textContent=signs[state];
+    btn.setAttribute("aria-pressed",String(selected===id));
+    btn.title=`${id} · ${statusText[state]}`;
+    btn.setAttribute("aria-label",`${name==="fixed"?names[0]:names[1]}, ${id}, ${statusText[state]}`);
+  }
+  const metric=(title,value,style="")=>`<div class="metric"><span>${title}</span><b class="${style}">${value}</b></div>`;
+  const day=step===0 ? 1 : 2;
+  box.querySelector(".metrics").innerHTML =
+    metric(`Day ${day} · served`,`${run.served} <small>/ 12</small>`,run.served===12?"teal":"")+
+    (step===0 ? metric("Day 2 opening",cash(money)) : step<4?metric("Ordered",run.request===null?"Pending":String(run.request)):metric("Public payment",cash(run.paid)))+
+    metric(step===0?"Repair cost":"Bus repair",step===0?cash(repair):run.closed?(run.canRepair?"Affordable":"Short "+cash(repair-run.free)):"Pending",run.closed?(run.canRepair?"teal":"rust"):step===0?"":"gold");
+}
+function groupTable(a,b,step) {
+  const row=(label,x,y)=>`<tr><th scope="row">${label}</th><td>${x}</td><td>${y}</td></tr>`;
+  $("groups").innerHTML = [["City",people],["West (A)",people.slice(0,6)],["East (B)",east],["East renters",renters],["East owners",east.slice(0,2)]].map(([label,group])=>{
+    const cells=[a,b].map(run=>step===0?"—":`${unserved(run,group)} / ${group.length}`);
+    return row(label,...cells);
+  }).join("");
+  const detail=(name,read)=>row(name,...[a,b].map(run=>step===0?"—":read(run)));
+  $("ledger").innerHTML =
+    detail("Opening cash",()=>cash(money))+
+    detail("Other commitments",()=>cash(committed))+
+    detail("Emergency order",r=>r.request==null?"—":count(r.request,"ration"))+
+    detail("Delivered",r=>r.closed?count(r.delivered,"ration"):"Unconfirmed")+
+    detail("Paid by city",r=>cash(r.paid))+
+    detail("Received by seller",r=>cash(r.receipt))+
+    detail("Closing cash",r=>r.closed?cash(money-r.paid):"—")+
+    detail("Free for bus repair",r=>cash(r.free));
+}
+function history(run,allowed,step) {
+  const id=selected;
+  const state=run.states[id];
+  const title = step===0 ? "Received on day 1" : {
+    ordinary:"Received an ordinary ration",
+    rescue:"Received emergency food",
+    miss:"No ration received",
+    wait:"No receipt yet"
+  }[state];
+  const event=(t,note)=>`<li><span>${t}</span>${note}</li>`;
+  let lines=event("Day 1","Received one prepaid ration.");
+  if(step>0) lines+=event("Day 2",state==="ordinary"?"Received one ordinary ration.":
+    `Missed the ordinary delivery. Number ${run.queue.indexOf(id)+1} in the remaining queue.`);
+  if(step>=3 && state!=="ordinary") {
+    lines+=event("Order",!allowed?"No emergency purchase permitted.":run.queue.indexOf(id)<run.request?"Included in the order. Delivery still needed.":"Outside the available order quantity.");
+  }
+  if(run.closed && state!=="ordinary") {
+    lines+=event("Close",state==="rescue"?"One emergency receipt confirmed.":allowed && run.delivered===0 && run.queue.indexOf(id)<run.request?"Delivery failed. No ration received.":"No emergency ration received.");
+  }
+  if(step===5) lines+=event("Day 3","Normal supply returns. The earlier outcome stands.");
+  return `<section class="panel history"><div class="upper">${names[+allowed]} &nbsp; / &nbsp; ${id}</div>
+    <h3 class="${state==='rescue'?'teal':state==='miss'?'rust':state==='wait'?'gold':''}">${title}</h3>
+    <p>${id[0]==="A"?"West · Tenure unspecified":`East · ${renters.includes(id)?"Renter":"Homeowner"}`} · One adult</p>
+    <ol>${lines}</ol></section>`;
+}
+function draw() {
+  const step=chapter();
+  $("supply").hidden=step<4;
+  $("mask").hidden=step>=4;
+  $("finish").textContent=step<4?"See outcome →":"Back to start";
+  const [a,b]=[false,true].map(flag=>scenario(loss,reverse,failed,flag,step));
+  card("fixed",a,step);card("response",b,step);
+  groupTable(a,b,step);
+  $("histories").innerHTML=history(a,false,step)+history(b,true,step);
+  $("phase").textContent=step===0?"Day 1 · Start":step===5?"Day 3 · Cost":`Day 2 · ${steps[step]}`;
+  $("cue").textContent=moment(step,a,b);
+  $("person").value=selected;
+  $("loss").value=loss;
+  $("lossCount").textContent=`${loss} of 6`;
+  all("[data-queue]").forEach(btn=>btn.setAttribute("aria-pressed",String(reverse===(btn.dataset.queue==="reverse"))));
+  all("[data-supply]").forEach(btn=>btn.setAttribute("aria-pressed",String(failed===(btn.dataset.supply==="failed"))));
+  all("[data-step]").forEach(btn=>btn.setAttribute("aria-current", +btn.dataset.step===step?"step":"false"));
+  showClock();
+}
+function showClock() {
+  const stamp=new Date(Math.floor(seconds)*1000).toISOString().slice(14,19);
+  $("time").textContent=stamp;
+  $("scrub").value=Math.floor(seconds);
+  $("scrub").setAttribute("aria-valuetext",`${stamp} of 01:30, ${steps[chapter()]}`);
+  $("play").innerHTML=playing ?
+    '<svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1h4v14H3zm6 0h4v14H9z"/></svg>Pause replay' :
+    `<svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1l12 7-12 7Z"/></svg>${seconds>=90||seconds===0?"Play 90s replay":"Resume replay"}`;
+}
+function pause() {
+  playing=false;
+  cancelAnimationFrame(frame);
+  showClock();
+}
+function seek(target) {
+  pause();seconds=target;draw();
+}
+function advance(now) {
+  if(!playing) return;
+  const old=chapter(), tick=Math.floor(seconds);
+  seconds=Math.min(90,Math.max(0,(now-started)/1000));
+  if(old!==chapter()) draw();
+  else if(tick!==Math.floor(seconds)) showClock();
+  if(seconds>=90) pause();
+  else frame=requestAnimationFrame(advance);
+}
+function follow(id) {
+  selected=id;
+  draw();
+}
+function initialize() {
+  $("compare").innerHTML=buildBranch(false)+buildBranch(true);
+  $("person").innerHTML=people.map(id=>`<option value="${id}">${id} · ${id[0]==="A"?"West":"East"}</option>`).join("");
+  $("steps").innerHTML=steps.map((label,i)=>`<button data-step="${i}">${label}</button>`).join("");
+  $("play").onclick=()=>{
+    if(playing) return pause();
+    if(seconds>=90) seconds=0;
+    playing=true;started=performance.now()-seconds*1000;
+    draw();frame=requestAnimationFrame(advance);
+  };
+  $("scrub").oninput=event=>seek(+event.target.value);
+  all("[data-step]").forEach(btn=>btn.onclick=()=>seek(+btn.dataset.step*15));
+  $("loss").oninput=event=>{pause();loss=+event.target.value;draw()};
+  all("[data-queue]").forEach(btn=>btn.onclick=()=>{pause();reverse=btn.dataset.queue==="reverse";draw()});
+  all("[data-supply]").forEach(btn=>btn.onclick=()=>{pause();failed=btn.dataset.supply==="failed";draw();$("supply").hidden=false;$("mask").hidden=true});
+  all(".home").forEach(btn=>btn.onclick=()=>follow(btn.dataset.person));
+  $("person").onchange=event=>follow(event.target.value);
+  $("next").onclick=()=>follow(people[(people.indexOf(selected)+1)%people.length]);
+  $("finish").onclick=()=>seek(chapter()<4?90:0);
+  $("mask").onclick=()=>{pause();$("supply").hidden=false;$("mask").hidden=true;$("supply").querySelector('[aria-pressed="true"]').focus()};
+  $("reset").onclick=()=>{loss=4;failed=reverse=false;selected="B-04";seek(0)};
+  $("showChecks").onclick=()=>{pause();check();$("checks").showModal()};
+  $("closeChecks").onclick=()=>$("checks").close();
+  $("about").onclick=()=>{
+    pause();$("notes").open=true;$("notes").scrollIntoView({block:"center"});$("notes").querySelector("summary").focus({preventScroll:true});
+  };
+  document.addEventListener("visibilitychange",()=>{if(document.hidden) pause()});
+  draw();
+  check();
+}
+
+
+function check() {
+  const results=[];
+  function test(label,fn) {
+    try {results.push([label,!!fn()])} catch {results.push([label,false])}
+  }
+  const fixed=scenario(4,false,false,false,5);
+  const response=scenario(4,false,false,true,5);
+  const reversed=scenario(4,true,false,true,5);
+  const failedRun=scenario(4,false,true,true,5);
+  test("All four cases match the paper totals",()=>[false,true].every(allowed=>{
+    const a=scenario(0,false,false,allowed,5), b=allowed?response:fixed;
+    return a.served===12 && a.paid===0 && b.served===(allowed?11:8) && b.paid===(allowed?6:0);
+  }));
+  test("B-04 receives relief and B-06 still misses out",()=>fixed.states["B-04"]==="miss" && response.states["B-04"]==="rescue" && response.states["B-06"]==="miss");
+  test("A reversed queue changes recipients at equal cost",()=>reversed.free===response.free && reversed.served===response.served && reversed.states["B-01"]==="miss" && reversed.states["B-06"]==="ordinary");
+  test("Renter shortfalls match all four queue outcomes",()=>{
+    const runs=[fixed,response,scenario(4,true,false,false,5),reversed];
+    return runs.every((r,i)=>unserved(r,renters)===[4,1,2,0][i]);
+  });
+  test("The office cannot see a future delivery failure",()=>[0,1,2,3].every(s=>
+    JSON.stringify(scenario(4,false,true,true,s))===JSON.stringify(scenario(4,false,false,true,s))));
+  test("An order does not establish payment or delivery",()=>{
+    const r=scenario(4,false,false,true,3);
+    return r.request===3 && r.served===8 && r.paid===null && r.delivered===null && r.states["B-04"]==="wait";
+  });
+  test("A failed shipment leaves the repair affordable",()=>failedRun.served===8 && failedRun.request===3 && failedRun.receipt===0 && failedRun.free===6 && failedRun.canRepair);
+  test("A duplicate debit fails reconciliation",()=>!audit({...response,paid:12,free:-6}));
+  test("An invented delivery fails reconciliation",()=>!audit({...failedRun,served:11,delivered:3}));
+  test("The bus budget changes only after settlement",()=>fixed.canRepair && !response.canRepair && response.free===0 && response.receipt===6);
+  test("All 56 combinations conserve rations and money",()=>{
+    for(let n=0;n<=6;n++) for(const r of [false,true]) for(const f of [false,true]) for(const a of [false,true]) {
+      const x=scenario(n,r,f,a,5);
+      const received=a&&!f ? Math.min(3,n) : 0;
+      if(!audit(x) || x.regular!==12-n || x.delivered!==received || x.served!==12-n+received ||
+         x.paid!==2*received || unserved(x,east)!==n-received || unserved(x,people.slice(0,6))!==0) return false;
+    }
+    return true;
+  });
+  const passed=results.filter(r=>r[1]).length;
+  $("checksLabel").textContent=`${passed}/${results.length} checks`;
+  $("showChecks").classList.toggle("failed",passed!==results.length);
+  $("auditNote").textContent=`${passed} of ${results.length} checks passed. These are independent example runs. Opening this panel pauses the replay.`;
+  $("testResults").innerHTML=results.map(([label,ok])=>`<li><b class="${ok?'teal':'rust'}">${ok?"PASS":"FAIL"}</b>${label}</li>`).join("");
+}
+initialize();
+
+</script>
+</body>
+</html>

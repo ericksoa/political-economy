@@ -4,23 +4,31 @@
 
 A factory installs a machine. Output rises, the evening shift gets shorter and the price of the product falls. Who gets the gains? A researcher should be able to follow a worker home, inspect what changed in the household budget, and find out whether people in similar circumstances turned out to vote. Then they should be able to return to the same starting city and change one condition.
 
-**Current result.** Four fictional factory cases reconcile by hand and in eight standalone Python tests. The game integration, agent population, economic simulation, elections and web observatory are research goals. No in-game experiment or five-million-person benchmark has run.
+## Try the offline experiment
+
+Download [The missing shipment](food-shock.html) and open the file in a browser. Everything runs inside that one file. No installation, server or credentials are needed.
+
+1. Choose **Play 90s replay** or jump to **Order**. Can you tell whether B-04 has received food?
+2. Choose **Delivery** and select any house on either map. Inspect the same household in both histories and compare the public payment with the seller's receipt.
+3. Reverse the queue. The number of rations stays the same but the identity of the excluded household changes. Set emergency delivery to **Failed** to see why an order cannot establish a payment.
+
+[Read the rehearsal and verification record](docs/rehearsal.md). This fictional exercise has eleven in-browser checks. The separate factory examples have eight Python tests. No game integration, live agents, election, stream or five-million-person experiment has run.
 
 ## The shared view on Twitch
 
 The intended viewing experience is a continuing, human-hosted broadcast of the city on the owner's RTX 5090. Imagine following B-04 on the shared camera while another viewer checks what happened to B-06 in the household explorer. Neither viewer can change the experiment. A human player’s decisions must be distinguished from later claims about autonomous government.
 
-**[Read the 90-second running order and recovery tests](docs/twitch.md).** The next step is a private, offline paper rehearsal. Streaming, recording, accounts, credentials and deployment remain outside this planning update. Continuous availability still needs evidence.
+**[Read the 90-second running order and recovery tests](docs/twitch.md).** The local rehearsal is ready for a human read-through. Streaming, recording, accounts, credentials and deployment remain outside its scope. Continuous availability still needs evidence.
 
 ## A city that governs itself
 
 The long-term goal is for simulated public institutions to handle budgets, zoning, infrastructure and services. A person sets the conditions and timing of an experiment, then follows its consequences from citywide demographics down to an individual life. Imposing a supply shock and measuring electoral change is a different study from setting political sentiment directly.
 
-The proposed [first demonstration](docs/first-demo.md) compares two responses to one missing food shipment. A resident gets food in only one future. A bus repair loses its funding. Who else did the city leave out?
+The [first demonstration](docs/first-demo.md) compares two responses to one missing food shipment. A resident gets food in only one future. A bus repair loses its funding. Who else did the city leave out?
 
 - [Development and experiment budget](docs/budget.md) allocates the next effort across the backlog, separates runtime calls from development usage and gives conditions for spending more.
 - [Permissions and evidence](docs/clearance.md) separates independent work, supported modding, unattended control and a possible future showcase.
-- [Next paper rehearsal](https://github.com/ericksoa/political-economy/issues/16) needs no game, provider or hardware deployment. The proposed first slice is 8% of a future development allowance. No spend has been authorized.
+- [Rehearsal review](https://github.com/ericksoa/political-economy/issues/16) needs no game, provider or hardware deployment. The proposed first slice is 8% of a future development allowance. No spend has been authorized.
 
 ## Start with a result you can check
 
@@ -61,6 +69,6 @@ The [five milestones](https://github.com/ericksoa/political-economy/milestones) 
 
 Two very different studies could show a worker buying groceries. In one, the game settles the purchase and the experiment verifies it. In another, a separate economic experiment settles it and the city depicts the trip. A division of responsibility by activity is also conceivable. Each supports different claims and creates different opportunities to count a transaction twice. The same question applies to employment, credit, ownership and elections.
 
-No system boundary, population representation, economic institution, deployment, simulation language or web technology has been selected. The owner approved Python 3 standard-library checks for the fixed accounting examples only. Every architectural choice requires direct human approval before implementation, including temporary experiments, dependencies, security, data models and interfaces. A proposal or issue is not approval.
+The owner approved Python 3 standard-library checks for the fixed accounting examples and one local HTML file with embedded CSS and vanilla JavaScript for the twelve-household food experiment. Those choices apply only to the respective exercises. The larger simulation and its interfaces remain open. Every architectural choice requires direct human approval before implementation, including temporary experiments, dependencies, security, data models and interfaces. A proposal or issue is not approval.
 
 This repository is private. Keep personal connection details, game binaries, private keys, raw saves and restricted datasets out of the research materials.
