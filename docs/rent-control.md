@@ -8,13 +8,65 @@ The politician's enactment is the intervention. The study asks what residents an
 
 The [local experiment](../rent-control.html) uses the installed **nemotron-mini:latest** through Ollama on the same computer. With that model already available at `127.0.0.1:11434`, run `python3 serve_rent.py` from the project directory. The [small Python server](../serve_rent.py) uses the standard library and serves only this page. If the server is already running, open [the experiment on this Mac](http://127.0.0.1:8765/). Opening the HTML as a file does not provide the browser origin accepted by this Ollama installation.
 
+For the completed comparison, see [the first live run](#what-happened-in-the-first-live-comparison) and [the turnover warning](#the-biggest-warning-is-turnover).
+
 1. Choose a seed and press **Run both cities**. Expect thousands of local decisions. The first model load can take time. The view advances when both cities finish the same month.
 2. **Pause** lets the current request finish. If the model is unavailable or returns an invalid choice, the run waits for **Retry choice**. There is no substitute decision. Reset, closing the tab or reloading discards the in-memory experiment. The server never stores a run.
 3. Once the relevant months exist, compare **Before law** and **Signing**. Move the time control back and select **Find a difference**. Follow that household through both markets. **Latest** returns to the advancing comparison.
 4. Select a month, actor type and city in the decision record. Open an entry to see the information provided, feasible options and returned selection. The model returns an action number. The experiment makes no claim about the model’s private reasoning.
 5. Inspect **Checks**. Applicable tests use completed months. A pending check awaits data. A passing check verifies a property of the exercise, without validating the economy against real households.
 
-### What happens each month
+## What happened in the first live comparison?
+
+This private run used seed 1, local Nemotron Mini and [the housing experiment at d9f2f32](https://github.com/ericksoa/political-economy/blob/d9f2f32735faf7be3b8e81da247fb6756264bffe/rent-control.html). It followed the same opening households in two futures. The rule constrained the offer at renewal. It never prescribed a change in aggregate rents, movement, repairs or supply.
+
+| Month | Median rent without cap | Median rent with cap | Searching without / with cap | Offers limited to date |
+|---|---:|---:|---:|---:|
+| 24 · last month before law | $1,385 | $1,385 | 1 / 1 | 0 |
+| 25 · mayor signs | $1,393 | $1,393 | 1 / 1 | 3 |
+| 36 · first full year | $1,431 | $1,427.50 | 2 / 1 | 52 |
+| 48 | $1,499 | $1,500 | 2 / 3 | 123 |
+| 60 | $1,527 | $1,517 | 2 / 5 | 186 |
+| 66 | $1,531 | $1,551 | 4 / 1 | 218 |
+| 72 | $1,596 | $1,566.50 | 3 / 2 | 253 |
+| 84 | $1,645 | $1,640 | 2 / 5 | 336 |
+| 96 | $1,746 | $1,758.50 | 3 / 2 | 429 |
+| 108 | $1,869 | $1,857 | 10 / 8 | 527 |
+| 120 · end of year 10 | $1,962 | $1,990 | 10 / 11 | 632 |
+
+**In this run the difference changed sign.** In month 60 the cap city's median was $10 lower. Six months later it was $20 higher. At the end of year 10, its median was $28 higher even though the ceiling had reduced 632 renewal offers. Those were offers, including ones tenants declined. That count does not establish the number of distinct people helped.
+
+| Other year-10 outcomes | No cap | 3% renewal cap |
+|---|---:|---:|
+| Median new lease rent in the last 12 months | $1,956 across 109 contracts | $2,005.50 across 110 contracts |
+| Mean share of income spent on rent, housed households | 32.52% | 32.50% |
+| Households renting / all households | 129 / 139 | 128 / 139 |
+| Households arriving since enactment still searching | 3 / 33 | 5 / 33 |
+| Homes completed, including the original 108 | 139 | 139 |
+| Additional homes still under construction | 6 | 7 |
+| Repairs completed over 10 years | 316 | 319 |
+
+**Follow H001.** In month 26 the same household rented Unit 101 for $1,252 in both histories. In month 38 it moved to different homes, paying $1,681 without the cap and $1,800 with it. In month 110 it had no lease in the comparison city. It moved again there in month 111. By month 120 it paid $1,988 in Unit 021 without the cap and $1,869 in Unit 131 with it. That $119 gap runs opposite the citywide median difference. It compares different apartments and paths through the market. It is not a direct discount on the same lease.
+
+### Execution record
+
+The full browser run took approximately 32 minutes on the local machine. Its 4,677 accepted Nemotron Mini calls comprised 2,461 tenant, 2,129 owner and 87 builder decisions. The same 458 pre-law choices also applied to the second city. In total there were 5,135 actor choices across the two histories. Local Ollama reported 943,021 input tokens and 9,355 generated tokens for the completed comparison. These totals exclude separate development probes, a discarded pilot and retry testing.
+
+All 15 in-browser checks passed by the end of the run. The two cities matched through month 24. The browser contacted only the local page and the local model. A separate failure test blocked an inference request and verified that no action advanced until retry. An early pilot exposed a problem with comparing unit numbers after different construction decisions. The completed run identifies new projects by district and opportunity month in both futures. This note records selected observations only. There is no saved game or replay database.
+
+### The biggest warning is turnover
+
+Of the 105 households renting immediately before enactment, only 15 in the comparison city (14.3%) and 13 in the cap city (12.4%) were in the same home twelve months later. A tenant can leave and return between observations. Someone who moves starts a new market-rate lease, so fast turnover limits how long the rule can protect any individual tenant.
+
+As a rough diagnostic, the [2024 American Community Survey table B07413](https://api.census.gov/data/2024/acs/acs1/groups/B07413.html) measures where people lived one year earlier. Summing the 50 states and Washington, DC in the [one-year table file](https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/1YRData/acsdt1y2024-b07413.dat) gives 80,641,712 people in the same home out of 101,268,096 living in renter households a year earlier, or 79.6%. Use state rows beginning with `040`, excluding Puerto Rico, and divide the sum of `B07413_E006` by the sum of `B07413_E003`.
+
+The survey counts people age one and older in households. This exercise counts synthetic households in a small market without out-migration. The comparison flags a large discrepancy. It cannot identify its cause or establish an appropriate target for this fictional city.
+
+One hypothesis worth testing is that an agent facing a list of many possible moves gives too little weight to the single renewal option. Another is that a stated moving cost without a cash debit weakens the incentive to stay. Evidence that distinguishes these would include behavior under reordered equivalent options, moves at unchanged rents, and choices with equivalent housing quality. The observed turnover was left intact. Calibrating to a particular city or changing how decisions are made requires a separate human decision.
+
+## How the market works
+
+### Monthly order of events
 
 This is a small synthetic market. On opening day, 99 households occupy 108 homes in three districts. Once a year, each lease comes up for renewal. The signing is a fixed intervention by fictional Mayor Lina Reyes at the start of month 25. No election or voter reaction is simulated.
 
