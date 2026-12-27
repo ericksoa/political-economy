@@ -2,6 +2,16 @@
 
 The [live issue list](https://github.com/ericksoa/political-economy/issues?q=is%3Aissue) records progress. Each issue defines evidence for completion and has links to its prerequisites. The milestones can overlap. Game observation can proceed independently of the historical study once the PC is available.
 
+The [development budget](budget.md) allocates effort by evidence. The [food shock demonstration](first-demo.md) is a smaller question than the historical study. Start with [#16](https://github.com/ericksoa/political-economy/issues/16) on paper. The human sets external conditions. A possible future municipal experiment would test who decides, what gets funded and who receives a service.
+
+| Work that can be considered | Access and approval |
+|---|---|
+| Paper comparison, sources and terms · #4, #16, #19 | Independent of the Windows PC. No new execution or outreach. |
+| Standalone municipal decision and observer trials · #17, #18 | New model rules, software and any spending require human approval. |
+| Personal game observation · #8 | The Windows PC and the person operating the game. |
+| Live economic control · #9, #10, #20 | Verify the exact [permitted activity](clearance.md), game evidence and implementation approval first. |
+| Research and scale claims · #11–15 | Need the specific evidence listed below. Permission for one activity cannot authorize a corporate demo or a different service. |
+
 ## [01 · Establish the research baseline](https://github.com/ericksoa/political-economy/milestone/1)
 
 Define the claim, rival explanations, measures and disconfirming results. Reconcile a small example by hand and with the approved standalone checks. Exit when each fixture balances, deliberate errors are detected, and an empirical validation plan identifies required evidence and limits.
@@ -22,6 +32,7 @@ Separate assumptions about production, ownership, credit, housing and political 
 | [#5 Complete the accounting boundary for housing, production, credit and outside trade](https://github.com/ericksoa/political-economy/issues/5) | [#2](https://github.com/ericksoa/political-economy/issues/2) |
 | [#6 Specify the ownership and automation comparisons without assuming a winner](https://github.com/ericksoa/political-economy/issues/6) | [#1](https://github.com/ericksoa/political-economy/issues/1), [#2](https://github.com/ericksoa/political-economy/issues/2) |
 | [#7 Trace a contested relief proposal from eligibility to disbursement](https://github.com/ericksoa/political-economy/issues/7) | [#1](https://github.com/ericksoa/political-economy/issues/1), [#2](https://github.com/ericksoa/political-economy/issues/2) |
+| [#16 Rehearse a food shock and the same household’s two futures on paper](https://github.com/ericksoa/political-economy/issues/16) | [#2](https://github.com/ericksoa/political-economy/issues/2) |
 
 ## [03 · Test individual agency in Cities II](https://github.com/ericksoa/political-economy/milestone/3)
 
@@ -30,8 +41,9 @@ Distinguish game-side observation from causal influence. Establish stable identi
 | Work item | Depends on |
 |---|---|
 | [#8 Establish a repeatable resident observation baseline on the Windows PC](https://github.com/ericksoa/political-economy/issues/8) | Independent |
-| [#9 Test whether a purchase decision causes a matching economic transaction](https://github.com/ericksoa/political-economy/issues/9) | [#2](https://github.com/ericksoa/political-economy/issues/2), [#8](https://github.com/ericksoa/political-economy/issues/8) |
+| [#9 Test whether a purchase decision causes a matching economic transaction](https://github.com/ericksoa/political-economy/issues/9) | [#2](https://github.com/ericksoa/political-economy/issues/2), [#8](https://github.com/ericksoa/political-economy/issues/8), [#19](https://github.com/ericksoa/political-economy/issues/19) |
 | [#10 Measure what an autonomous decision adds beyond a fixed rule](https://github.com/ericksoa/political-economy/issues/10) | [#8](https://github.com/ericksoa/political-economy/issues/8), [#9](https://github.com/ericksoa/political-economy/issues/9) |
+| [#19 Resolve rights for the exact game interaction before automation](https://github.com/ericksoa/political-economy/issues/19) | Independent |
 
 ## [04 · Connect residents to political outcomes](https://github.com/ericksoa/political-economy/milestone/4)
 
@@ -40,8 +52,11 @@ Trace a shock from a worker to a firm, neighborhood, ballot and funded policy. D
 | Work item | Depends on |
 |---|---|
 | [#11 Trace a worker cohort through the first funded policy experiment](https://github.com/ericksoa/political-economy/issues/11) | [#4](https://github.com/ericksoa/political-economy/issues/4), [#5](https://github.com/ericksoa/political-economy/issues/5), [#6](https://github.com/ericksoa/political-economy/issues/6), [#7](https://github.com/ericksoa/political-economy/issues/7), [#9](https://github.com/ericksoa/political-economy/issues/9) |
-| [#12 Audit the web observatory against one resident and a whole district](https://github.com/ericksoa/political-economy/issues/12) | [#7](https://github.com/ericksoa/political-economy/issues/7), [#8](https://github.com/ericksoa/political-economy/issues/8), [#11](https://github.com/ericksoa/political-economy/issues/11) |
+| [#12 Audit the web observatory against one resident and a whole district](https://github.com/ericksoa/political-economy/issues/12) | [#7](https://github.com/ericksoa/political-economy/issues/7), [#8](https://github.com/ericksoa/political-economy/issues/8), [#11](https://github.com/ericksoa/political-economy/issues/11), [#18](https://github.com/ericksoa/political-economy/issues/18) |
 | [#13 Evaluate prediction and causal limits against untouched evidence](https://github.com/ericksoa/political-economy/issues/13) | [#4](https://github.com/ericksoa/political-economy/issues/4), [#11](https://github.com/ericksoa/political-economy/issues/11) |
+| [#17 Test a municipal response without a human selecting the action or recipient](https://github.com/ericksoa/political-economy/issues/17) | [#16](https://github.com/ericksoa/political-economy/issues/16) |
+| [#18 Test whether observing a resident changes their life or inference budget](https://github.com/ericksoa/political-economy/issues/18) | [#16](https://github.com/ericksoa/political-economy/issues/16) |
+| [#20 Verify one authorized mayoral decision in the live city](https://github.com/ericksoa/political-economy/issues/20) | [#8](https://github.com/ericksoa/political-economy/issues/8), [#17](https://github.com/ericksoa/political-economy/issues/17), [#19](https://github.com/ericksoa/political-economy/issues/19) |
 
 ## [05 · Measure five-million-person feasibility](https://github.com/ericksoa/political-economy/milestone/5)
 

@@ -4,6 +4,10 @@ Imagine selecting a factory gate in Cities II when the evening shift usually lea
 
 These are reading tasks and acceptance examples. No portal, data format, synchronization method or game integration has been approved or built.
 
+## Scenario control and observation
+
+In the [first crisis storyboard](first-demo.md), the human selects when a shipment fails and how much is lost. Public institutions decide how to respond. A resident selected **after** the crisis should have the same history they would have had if nobody had selected them. Show the branch, simulated time, information available at the decision, observation coverage and any missing link between a simulated history and a live game resident. The [observer comparison](first-demo.md#does-the-observation-itself-change-the-result) tests the cost of paying attention.
+
 ## A walk from the street to the ballot
 
 **At street level**, follow an illustrative worker, Alex, from the gate to a shop. At the time of departure Alex might know the new rota, their own bank balance, a posted price and a neighbor's rumor. The researcher's later knowledge of an election result cannot enter that earlier decision. A short statement recorded when choosing is evidence of what the agent reported. It does not demonstrate why a model produced the choice.

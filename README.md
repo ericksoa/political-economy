@@ -6,6 +6,16 @@ A factory installs a machine. Output rises, the evening shift gets shorter and t
 
 **Current result.** Four fictional factory cases reconcile by hand and in eight standalone Python tests. The game integration, agent population, economic simulation, elections and web observatory are research goals. No in-game experiment or five-million-person benchmark has run.
 
+## A city that governs itself
+
+The long-term goal is for simulated public institutions to handle budgets, zoning, infrastructure and services. A person sets the conditions and timing of an experiment, then follows its consequences from citywide demographics down to an individual life. Imposing a supply shock and measuring electoral change is a different study from setting political sentiment directly.
+
+The proposed [first demonstration](docs/first-demo.md) compares two responses to one missing food shipment. A resident gets food in only one future. A bus repair loses its funding. Who else did the city leave out?
+
+- [Development and experiment budget](docs/budget.md) allocates the next effort across the backlog, separates runtime calls from development usage and gives conditions for spending more.
+- [Permissions and evidence](docs/clearance.md) separates independent work, supported modding, unattended control and a possible future showcase.
+- [Next paper rehearsal](https://github.com/ericksoa/political-economy/issues/16) needs no game, provider or hardware deployment. The proposed first slice is 8% of a future development allowance. No spend has been authorized.
+
 ## Start with a result you can check
 
 Read [the factory accounts](docs/factory.md) and run the checks from the repository root with Python 3. They use only the standard library.
