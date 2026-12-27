@@ -6,17 +6,17 @@ This is a fictional storyboard with hand-calculated expectations. It is a propos
 
 ## A 90-second storyboard
 
-The times describe a viewer walking through completed histories. A live run could take longer.
+The times describe a viewer walking through completed histories. A live run could take longer. The [Twitch running order](twitch.md#the-first-90-seconds) uses these same figures. In the broadcast scenario the researcher has already set the disruption. Spectators can inspect the result. They cannot set the shock or choose recipients.
 
 | Time | What the viewer does | What the viewer should be able to verify |
 |---|---|---|
-| 0–15 s | Inspect day 1 and choose a disruption to day 2 supply. | All twelve households receive one ration on day 1. Each branch has the same opening inventory, people, budget, commitments and information. |
+| 0–15 s | Inspect day 1 and the researcher’s chosen disruption to day 2 supply. | All twelve households receive one ration on day 1. Each branch has the same opening inventory, people, budget, commitments and information. |
 | 15–35 s | Watch a fixed policy beside a public office with discretion. | The shortage becomes visible to the office only when the shipment fails. What did it know, what could it spend and what did it actually do? |
 | 35–55 s | Start at citywide food access and select the east district, then renters and household B-04. | The totals reconcile. A named resident can be followed through the same dates in both histories. The observer cannot give that resident extra attention from a model. |
 | 55–75 s | Inspect the second day's decision, payment and delivery separately. | Trace the ration from the outside supplier to the public purchase and confirmed delivery. A message promising relief is insufficient. |
 | 75–90 s | Return to the city and ask what the food purchase displaced. | Report unmet need, who bore it, public cash and the competing service. Mark electoral effects unknown until a later study actually observes them. |
 
-The first version of this exercise fits on paper. A later web view could show experimental histories side by side, with a clearly labeled jump to a live camera when a resident can be identified in the running game. A missing game counterpart remains visible as a gap.
+The first version of this exercise fits on paper. Pause just after the food order. Ask the reader whether B-04 ate and what proof would change their answer. A correct answer must allow for failed delivery. A later web view could show experimental histories side by side, with a clearly labeled jump to a live camera when a resident can be identified in the running game. A missing game counterpart remains visible as a gap.
 
 ## The arithmetic a reader can challenge
 

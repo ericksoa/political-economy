@@ -12,6 +12,12 @@ The [development budget](budget.md) allocates effort by evidence. The [food shoc
 | Live economic control · #9, #10, #20 | Verify the exact [permitted activity](clearance.md), game evidence and implementation approval first. |
 | Research and scale claims · #11–15 | Need the specific evidence listed below. Permission for one activity cannot authorize a corporate demo or a different service. |
 
+## Where Twitch fits
+
+The [shared broadcast](twitch.md) reuses [#16](https://github.com/ericksoa/political-economy/issues/16) for the paper story and [#8](https://github.com/ericksoa/political-economy/issues/8) for gameplay observations. [#21](https://github.com/ericksoa/political-economy/issues/21) adds a local, human-hosted rehearsal after both. [#12](https://github.com/ericksoa/political-economy/issues/12) covers independent browsing alongside the shared picture. [#18](https://github.com/ericksoa/political-economy/issues/18) tests whether attention changes the city. [#22](https://github.com/ericksoa/political-economy/issues/22) addresses coverage over time, after the rights review in [#19](https://github.com/ericksoa/political-economy/issues/19), the observer comparison and the offline rehearsal. The shared view can be evaluated without first implementing an automated mayor.
+
+The [budget revision](budget.md#what-twitch-changes) moves six points into the two broadcast tasks. Ongoing transmission, any connected tests and a public launch remain separate human decisions. The independent accounting and historical work can continue if broadcasts never begin.
+
 ## [01 · Establish the research baseline](https://github.com/ericksoa/political-economy/milestone/1)
 
 Define the claim, rival explanations, measures and disconfirming results. Reconcile a small example by hand and with the approved standalone checks. Exit when each fixture balances, deliberate errors are detected, and an empirical validation plan identifies required evidence and limits.
@@ -57,6 +63,7 @@ Trace a shock from a worker to a firm, neighborhood, ballot and funded policy. D
 | [#17 Test a municipal response without a human selecting the action or recipient](https://github.com/ericksoa/political-economy/issues/17) | [#16](https://github.com/ericksoa/political-economy/issues/16) |
 | [#18 Test whether observing a resident changes their life or inference budget](https://github.com/ericksoa/political-economy/issues/18) | [#16](https://github.com/ericksoa/political-economy/issues/16) |
 | [#20 Verify one authorized mayoral decision in the live city](https://github.com/ericksoa/political-economy/issues/20) | [#8](https://github.com/ericksoa/political-economy/issues/8), [#17](https://github.com/ericksoa/political-economy/issues/17), [#19](https://github.com/ericksoa/political-economy/issues/19) |
+| [#21 Rehearse the human-hosted city broadcast offline on the RTX 5090](https://github.com/ericksoa/political-economy/issues/21) | [#8](https://github.com/ericksoa/political-economy/issues/8), [#16](https://github.com/ericksoa/political-economy/issues/16) |
 
 ## [05 · Measure five-million-person feasibility](https://github.com/ericksoa/political-economy/milestone/5)
 
@@ -66,6 +73,7 @@ Measure distinct population, visible movement, decisions, memory, elapsed time a
 |---|---|
 | [#14 Benchmark distinct population, visible movement and decision throughput](https://github.com/ericksoa/political-economy/issues/14) | [#8](https://github.com/ericksoa/political-economy/issues/8), [#10](https://github.com/ericksoa/political-economy/issues/10) |
 | [#15 Bound the five-million-person claim and its scientific cost](https://github.com/ericksoa/political-economy/issues/15) | [#12](https://github.com/ericksoa/political-economy/issues/12), [#13](https://github.com/ericksoa/political-economy/issues/13), [#14](https://github.com/ericksoa/political-economy/issues/14) |
+| [#22 Measure continuity across delayed playback, outages and broadcast restarts](https://github.com/ericksoa/political-economy/issues/22) | [#18](https://github.com/ericksoa/political-economy/issues/18), [#19](https://github.com/ericksoa/political-economy/issues/19), [#21](https://github.com/ericksoa/political-economy/issues/21) |
 
 ## Decisions that change the meaning of the results
 

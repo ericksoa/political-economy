@@ -6,6 +6,12 @@ A factory installs a machine. Output rises, the evening shift gets shorter and t
 
 **Current result.** Four fictional factory cases reconcile by hand and in eight standalone Python tests. The game integration, agent population, economic simulation, elections and web observatory are research goals. No in-game experiment or five-million-person benchmark has run.
 
+## The shared view on Twitch
+
+The intended viewing experience is a continuing, human-hosted broadcast of the city on the owner's RTX 5090. Imagine following B-04 on the shared camera while another viewer checks what happened to B-06 in the household explorer. Neither viewer can change the experiment. A human player’s decisions must be distinguished from later claims about autonomous government.
+
+**[Read the 90-second running order and recovery tests](docs/twitch.md).** The next step is a private, offline paper rehearsal. Streaming, recording, accounts, credentials and deployment remain outside this planning update. Continuous availability still needs evidence.
+
 ## A city that governs itself
 
 The long-term goal is for simulated public institutions to handle budgets, zoning, infrastructure and services. A person sets the conditions and timing of an experiment, then follows its consequences from citywide demographics down to an individual life. Imposing a supply shock and measuring electoral change is a different study from setting political sentiment directly.

@@ -8,6 +8,19 @@ These are reading tasks and acceptance examples. No portal, data format, synchro
 
 In the [first crisis storyboard](first-demo.md), the human selects when a shipment fails and how much is lost. Public institutions decide how to respond. A resident selected **after** the crisis should have the same history they would have had if nobody had selected them. Show the branch, simulated time, information available at the decision, observation coverage and any missing link between a simulated history and a live game resident. The [observer comparison](first-demo.md#does-the-observation-itself-change-the-result) tests the cost of paying attention.
 
+## One broadcast and many questions
+
+The intended shared experience is [a human-hosted Twitch broadcast](twitch.md). A person visiting the web observatory could watch the host's chosen viewpoint while inspecting another resident. The distinction between what everyone can see and what one viewer selects is central to the research.
+
+| In the shared picture | Beside it, under each viewer’s control | Reserved for the experimenter |
+|---|---|---|
+| Host camera, commentary, declared branch, simulated date and source | Inspect events already revealed, browse household histories, compare demographic groups and return to the host’s point | Set shocks and timing, choose approved institutional conditions and start or change a run |
+| The host follows B-04 in the response history | Compare B-06 with the original renter cohort, including people without a camera match | Verify the payment, release a correction or identify a break in the evidence |
+
+An embedded stream could remove the need to distribute a separate video feed for each household. Its camera cannot follow a different person for each viewer. The independent view is the record of a person’s life. Any live camera availability and the fraction of residents with verified histories must be reported separately.
+
+The timeline must stay meaningful if two viewers see different moments, a broadcaster pauses the game, or a replay shows a different future. Try the [delay and branch challenges](twitch.md#keep-video-and-figures-together) with adjacent indicators before claiming synchronization. If the video is unavailable, readers can still inspect the last verified, clearly dated state when permitted. No audience input, including chat, can command the game, reveal unreleased outcomes or allocate model turns.
+
 ## A walk from the street to the ballot
 
 **At street level**, follow an illustrative worker, Alex, from the gate to a shop. At the time of departure Alex might know the new rota, their own bank balance, a posted price and a neighbor's rumor. The researcher's later knowledge of an election result cannot enter that earlier decision. A short statement recorded when choosing is evidence of what the agent reported. It does not demonstrate why a model produced the choice.

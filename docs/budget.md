@@ -13,18 +13,26 @@ Allocate the **next** development effort, excluding the completed research and a
 | 8% | 8,000 | **Rehearsal** · M2 [#16](https://github.com/ericksoa/political-economy/issues/16). Reuse the tested factory accounting, hand-check the four cases, reverse the recipients and challenge two false observations. Stop at a human review of the result. |
 | 12% | 12,000 | **Research and rights** · M2 #4 and M3 #19. Identify the historical comparison and observable outcomes. Separately establish what the proposed game interaction permits. Missing game rights leave the independent research open. |
 | 20% | 20,000 | **Municipal experiment** · M4 #17. After approval, test the cheapest decision rule against no response on fixed and unfamiliar cases. Require balanced payments, genuine deliveries, no future information and a defensible comparison. |
-| 15% | 15,000 | **Observation** · M4 #18 and the paper tasks in #12. Follow the same household, reconcile groups and test whether selection changes compute or outcomes. Hold a live web implementation until its design is approved. |
+| 11% | 11,000 | **Observation** · M4 #18 and the paper tasks in #12. Follow the same household, reconcile groups and test whether selection changes compute or outcomes. Hold a live web implementation until its design is approved. |
+| 3% | 3,000 | **Private broadcast rehearsal** · M4 [#21](https://github.com/ericksoa/political-economy/issues/21). Compare local capture with play alone. Verify the human commentary, privacy and recovery drills. |
+| 3% | 3,000 | **Continuity** · M5 [#22](https://github.com/ericksoa/political-economy/issues/22). Check alignment, outage and rollover evidence. Keep connected tests on hold until separately authorized. |
 | 15% | 15,000 | **Windows evidence** · M3 #8–10 and M4 #20. Establish visibility and repeated controls first. Spend on interventions only when the precise activity is authorized and the result can be verified. |
 | 12% | 12,000 | **Politics and external validity** · M4 #11–13. Compare outcomes after delivery, loss of an alternative service and a later vote. Test against held-out evidence and simpler explanations. |
-| 10% | 10,000 | **Scale** · M5 #14–15. Require an observed bottleneck, a credible cost per run and acceptable fidelity at the smaller size before testing growth. |
+| 8% | 8,000 | **Scale** · M5 #14–15. Require an observed bottleneck, a credible cost per run and acceptable fidelity at the smaller size before testing growth. |
 | 8% | 8,000 | **Independent checks and rework** · Across milestones. Preserve a reserve for a failed replication, a misleading display, an attribution bug or an adverse review. Leave unused amounts unspent. |
 | **100%** | **100,000** | An allocation example, with no obligation to consume the remainder. |
 
 Each line includes its own tests and review. The reserve covers surprises. These shares compare priorities across the backlog. They do not estimate that 100,000 tokens will build an entire city. At each review record actual development usage, the artifact produced, tests run, remaining uncertainty and the smallest next question. Keep blocked allocations unspent pending a fresh decision. The [work map](work.md) has the dependency links.
 
+### What Twitch changes
+
+The [Twitch plan](twitch.md) shifts **six points within the same 100**. Four come from the original 15 for the observatory and two from the original 10 for scaling. One shared player could avoid building a video delivery service or a camera stream per viewer. The tradeoff is one shared viewpoint. Household histories, verified indicators, independent browsing and recovery still need work. Treat these amounts as a reprioritization. No engineering savings have been measured.
+
+The 90-second paper read-through stays inside the original 8% for #16. The 3% for #21 covers the incremental offline host and capture trial on the PC. The separate 3% for #22 covers continuity evidence. Each is conditional. Neither includes an account, delivery service, paid production work or permission to transmit.
+
 ### Inside the first 8%
 
-In the illustrative 8,000-token slice, allow 2,000 for an independent reconstruction from the opening conditions, 2,000 to check cash and deliveries under failures, 2,000 for the reversed queue and an observer audit, and 2,000 to compare the answers and document discrepancies. The deliverable is a marked-up case and a decision on whether it merits implementation. Reuse the [existing example](first-demo.md). A second reader should get the opening conditions before seeing the expected answers. Stop early if the books fail to reconcile.
+In the illustrative 8,000-token slice, allow 2,000 for an independent reconstruction from the opening conditions, 2,000 to check cash and deliveries under failures, 2,000 for the reversed queue, a timed host read-through and an observer audit, and 2,000 to compare the answers and document discrepancies. The deliverable is a marked-up case and a decision on whether it merits implementation. Reuse the [existing example](first-demo.md). A second reader should get the opening conditions before seeing the expected answers. Stop early if the books fail to reconcile.
 
 ### When to open the next tranche
 
@@ -70,7 +78,15 @@ These are **assumed rates**, unrelated to any measured 5090 or GB300 performance
 
 For a hosted model priced at *I* per million input and *O* per million output tokens, the office-only study would cost 0.012 × *I* + 0.0012 × *O*, before other charges. With households it would cost 0.300 × *I* + 0.030 × *O*. For owned hardware record measured power × elapsed hours, GPU occupancy, memory peaks and foregone game performance. For rented resources use billed device-hours and the applicable rate. Never infer runtime funding from Codex access.
 
-## 3. When more compute might help
+## 3. Commentary is a separate workload
+
+Human-hosted coverage needs **zero narration-model tokens**. Human time, capture overhead and upstream bandwidth still matter. Measure host and moderation hours, frame loss and effect on simulated time separately. Viewer count does not multiply the simulation or commentary allowance. A spectator selecting a household gets no extra inference dedicated to that resident.
+
+A later optional editorial aid could draft one brief per five minutes from confirmed public events. Assume 800 input and 80 output tokens per draft, one attempt and 12 drafts per hour. That gives **9,600 input and 960 output tokens per hour**, or **230,400 input and 23,040 output** for 24 hours of drafting. At the same per-million rates the hourly amount would be 0.0096 × *I* + 0.00096 × *O*. This excludes retries, fact checking, voice, moderation and any viewer-specific queries. The projection makes no claim about stream duration or staffing.
+
+Before spending on drafts, compare them with human notes using the same events. Count unsupported factual claims, branch errors, premature disclosures, corrections and review minutes. Any invented payment or election result should halt that trial for review. A generated draft cannot establish the host's creative contribution or replace rights clearance.
+
+## 4. When more compute might help
 
 A 5090 trial could separate game-only, model-only and concurrent timings after clearance. At five million people, one daily decision of 1,024 input and 64 output tokens each would require **5.12 billion input and 320 million output tokens per simulated day**. At one simulated day per wall hour, generation alone would need about 88,889 tokens/s. The [capacity note](city-and-scale.md#capacity-questions-for-one-to-four-gb300s) separates that question from whether the game can move and display the population.
 
