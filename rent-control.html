@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src http://127.0.0.1:11434; base-uri 'none'; form-action 'none'">
-<title>Demonstrate effects of rent control · Civic Observatory</title>
+<title>Rent control over 30 years · Civic Observatory</title>
 <style>
 :root{--paper:#f5f5ef;--ink:#183337;--weak:#526766;--stroke:#d6ded6;--sea:#00725e;--amber:#b45225;--wash:#e6f1eb;--sand:#fff7ed;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
@@ -90,6 +90,21 @@ footer{padding:19px 0 35px;color:var(--weak);font-size:12px}
 @media(max-width:1040px){.wrap{width:95%}.heroText{padding:24px}.hero p{max-width:94%}th,td{padding-inline:12px}.summary{grid-template-columns:1fr 1fr}#plot{min-height:146px}.control{gap:5px}.panel.block{padding:16px}}
 @media(max-width:850px){.summary{grid-template-columns:1fr}.heroText{width:70%}.hero{margin-top:14px}#sky{width:50%}.heroText:after{background:linear-gradient(90deg,#123b3c 0%,#123b3c 54%,transparent 89%)}#timeline,#desk,.chart{padding:15px}.top .wrap{padding:10px 0}.live{font-size:12px}.stats{gap:9px}.top .row{gap:8px}}
 @media(max-width:680px){.half{grid-template-columns:1fr}.heroText{width:100%;padding:18px 18px 111px}.heroText:after{background:linear-gradient(#123b3c 0%,#123b3c 53%,transparent 85%)}#sky{width:298px;max-width:96%}.hero p{font-size:14px;max-width:100%}h1{font-size:34px;letter-spacing:-1px}.brand{font-size:15px;gap:6px}.brand svg{width:26px}.top .row{gap:4px}.top .wrap{gap:7px}.top button{font-size:12px;padding:4px 7px}.live{display:none}#desk,.chart,#timeline,.panel.block{padding:13px}#person{max-width:158px}.control{gap:7px}.control input{width:70px}.btn{min-width:100px}#run{flex:1}.control button{font-size:13px}#controls{width:100%}th,td{padding:8px;font-size:13px}thead th{font-size:11px}#find{width:100%}.row,.split{gap:8px}.over{font-size:10px}.subtle{font-size:11px}.steps button{padding:4px 8px}.pad{padding:14px}#plot text{font-size:14px}.note{padding:8px}.chart select{width:100%}.legend{column-gap:10px}.heroText .badge{margin-right:5px}}
+#familyTotals{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:16px 0}
+#familyTotals div{border-left:3px solid #9ac4b1;padding-left:12px}
+#familyTotals b{display:block;font-size:24px;line-height:1.2;font-weight:650}
+#familyTotals span{font-size:13px;color:var(--weak)}
+#familyFeed{margin-top:10px;max-height:211px;overflow-y:auto;border-top:1px solid var(--stroke)}
+#familyFeed p{padding-top:12px}
+#familyFeed button{display:grid;grid-template-columns:86px 54px 1fr 20px;gap:6px;align-items:center;text-align:left;font-weight:400;width:100%;border-width:0 0 1px;border-radius:0;padding:10px 6px}
+#familyFeed .mono{font-size:12px;color:var(--weak)}
+#familyFeed b,.related{color:var(--sea)}
+#familyTrail{margin:2px 0 14px;font-size:14px}
+.links{display:flex;gap:6px;flex-wrap:wrap;max-height:130px;overflow:auto;padding:4px 0}
+.links button{min-height:28px;font-size:12px;font-weight:500;padding:4px 8px;background:#f2f6f1}
+#households{scroll-margin-top:12px}.trail small{line-height:1.4}
+@media(max-width:935px){#familyTotals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:550px){#familyTotals{grid-template-columns:repeat(2,minmax(0,1fr))}#familyFeed button{grid-template-columns:64px 41px 1fr 12px;font-size:12px;padding:7px 1px}#familyFeed .mono{font-size:10px}#total td,#reviewRows td{white-space:nowrap}#reviewRows td{font-size:12px;padding-inline:6px}}
 </style></head>
 <body>
 <header class="top"><div class="wrap split">
@@ -100,9 +115,9 @@ footer{padding:19px 0 35px;color:var(--weak);font-size:12px}
  <section class="hero">
   <div id="sky" aria-hidden="true"></div>
   <div class="heroText">
-    <div class="over"><span class="badge">Experiment 02</span> Housing · 10 years</div>
-    <h1>Demonstrate effects of rent control</h1>
-    <p>In year 3, Mayor Lina Reyes signs a 3% annual limit on renewals. New leases still start at market rent. Compare the same city with and without the law.</p>
+    <div class="over"><span class="badge">Experiment 02</span> Housing · 30 years</div>
+    <h1>Rent control over a generation</h1>
+    <p>In year 3, Mayor Lina Reyes caps annual rent increases at 3% for sitting tenants. As families grow and jobs move, who can afford to stay?</p>
   </div>
  </section>
  <section class="panel" id="desk" aria-label="Run a local experiment">
@@ -115,7 +130,7 @@ footer{padding:19px 0 35px;color:var(--weak);font-size:12px}
     </div>
    </div>
    <div id="prog"><span id="bar"></span></div>
-   <div class="split"><span id="status">One request per decision. Keep this tab open. A full run can take an hour or more.</span><div class="subtle stats row" id="stats"></div></div>
+   <div class="split"><span id="status">Keep this tab open. A full 30-year run can take several hours.</span><div class="subtle stats row" id="stats"></div></div>
    <div id="error" role="alert" hidden></div>
  </section>
  <section class="panel" id="timeline">
@@ -123,10 +138,10 @@ footer{padding:19px 0 35px;color:var(--weak);font-size:12px}
     <h2 id="when">Opening day</h2>
     <nav class="steps" aria-label="Review completed months">
      <button id="back" title="Previous month" aria-label="Previous month">←</button><button id="forward" title="Next month" aria-label="Next month">→</button>
-     <button id="before">Before law</button><button id="sign">Signing</button><button id="latest">Latest</button>
+     <button id="before">Before law</button><button id="sign">Signing</button><button data-decade="120">Y10</button><button data-decade="240">Y20</button><button data-decade="360">Y30</button><button id="latest">Latest</button>
     </nav>
    </div>
-   <input id="seek" type="range" min="0" max="120" value="0" aria-label="Review a completed month">
+   <input id="seek" type="range" min="0" max="360" value="0" aria-label="Review a completed month">
    <div class="split"><span id="law"></span><span id="position" class="subtle"></span></div>
  </section>
  <div class="summary">
@@ -140,16 +155,29 @@ footer{padding:19px 0 35px;color:var(--weak);font-size:12px}
   <section class="panel results">
     <div class="pad split"><h2>Housing outcomes</h2><span id="sample" class="subtle"></span></div>
     <table><thead><tr><th scope="col">At selected date</th><th scope="col" class="amber">No cap</th><th scope="col" class="sea">3% cap</th></tr></thead><tbody id="total"></tbody></table>
-    <p class="note">Rent covers occupied units. Unmatched households remain in the population and are counted separately.</p>
+    <p class="note">Rent covers occupied homes. Moves count changes between leases. Releases count homes vacated at the last adult’s death, even if rented again that month.</p>
   </section>
  </div>
  <section class="section panel block">
+   <div class="split"><div><div class="over">Shared across both cities</div><h2>Families through time</h2></div>
+    <select id="lifeType" aria-label="Filter life events"></select></div>
+   <div id="familyTotals"></div>
+   <div class="split"><span id="eventCount" class="subtle"></span><span class="small">Choose an event to follow the household at that date.</span></div>
+   <div id="familyFeed" aria-label="Life events"></div>
+ </section>
+ <section class="section panel block" id="households">
    <div class="split">
-    <div><div class="over">Household histories</div><h2>Follow a renter</h2></div>
-    <div class="control"><select id="person" aria-label="Household"></select><button id="diff">Find a difference</button></div>
+    <div><div class="over">Household histories</div><h2>Follow a family</h2></div>
+    <div class="control"><select id="person" aria-label="Household"></select><button id="nextReview">Next lease choice</button><button id="diff">Find a difference</button></div>
    </div>
-   <p id="hhInfo" class="small"></p><div class="half" id="cards"></div>
+   <p id="hhInfo" class="small"></p><div id="familyTrail"></div><div class="half" id="cards"></div>
    <p id="personStory"></p>
+ </section>
+ <section class="section panel results">
+  <div class="pad split"><h2>What happened at renewal?</h2><span class="small">Trailing 12 months</span></div>
+  <p class="note">Each cell counts <strong>renewed / moved / left without a lease</strong>. A dash means no eligible reviews.</p>
+  <table><thead><tr><th scope="col">At the decision</th><th scope="col" class="amber">No cap</th><th scope="col" class="sea">3% cap</th></tr></thead><tbody id="reviewRows"></tbody></table>
+  <p class="note">Crowding and affordability can overlap with a life change. The timing alone cannot tell us what caused a choice.</p>
  </section>
  <section class="section panel results">
   <div class="pad split"><h2>Inside each district</h2><span class="small">Median monthly rent · vacant / total homes</span></div>
@@ -164,13 +192,15 @@ footer{padding:19px 0 35px;color:var(--weak);font-size:12px}
  <details id="method" class="panel">
   <summary>How this experiment works and where it stops</summary>
   <p><b>The law.</b> These are fictional people and homes. At the start of month 25 the mayor signs the ordinance in one city. The maximum renewal offer becomes the lower of the owner's asking price and 103% of the previous rent, rounded down to a whole dollar. Increases can be smaller and rents can fall. The rule leaves vacant units, new contracts and existing mid-lease payments alone.</p>
-  <p><b>Decisions.</b> One local Nemotron Mini call chooses one available option per actor at a decision point. Tenants see affordable vacancies, renewal if affordable, and the option to search without a lease. Owners choose from three market-based asking prices, with and without a repair when eligible. Builders may start a home or decline. When a person has no feasible rental there is no choice and no model call. Only matching decisions by the same actor in the same month are reused across futures. Each choice sees current information only.</p>
-  <p><b>Matching.</b> Annual leases are staggered. At review, rent must fit 40% of household income. A household can lose its lease at renewal if no affordable offer is accepted. Moving costs are information for the tenant, not an additional debit. All occupied leases pay in full. There are no arrears, ownership conversions, departures or eviction proceedings. A search is unmet demand in this model, not proof of homelessness.</p>
+  <p><b>Families.</b> Both cities get the same births, adoptions, changes in partnership, job relocations, retirements and deaths. At 21, each dependent forms a new household. Separated partners also form households. The last adult’s death closes the household and releases its home. The family history links relatives, even if their housing differs between cities.</p>
+  <p><b>Space.</b> One bedroom for the adult or couple plus one per two dependents, rounded up, is a target. A family can remain crowded. A home has one to three bedrooms. Working adults face 12, 28 or 42 minutes each way, based on work and home districts. A life event is a circumstance, never proof of why someone moved.</p>
+  <p><b>Decisions.</b> At lease review, Nemotron Mini compares an affordable renewal, moving and searching without a lease. It sees current housing, tenure, family needs, moving expense and a summary of openings. Only after choosing a new lease does it select among affordable homes. A sole available unit needs no tie-break. Owners choose from three market-based asking prices, with and without a repair when eligible. Builders may start a home or decline. When a person has no feasible rental there is no choice and no model call. Only matching decisions by the same actor in the same month are reused across futures. Each choice sees current information only.</p>
+  <p><b>Matching.</b> Annual leases are staggered. At review, rent must fit 40% of household income. A household can lose its lease at renewal if no affordable offer is accepted. A change of home incurs a one-time expense separate from the rent limit. A first lease has no moving charge. The exercise records the immediate expense without carrying a savings balance forward. All occupied leases pay in full. There are no arrears, ownership conversions or eviction proceedings. A search is unmet demand in this model, not proof of homelessness.</p>
   <p><b>Supply.</b> The local price reference responds to vacancy, the number of searchers, cost growth and seeded noise. Quality deteriorates over time. Repairs improve quality, and new construction takes 12 months. Owners and builders see prospective costs, not complete balance sheets. No rate of displacement, construction or repairs is imposed by the law.</p>
   <p><b>Comparison.</b> The seed matches starting conditions and external events. Model output may vary across runs. Each session can take thousands of calls. The chart advances only when both cities finish a month. Viewing the past never changes choices. The browser holds the experiment in memory until reset or reload. No model is contacted outside the local Ollama address.</p>
   <p><b>Interpretation.</b> A change in the median can reflect who managed to rent. Check search, quality and the same household across both cities. This is an uncalibrated demonstration with a small local model, not a forecast or welfare estimate.</p>
  </details>
- <footer class="split"><span>Private research · Synthetic city · In memory only</span><span>120 months · 2 matched futures</span></footer>
+ <footer class="split"><span>Private research · Synthetic city · In memory only</span><span>360 months · 2 matched futures</span></footer>
 </main>
 <dialog id="audit" aria-labelledby="checkTitle"><div class="split"><h2 id="checkTitle">Model checks</h2><button id="done">Close</button></div><p id="checkNote"></p><ul id="report"></ul></dialog>
 <script>
@@ -178,7 +208,7 @@ footer{padding:19px 0 35px;color:var(--weak);font-size:12px}
 
 const $ = id=>document.getElementById(id);
 const $$ = selector=>Array.from(document.querySelectorAll(selector));
-const LAW = 25, END = 120, INITIAL = 108;
+const LAW = 25, END = 360, INITIAL = 108;
 const districts = ["Harbor","Old Mill","North Park"];
 const bases = [1580,1130,1350];
 const sum = xs=>xs.reduce((a,b)=>a+b,0);
@@ -193,7 +223,7 @@ const hhID = i=>"H"+String(i+1).padStart(3,"0");
 const date = m=>`Y${Math.ceil(m/12)} · ${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(' ')[(m-1)%12]}`;
 const clamp=(a,x,b)=>Math.max(a,Math.min(b,x));
 // Draw by seed, event family, month and identity, so an extra move cannot
-// change anyone else's weather, wages, arrivals or construction opportunities.
+// change anyone else's family, wages, arrivals or construction opportunities.
 function draw(seed,family,month=0,id=0){
   let a=(Math.imul(seed,0x9e3779b1)^Math.imul(family,0x1bc95d93)^Math.imul(month,0x5f356495)^Math.imul(id,0x6c8e9cf5))>>>0;
   a=Math.imul(a^(a>>>16),0x7feb352d);
@@ -202,79 +232,200 @@ function draw(seed,family,month=0,id=0){
 }
 const rentFor=(ask,prior,covered)=>covered?Math.min(ask,Math.floor(prior*103/100)):ask;
 const qualityFactor=q=>.76+.003*q;
+
 function market(seed,capped){
   const homes=[],people=[],months=[],projects=[];
   const random=(family,t=0,i=0)=>draw(seed,family,t,i);
   const levels=[...bases];
-  let repairs=0,starts=0,bindings=0,leaseCount=0,renewals=0,moves=0;
+  let nextMember=0;
   function makeHome(j,t,quality) {
     const id=homes.length;
-    // id is the local storage position. key is the same project across both cities.
+    // Local positions may differ. The same opportunity has the same key and bedroom count.
     const key=t===0?id:INITIAL+3*(t-13)+j;
-    homes.push({id,key,j,quality,opened:t,who:null,
-      multiplier:.93+.14*random(1,0,key),ask:0});
+    const size=random(42,0,key);
+    const beds=size<.4?1:size<.82?2:3;
+    homes.push({id,key,j,beds,quality,opened:t,who:null,
+      multiplier:(.93+.14*random(1,0,key))*(1+.12*(beds-2)),ask:0});
     return homes[id];
   }
-  function newPerson(t,j,baseIncome){
+  function member(born,base,job){
+    const key=nextMember++;
+    return {key,born,base,job,death:born+79*12+Math.floor(14*12*random(43,0,key))};
+  }
+  function newPerson(t,j,baseIncome,from=null,adult=null){
     const id=people.length;
-    const person={id,arrival:t,preferred:j,baseIncome,home:null,next:null,rent:0,
+    const person={id,arrival:t,preferred:j,home:null,next:null,rent:0,from,ended:null,
       income:0,limit:0,history:[],moves:0,unhoused:0,search:0,preHome:null,
-      moving:480+Math.round(random(2,0,id)*1020),affinity:55+Math.round(random(3,0,id)*175)};
+      adults:[],kids:[],tenure:0,lastUnit:null,changes:[],sinceReview:[],
+      moving:480+Math.round(random(2,0,id)*1020)};
+    if(adult)person.adults.push(adult);
+    else{
+      // Opening residents are measured at month zero. Later arrivals enter at month t.
+      const admitted=t===1?0:t;
+      const born=admitted-(22*12+Math.floor(random(44,0,id)*57*12));
+      const couple=random(45,0,id)<.46;
+      person.adults.push(member(born,baseIncome*(couple ? .58:1),j));
+      if(couple)person.adults.push(member(born+Math.floor(36*random(46,0,id)),baseIncome*.42,j));
+      const age=Math.floor((admitted-born)/12);
+      if(age>=26 && age<=52 && random(47,0,id)<(couple ? .63:.25)){
+        const kids=random(48,0,id)<.45?2:1;
+        for(let k=0;k<kids;k++){
+          const childAge=Math.floor(random(49+k,0,id)*Math.min(21,age-20)*12);
+          person.kids.push(member(admitted-childAge,0,j));
+        }
+      }
+    }
     people.push(person);
     return person;
   }
-  // Every district starts with 36 homes and three vacancies.
   for(let i=0;i<INITIAL;i++){
     const j=i%3,h=makeHome(j,0,60+random(4,0,i)*39);
     h.ask=Math.round(levels[j]*h.multiplier*qualityFactor(h.quality));
     if(i<99){
       const p=newPerson(1,j,Math.round(h.ask/(.21+.155*random(5,0,i))));
-      p.home=i;p.rent=Math.round(h.ask*(.9+.11*random(6,0,i)));
+      p.home=i;p.original=h.key;p.lastUnit=h.key;p.rent=Math.round(h.ask*(.9+.11*random(6,0,i)));
       p.next=1+Math.floor(random(7,0,i)*12);h.who=p.id;
+      p.tenure=13-p.next;
+      finances(p,0,random);
     }
   }
-  return {seed,capped,homes,people,months,projects,random,levels,makeHome,newPerson,
-    repairs,starts,bindings,leaseCount,renewals,moves,log:[]};
+  return {seed,capped,homes,people,months,projects,random,levels,makeHome,newPerson,member,
+    repairs:0,starts:0,bindings:0,leaseCount:0,renewals:0,moves:0,log:[],life:[]};
+}
+
+const retirement=65*12, independence=21*12;
+const ageAt=(member,t)=>Math.floor((t-member.born)/12);
+const space=p=>1+Math.ceil(p.kids.length/2);
+const sizeOf=p=>p.adults.length+p.kids.length;
+const commute=(p,h)=>mean(p.jobs.map(j=>j===h.j?12:Math.abs(j-h.j)===1?28:42));
+const trip=n=>n==null?"No commute":`${Math.round(n)} min`;
+const newCityResident=p=>p.arrival>=LAW && p.from===null;
+function finances(p,t,random){
+  const year=Math.max(0,Math.floor((t-1)/12));
+  p.jobs=p.adults.filter(a=>t-a.born<retirement).map(a=>a.job);
+  p.income=Math.round(sum(p.adults.map(a=>{
+    const retired=t-a.born>=retirement;
+    const earnings=retired ? .72:random(11,year,a.key)<.085 ? .82:1;
+    return a.base*earnings*1.034**year*(.96+.08*random(12,year,a.key));
+  })));
+  p.limit=Math.floor(.40*p.income);
+  p.moveCost=Math.round((p.moving+120*(sizeOf(p)-1))*1.032**(t/12));
+}
+function population(c){
+  return sum(c.people.map(sizeOf));
+}
+
+// Demography uses only immutable identities, the date and the seed, never a rent or vacancy.
+function lifeEvents(c,t){
+  const {people,random}=c, start=population(c), previous=people.filter(p=>!p.ended);
+  const changes=[];
+  function record(p,type,text,delta=0,link=null){
+    const event={id:p.id,t,type,text,delta,link};
+    changes.push(event);p.changes.push(event);p.sinceReview.push(text);
+  }
+  function split(p,member,type,description){
+    const next=c.newPerson(t,member.job,0,p.id,member);
+    record(p,type,description+` · ${hhID(next.id)}`,0,next.id);
+    record(next,"formed",`New household from ${hhID(p.id)}`,0,p.id);
+  }
+  for(const p of previous){
+    for(const child of [...p.kids]){
+      if(t-child.born<independence)continue;
+      p.kids.splice(p.kids.indexOf(child),1);
+      child.job=Math.floor(random(51,t,child.key)*3);
+      child.base=bases[child.job]/(.30+.10*random(52,t,child.key));
+      split(p,child,"grown","Child turns 21 and starts a household");
+    }
+    for(const a of [...p.adults]){
+      if(t>=a.death){
+        p.adults.splice(p.adults.indexOf(a),1);
+        record(p,"death","Adult dies",-1);
+      }else if(t-a.born===retirement){
+        record(p,"retire","Adult retires at 65");
+      }else if(t-a.born<retirement && random(53,t,a.key)<.0035){
+        a.job=(a.job+1+Math.floor(random(54,t,a.key)*2))%3;
+        record(p,"job",`Job relocates to ${districts[a.job]}`);
+      }
+    }
+    if(!p.adults.length){
+      if(p.kids.length)throw Error("Dependent child without an adult");
+      if(p.home!=null){
+        const h=c.homes[p.home];h.who=null;h.review=t;
+      }
+      p.ended=t;p.home=null;p.rent=0;p.next=null;p.tenure=0;
+      record(p,"end","Household closes after the last adult dies");
+      continue;
+    }
+    const age=ageAt(p.adults[0],t);
+    if(p.adults.length===2 && random(55,t,p.id)<.0015){
+      split(p,p.adults.pop(),"split","Partner leaves to rent separately");
+    }else if(p.adults.length===1 && age<61 && random(56,t,p.id)<.0025){
+      const job=Math.floor(random(57,t,p.id)*3);
+      const born=p.adults[0].born+Math.floor(random(58,t,p.id)*24);
+      p.adults.push(c.member(born,1800+random(59,t,p.id)*2000,job));
+      record(p,"join","Partner joins from outside the city",1);
+    }
+    if(age>=21 && age<=42 && p.kids.length<3 && random(60,t,p.id)<(p.adults.length===2 ? .007:.002)){
+      const adoption=random(61,t,p.id)<.15;
+      const born=adoption?t-12*(1+Math.floor(random(62,t,p.id)*6)):t;
+      p.kids.push(c.member(born,0,p.preferred));
+      record(p,"child",adoption?"Child joins by adoption":"Child is born",1);
+    }
+  }
+  if(t>1 && random(8,t)<.31){
+    const j=Math.floor(random(9,t)*3);
+    const p=c.newPerson(t,j,Math.round(bases[j]/(.225+.19*random(10,t))));
+    record(p,"arrival","Household arrives from outside the city",sizeOf(p));
+  }
+  const active=people.filter(p=>!p.ended);
+  for(const p of active)finances(p,t,random);
+  const residents=active.flatMap(p=>[...p.adults,...p.kids].map(a=>a.key));
+  const births=changes.filter(e=>e.type==="child").length;
+  const added=changes.filter(e=>e.type==="formed"||e.type==="arrival").length;
+  const ended=changes.filter(e=>e.type==="end").length;
+  const valid=previous.length+added-ended===active.length &&
+    start+sum(changes.map(e=>e.delta))===residents.length &&
+    new Set(residents).size===residents.length &&
+    active.every(p=>p.adults.length>0&&p.kids.every(child=>t-child.born<independence));
+  if(!valid)throw Error("Household or population totals did not reconcile");
+  c.life.push(...changes);
+  return {changes,added,ended,births,valid};
 }
 
 function startMonth(c,t){
   const {homes,people,projects,random,levels}=c;
-  const year=Math.floor((t-1)/12);
+  if(t===LAW) for(const p of people) if(!p.ended) p.preHome=p.home;
+  const demography=lifeEvents(c,t);
   const costIndex=1.032**(t/12);
   const active=t>=LAW && c.capped;
   const local=[0,1,2];
-  if(t===LAW) for(const p of people) p.preHome=p.home;
   for(const project of projects) if(project.due===t) c.makeHome(project.j,t,98);
-  if(t>1 && random(8,t)<.31){
-    const j=Math.floor(random(9,t)*3);
-    c.newPerson(t,j,Math.round(bases[j]/(.225+.19*random(10,t))));
-  }
-  for(const p of people){
-    const hit=random(11,year,p.id)<.085 ? .82 : 1;
-    p.income=Math.round(p.baseIncome*1.034**year*(.96+.08*random(12,year,p.id))*hit);
-    p.limit=Math.floor(.40*p.income);
-  }
+
   const heat=[];
   for(const j of local){
     const stock=homes.filter(h=>h.j===j);
     const v=stock.filter(h=>h.who==null).length/stock.length;
-    const need=people.filter(p=>p.home==null && p.preferred===j && p.limit>=levels[j]*.8).length/stock.length;
+    const need=people.filter(p=>!p.ended && p.home==null && p.preferred===j && p.limit>=levels[j]*.8).length/stock.length;
     heat.push({v,need});
     const drift=.00265 + .060*(.055-v)+.045*Math.min(need,.15)+.008*(random(13,t,j)-.5);
     levels[j]*=1+clamp(-.012,drift,.015);
   }
   for(const h of homes) h.quality=Math.max(35,h.quality-.30);
-  const pool=people.filter(p=>p.home==null||p.next===t)
+  const pool=people.filter(p=>!p.ended && (p.home==null||p.next===t))
     .map(p=>({p,rank:random(17,t,p.id)})).sort((a,b)=>a.rank-b.rank).map(x=>x.p);
-  return {t,active,pool,heat,costIndex,events:new Map(),contracts:[],quotes:[]};
+  return {t,active,pool,heat,costIndex,demography,events:new Map(),contracts:[],quotes:[]};
 }
 
+
 function settle(c,m,p,o,choice,source,note){
-  const {t,active,events}=m;
+  const {t,events}=m;
   const {old,offer,best}=o;
   const event={prior:p.rent,old:old?.key??null,ask:old?.ask??null,offer,
-    alt:best?.ask??null,altHome:best?.key??null,choice,source,note,
+    alt:best?.ask??null,altHome:best?.key??null,choice,source,note,fee:0,
+    tenure:p.tenure,priorBeds:old?.beds??null,needed:space(p),
+    recent:p.sinceReview,priorCommute:old?commute(p,old):null,
     binding:old!==null&&offer<old.ask};
+  p.sinceReview=[];
   if(old){
     m.quotes.push(event);
     if(event.binding)c.bindings++;
@@ -284,39 +435,78 @@ function settle(c,m,p,o,choice,source,note){
     p.rent=offer;p.next=t+12;c.renewals++;
   }else{
     if(old)old.who=null;
-    p.home=null;p.rent=0;p.next=null;
+    p.home=null;p.rent=0;p.next=null;p.tenure=0;
     if(choice==="move"){
       if(!best||best.who!=null||best.ask>p.limit)throw Error("Unavailable dwelling");
       p.home=best.id;best.who=p.id;p.rent=best.ask;p.next=t+12;
-      if(old){c.moves++;p.moves++}
+      if(p.lastUnit!==null&&p.lastUnit!==best.key){
+        c.moves++;p.moves++;event.fee=p.moveCost;
+      }
+      p.lastUnit=best.key;
       m.contracts.push({rent:p.rent,asking:best.ask,id:p.id});
       c.leaseCount++;
     }
   }
   events.set(p.id,event);
 }
+
+function snapshot(c,p,t,event=null){
+  if(p.ended)return {t,ended:p.ended,id:null,rent:null,income:0,size:0};
+  const h=p.home==null?null:c.homes[p.home];
+  return {t,id:h?.key??null,j:h?.j??null,rent:h?p.rent:null,income:p.income,
+    limit:p.limit,quality:h?.quality??null,event,search:p.search,moves:p.moves,
+    adults:p.adults.map(a=>ageAt(a,t)),kids:p.kids.map(a=>ageAt(a,t)),
+    size:sizeOf(p),jobs:[...p.jobs],needed:space(p),beds:h?.beds??null,
+    crowded:!!h&&h.beds<space(p),commute:h?commute(p,h):null,tenure:p.tenure,
+    fee:event?.fee??0,afterRent:p.income-p.rent-(event?.fee??0)};
+}
+function familyStats(records){
+  const active=records.filter(h=>!h.ended);
+  const housed=active.filter(h=>h.id!==null);
+  const kids=housed.filter(h=>h.kids.length);
+  return {
+    known:records.length,residents:sum(active.map(h=>h.size)),dependents:sum(active.map(h=>h.kids.length)),
+    withKids:active.filter(h=>h.kids.length).length,
+    searchingKids:active.filter(h=>h.kids.length&&h.id===null).length,
+    crowded:housed.filter(h=>h.crowded).length,childCrowded:kids.filter(h=>h.crowded).length,
+    familyLeases:kids.length,tenure:mean(housed.map(h=>h.tenure)),
+    commute:mean(housed.map(h=>h.commute).filter(Number.isFinite)),
+    changedHomes:sum(active.map(h=>h.fee>0?1:0)),
+    moveCost:sum(active.map(h=>h.fee)),conditions:mean(housed.map(h=>h.beds))
+  };
+}
 function endMonth(c,m){
   const {people,homes}=c;
   const {t}=m;
   const occupied=homes.filter(h=>h.who!==null);
-  const paying=people.filter(p=>p.home!==null);
+  const active=people.filter(p=>!p.ended), paying=active.filter(p=>p.home!==null);
   const before=people.filter(p=>p.preHome!==null);
-  const newcomers=people.filter(p=>p.arrival>=LAW);
+  const newcomers=active.filter(newCityResident);
+  const records=[];
+  let retained=0, eligible=0;
   for(const p of people){
-    p.search=p.home==null?p.search+1:0;
-    if(p.home==null)p.unhoused++;
-    const h=p.home==null?null:homes[p.home];
-    p.history.push({t,id:h?.key??null,j:h?.j??null,rent:h?p.rent:null,income:p.income,
-      limit:p.limit,quality:h?.quality??null,event:m.events.get(p.id),search:p.search,moves:p.moves});
+    if(!p.ended){
+      p.search=p.home==null?p.search+1:0;
+      if(p.home==null)p.unhoused++;else p.tenure++;
+    }
+    const h=snapshot(c,p,t,m.events.get(p.id));
+    const last=t===12 ? (p.arrival===1?p.original:null) : p.history.at(-12)?.id;
+    if(t>=12 && last!=null && !p.ended){
+      eligible++;
+      if(h.id===last)retained++;
+    }
+    records.push(h);p.history.push(h);
   }
   const current=paying.map(p=>p.rent);
   const receipts=sum(occupied.map(h=>people[h.who].rent));
+  const families=familyStats(records);
   const month={
-    t,pop:people.length,stock:homes.length,occupied:occupied.length,
-    empty:homes.length-occupied.length,waiting:people.length-paying.length,
+    t,pop:active.length,stock:homes.length,occupied:occupied.length,
+    empty:homes.length-occupied.length,waiting:active.length-paying.length,
     median:median(current),mean:mean(current),rentTotal:receipts,
     burden:mean(paying.map(p=>p.rent/p.income*100)),
     stayers:before.filter(p=>p.home===p.preHome).length,cohort:before.length,
+    exits:before.filter(p=>p.ended).length,
     newcomers:newcomers.length,pending:newcomers.filter(p=>p.home==null).length,
     offers:m.quotes.length,cuts:m.quotes.filter(q=>q.binding).length,
     bindings:c.bindings,moves:c.moves,starts:c.starts,repairs:c.repairs,
@@ -328,31 +518,38 @@ function endMonth(c,m){
       return {name,stock:area.length,empty:area.filter(h=>h.who==null).length,
         rent:median(area.filter(h=>h.who!==null).map(h=>people[h.who].rent)),ask:Math.round(c.levels[j])};
     }),
+    ...families,changes:m.demography.changes,retained,eligible,annual:eligible?100*retained/eligible:null,
+    movedYear:families.changedHomes+sum(c.months.slice(-11).map(d=>d.changedHomes)),
+    arrivals:active.filter(p=>p.from!==null).length,
+    demography:m.demography.valid,
+    spent:paying.every(p=>{
+      const r=records[p.id];
+      return r.afterRent+r.rent+r.fee===r.income&&(!r.fee||r.event.choice==="move");
+    }),
     books:receipts===sum(current)&&paying.length===occupied.length&&
-      paying.every(p=>homes[p.home].who===p.id)&&m.contracts.every(q=>q.rent===q.asking),
+      paying.every(p=>homes[p.home].who===p.id)&&m.contracts.every(q=>q.rent===q.asking)&&
+      people.every(p=>!p.ended||p.home===null),
     legal:m.quotes.every(q=>q.offer===(m.active?Math.min(q.ask,Math.floor(q.prior*103/100)):q.ask)),
   };
   const leases=[...c.months.slice(-11).flatMap(m=>m.newRents),...month.newRents];
   month.entry=median(leases);month.sample=leases.length;
   month.same=before.length?100*month.stayers/before.length:null;
   month.vacancy=100*month.empty/month.stock;
-  month.entrantRate=newcomers.length?100*month.pending/newcomers.length:null;
-  month.entryWait=newcomers.length?mean(newcomers.map(p=>p.unhoused)):null;
+  month.entrantRate=newcomers.length?100*month.pending/month.newcomers:null;
   c.months.push(month);
 }
-
 
 const MODEL="nemotron-mini:latest";
 const MODEL_URL="http://127.0.0.1:11434/api/chat";
 const rates=[.955,1,1.045];
 const pct=x=>`${Math.round(100*x)}%`;
-function job(c,m,kind,actor,context,choices) {
-  const type=["Tenant","Owner","Builder"].indexOf(kind);
+function job(c,m,kind,actor,context,choices,stage="decision") {
+  const type=stage==="unit"?3:["Tenant","Owner","Builder"].indexOf(kind);
   const seed=Math.floor(c.random(21+type,m.t,actor)*2147483647);
   // Actor sees only its current local alternatives. Shuffle to reduce option-position effects.
   const opts=choices.map((o,i)=>({...o,sort:c.random(100+type*200+i,m.t,actor)})).sort((a,b)=>a.sort-b.sort);
   const prompt=context+"\n"+opts.map((o,i)=>`${i+1} ${o.label}`).join("\n")+"\nChoose one number.";
-  return {seed,kind,actor,t:m.t,prompt,opts,context};
+  return {seed,kind,actor,stage,t:m.t,prompt,opts,context};
 }
 function ownerJob(c,m,h,p){
   const t=m.t;
@@ -360,7 +557,7 @@ function ownerJob(c,m,h,p){
   const ref=Math.round(c.levels[h.j]*h.multiplier*qualityFactor(h.quality));
   const bill=Math.round((1100+c.random(14,t,h.key)*1450)*m.costIndex);
   const repairable=h.quality<79;
-  const context=`Rental owner. Balance income, vacancy risk and upkeep. Select a rent plan. Monthly market reference $${ref}, local vacancy ${pct(m.heat[h.j].v)}, cost $${Math.round(.29*bases[h.j]*m.costIndex)}/mo, condition ${Math.round(h.quality)}/100.`+
+  const context=`Rental owner. Balance income, vacancy risk and upkeep. Select a rent plan for ${h.beds} bedrooms. Monthly market reference $${ref}, local vacancy ${pct(m.heat[h.j].v)}, cost $${Math.round(.29*bases[h.j]*m.costIndex)}/mo, condition ${Math.round(h.quality)}/100.`+
     (p?` Current rent $${p.rent}. ${tariff===null?"Uncapped renewal.":`Renewal ceiling $${tariff}. New leases uncapped.`}`:" Vacant. New lease uncapped.")+
     (repairable?` Repair improves condition by 12 for $${bill} now.`:"");
   const options=[];
@@ -383,19 +580,33 @@ function builderJob(c,m,j){
   const context=`Builder deciding whether to add one rental. Weigh yield and risk against a 5.9% alternative. Construction $${cost}, delivery in 12 months. Expected yearly rent after vacancy $${expected}, running cost $${running}, estimated net yield ${((expected-running)/cost*100).toFixed(2)}%. New leases are market rate. ${m.active?"Renewal increases capped at 3% annually.":"No renewal limit."}`;
   return job(c,m,"Builder",j,context,[{build:true,label:"Start one home"},{build:false,label:"Pass on project"}]);
 }
+
 function tenantJob(c,m,p){
   const old=p.home==null?null:c.homes[p.home];
   const offer=old?rentFor(old.ask,p.rent,m.active):null;
   const options=[];
-  const describe=(h,r)=>`${districts[h.j]} $${r}/mo quality ${Math.round(h.quality)}`;
-  if(old && offer<=p.limit)options.push({choice:"renew",label:`Renew ${describe(old,offer)}`});
+  const describe=(h,r)=>`${districts[h.j]}, $${r}/mo, ${h.beds} bed, condition ${Math.round(h.quality)}, ${trip(commute(p,h))}`;
   const available=c.homes.filter(h=>h.who===null&&h.ask<=p.limit);
-  for(const h of available) options.push({choice:"move",best:h,label:`Lease ${describe(h,h.ask)} (${unitID(h.key)})`});
-  options.push({choice:"search",label:"Go without a lease for a month and search again"});
-  const context=`Tenant choosing housing for 12 months. Favor secure housing, value low rent, quality out of 100 and preferred district ${districts[p.preferred]}. Income $${p.income}/mo, hard rent limit $${p.limit}/mo.`+
-    (old?` Currently pay $${p.rent}, moving costs $${p.moving}. ${offer>p.limit?"Renewal unaffordable.":""}`:` Searching ${p.search} months.`)+
-    ` ${m.active?"Renewal increases limited to 3%.":"No renewal limit."}`;
-  return {old,offer,task:job(c,m,"Tenant",p.id,context,options)};
+  const moveFee=h=>p.lastUnit!=null&&p.lastUnit!==h.key?p.moveCost:0;
+  const context=`Housing decision for one year. Weigh stable housing, space, rent, moving expense, condition and commute. ${p.adults.length} adult(s), ${p.kids.length} dependents`+
+    `${p.kids.length?` ages ${p.kids.map(k=>ageAt(k,m.t)).join(",")}`:""}. Target ${space(p)} bedrooms. Crowding allowed. Income $${p.income}/mo, rent limit $${p.limit}. `+
+    (old?`Current ${describe(old,p.rent)}. Lived here ${p.tenure} months. ${offer>p.limit?"Renewal above budget.":""}`:`No current lease. Searched ${p.search} months.`)+
+    (p.sinceReview.length?` Recent changes: ${p.sinceReview.join(", ")}.`:"")+
+    ` ${m.active?"Annual renewal cap 3%, moving resets rent.":"No renewal cap."}`;
+  if(old && offer<=p.limit)options.push({choice:"renew",label:`Renew ${describe(old,offer)}, no moving fee`});
+  if(available.length){
+    const fit=available.filter(h=>h.beds>=space(p));
+    const fitting=fit.length?`${fit.length} meet space target from $${Math.min(...fit.map(h=>h.ask))}`:"all below space target";
+    const travel=available.map(h=>commute(p,h)).filter(Number.isFinite);
+    const commutes=travel.length?`, shortest commute ${Math.round(Math.min(...travel))} min`:"";
+    const fees=available.map(moveFee);
+    const costs=Math.max(...fees)===0?"no moving fee":Math.min(...fees)===0?`returning to the same unit free, changing homes costs $${p.moveCost}`:`changing homes costs $${p.moveCost}`;
+    options.push({choice:"move",label:`${old?"Move":"Take a lease"} from ${available.length} vacancies, rents from $${Math.min(...available.map(h=>h.ask))}, ${fitting}${commutes}, ${costs}`});
+  }
+  options.push({choice:"search",label:"No lease for the next month, search again"});
+  const units=available.map(h=>({best:h,label:`${unitID(h.key)} · ${describe(h,h.ask)}, fee $${moveFee(h)}`}));
+  const task=job(c,m,"Tenant",p.id,context,options);
+  return {old,offer,task,units};
 }
 function* month(c,t){
   const m=startMonth(c,t);
@@ -413,10 +624,16 @@ function* month(c,t){
     if(decision.build){c.projects.push({j,due:t+12});c.starts++}
   }
   for(const p of m.pool){
-    const {old,offer,task}=tenantJob(c,m,p);
-    const decision=task.opts.length===1?task.opts[0]:yield task;
-    const o={old,offer,best:decision.best};
-    settle(c,m,p,o,decision.choice,task.opts.length===1?"No affordable offer":"Nemotron",decision.label);
+    const {old,offer,task,units}=tenantJob(c,m,p);
+    const choice=task.opts.length===1?task.opts[0]:yield task;
+    let target=null;
+    if(choice.choice==="move"){
+      // No award by the first vote. Only the chosen contract takes the unit.
+      target=units.length===1?units[0]:yield job(c,m,"Tenant",p.id,
+        task.context+" You chose to take a new lease. Select one available home.",units,"unit");
+    }
+    settle(c,m,p,{old,offer,best:target?.best},choice.choice,task.opts.length===1?"No affordable offer":"Nemotron",
+      target?.label??choice.label);
   }
   endMonth(c,m);
 }
@@ -437,7 +654,7 @@ async function requestChoice(task,signal){
 }
 function pair(seed){
   return {seed,cities:[market(seed,false),market(seed,true)],time:0,
-    stats:{calls:0,input:0,output:0,shared:0,Tenant:0,Owner:0,Builder:0},started:performance.now()};
+    stats:{calls:0,input:0,output:0,shared:0,Tenant:0,Owner:0,Builder:0,units:0},started:performance.now()};
 }
 async function compareMonth(run,ask,progress=()=>{}){
   const t=run.time+1;
@@ -447,7 +664,7 @@ async function compareMonth(run,ask,progress=()=>{}){
     let next=choices.next();
     while(!next.done){
       const task=next.value;
-      const key=[task.kind,task.actor,task.seed,task.prompt].join("|");
+      const key=[task.kind,task.actor,task.stage,task.seed,task.prompt].join("|");
       const shared=seen.has(key);
       let answer=seen.get(key);
       if(!shared){
@@ -456,10 +673,11 @@ async function compareMonth(run,ask,progress=()=>{}){
         if(!Number.isInteger(answer.index)||!task.opts[answer.index])throw Error("Invalid choice");
         seen.set(key,answer);
         run.stats.calls++;run.stats[task.kind]++;
+        if(task.stage==="unit")run.stats.units++;
         run.stats.input+=answer.input;run.stats.output+=answer.output;
       }else run.stats.shared++;
       const o=task.opts[answer.index];
-      c.log.push({t,kind:task.kind,actor:task.actor,context:task.context,options:task.opts.map(v=>v.label),
+      c.log.push({t,kind:task.kind,actor:task.actor,stage:task.stage,context:task.context,options:task.opts.map(v=>v.label),
         label:o.label,shared});
       next=choices.next(o);
     }
@@ -479,6 +697,14 @@ const measures={
   stock:["Homes",String,"Completed homes, including vacancies. Projects take 12 months to arrive."],
   quality:["Mean condition",x=>x.toFixed(1),"Average condition of all homes on a fictional 0–100 scale, including empty homes."],
   burden:["Mean rent burden",x=>x.toFixed(1)+"%","Average share of income going to rent among current leaseholders."],
+  annual:["Same home a year later",x=>x.toFixed(1)+"%","Among households housed a year ago and still active, the share in the same unit now. Returners count."],
+  crowded:["Crowded households",String,"Housed families below their bedroom target. A household without a lease is counted separately."],
+  childCrowded:["Crowded with dependents",String,"Housed families with children or young adults below their bedroom target."],
+  searchingKids:["Families searching",String,"Households with dependents and no current lease."],
+  movedYear:["Moves · trailing year",String,"Leases in a different home since the last lease, even after a gap. Excludes first leases."],
+  moveCost:["Moving expenses",money,"One-time household outlays this month, separate from rent."],
+  tenure:["Time in home",x=>x.toFixed(1)+" mo","Mean time in the current unit for households with a lease."],
+  commute:["One-way commute",x=>x.toFixed(1)+" min","Average across housed households with workers. Each household contributes its mean one-way commute."],
   repairs:["Repairs",String,"Total repairs completed since opening. This measures activity, not total welfare."],
   vacancy:["Vacancy rate",x=>x.toFixed(1)+"%","Share of all homes empty at the selected time. Asking prices can exceed budgets."]
 };
@@ -511,13 +737,14 @@ function drawSky(){
 // The opening snapshot precedes all decisions and never changes as a run advances.
 function opening(c){
   const rents=c.people.map(p=>p.rent);
+  const personal=c.people.map(p=>snapshot(c,p,0));
   return {t:0,pop:c.people.length,stock:c.homes.length,occupied:c.people.length,
     empty:c.homes.length-c.people.length,waiting:0,median:median(rents),mean:mean(rents),
-    burden:mean(c.people.map(p=>100*p.rent/p.baseIncome)),entry:null,sample:0,
+    burden:mean(c.people.map(p=>100*p.rent/p.income)),entry:null,sample:0,
     stayers:0,cohort:0,pending:0,newcomers:0,offers:0,bindings:0,cuts:0,moves:0,repairs:0,
     vacancy:100*(c.homes.length-c.people.length)/c.homes.length,quality:mean(c.homes.map(h=>h.quality)),
     starts:0,projects:0,same:null,entrantRate:null,
-    personal:c.people.map(p=>({t:0,id:p.home,j:c.homes[p.home].j,rent:p.rent,income:p.baseIncome,quality:c.homes[p.home].quality})),
+    personal,...familyStats(personal),changes:[],annual:null,eligible:0,retained:0,exits:0,movedYear:0,arrivals:0,
     areas:districts.map((name,j)=>{const homes=c.homes.filter(h=>h.j===j);
       return {name,stock:homes.length,empty:homes.filter(h=>h.who===null).length,
         rent:median(homes.filter(h=>h.who!==null).map(h=>c.people[h.who].rent))}})};
@@ -531,18 +758,18 @@ function chart(){
   const [label,format,note]=measures[key];
   const data=[0,1].map(side=>Array.from({length:view+1},(_,t)=>at(side,t)[key]));
   const vals=data.flat().filter(Number.isFinite);
-  const rate=["same","burden","vacancy","entrantRate"].includes(key);
-  const rounded=key==="entry"||key==="median"?50:1;
+  const rate=["same","burden","vacancy","entrantRate","annual"].includes(key);
+  const rounded=key==="entry"||key==="median"||key==="moveCost"?50:1;
   const gap=vals.length?Math.max(rounded,(Math.max(...vals)-Math.min(...vals))*.12):1;
   const lo=vals.length?Math.max(0,Math.floor((Math.min(...vals)-gap)/rounded)*rounded):0;
   const hi=vals.length?Math.max(lo+4*rounded,Math.ceil((Math.max(...vals)+gap)/rounded)*rounded):4;
-  const X=i=>Math.round(63+493*i/END),Y=x=>Math.round(208-(x-lo)/(hi-lo)*164);
+  const X=i=>63+493*i/END,Y=x=>Math.round(208-(x-lo)/(hi-lo)*164);
   let s=`<rect x="${X(LAW)}" y="32" width="${X(END)-X(LAW)}" height="177" rx="5" fill="#f2f7f3"/>`;
   for(let i=0;i<=4;i++){
     const v=lo+(hi-lo)*i/4;
     s+=`<path d="M63 ${Y(v)}H556" stroke="#dfe6e2"/><text x="54" y="${Y(v)+4}" text-anchor="end">${vals.length?format(v):""}</text>`;
   }
-  for(let i=0;i<=10;i+=2)s+=`<text x="${X(i*12)}" y="232" text-anchor="middle">${i?`Y${i}`:"Start"}</text>`;
+  for(let i=0;i<=END/12;i+=5)s+=`<text x="${X(i*12)}" y="232" text-anchor="middle">${i?`Y${i}`:"Start"}</text>`;
   s+=`<path d="M${X(LAW)} 25V209" stroke="#237764" stroke-dasharray="3 4"/><text x="${X(LAW)+7}" y="20" style="fill:#19705c;font-weight:600">Y3 · ${view<LAW?"Scheduled":"Signed"}</text>`;
   if(!vals.length)s+='<text x="350" y="124" text-anchor="middle" style="font-size:14px">No observations for this measure yet</text>';
   for(const side of [1,0]){
@@ -557,9 +784,9 @@ function chart(){
   }
   if(view>0)s+=`<path d="M${X(view)} 34V209" stroke="#173d43" opacity=".35"/>`;
   if(view===0 && vals.length)s+='<text x="350" y="113" text-anchor="middle" style="font-size:15px;fill:#21464a">Both cities start together</text><text x="350" y="137" text-anchor="middle">The curves grow as decisions arrive.</text>';
-  for(let i=0;i<=run.time;i++){
+  for(let i=0;i<=view;i++){
     const a=at(0,i)[key],b=at(1,i)[key];
-    s+=`<rect x="${X(i)-2}" y="32" width="4.3" height="177" data-pick="${i}"><title>${i?date(i):"Opening"} · ${a==null?"—":format(a)} vs ${b==null?"—":format(b)}</title></rect>`;
+    s+=`<rect x="${X(i)-493/(2*END)}" y="32" width="${493/END}" height="177" data-pick="${i}"><title>${i?date(i):"Opening"} · ${a==null?"—":format(a)} vs ${b==null?"—":format(b)}</title></rect>`;
   }
   $("plot").innerHTML=s;
   const [a,b]=data.map(d=>d[view]);
@@ -569,7 +796,7 @@ function chart(){
   else{
     const diff=b-a;
     const unit=rate?" percentage points":"";
-    const delta=rate?(Math.abs(diff)<.05?"under 0.05":Math.abs(diff).toFixed(1)):key==="entry"||key==="median"?"$"+Math.abs(diff).toLocaleString("en-US"):Math.abs(diff).toLocaleString("en-US",{maximumFractionDigits:2});
+    const delta=rate?(Math.abs(diff)<.05?"under 0.05":Math.abs(diff).toFixed(1)):key==="entry"||key==="median"||key==="moveCost"?"$"+Math.abs(diff).toLocaleString("en-US"):Math.abs(diff).toLocaleString("en-US",{maximumFractionDigits:2});
     finding=`${label} · ${format(a)} without a cap, ${format(b)} with the cap. `+(Math.abs(diff)<.00001?"No difference at this date.":`${delta}${unit} ${diff>0?"higher":"lower"} in the capped city.`);
   }
   $("finding").textContent=finding;
@@ -578,6 +805,13 @@ function chart(){
 function line(label,format){
   return `<tr><th scope="row">${label}</th>`+[0,1].map(side=>`<td>${format(at(side,view))}</td>`).join("")+"</tr>";
 }
+// A household can close while searching. Count only actual lease releases.
+function lastHome(p){
+  return p.ended===1?p.original:p.history[p.ended-p.arrival-1]?.id;
+}
+function releases(side){
+  return run.cities[side].people.filter(p=>p.ended!=null && p.ended<=view && lastHome(p)!=null).length;
+}
 function totals(){
   $("total").innerHTML=[
     line("Median rent",d=>money(d.median)),
@@ -585,6 +819,13 @@ function totals(){
     line("Searching",d=>`${d.waiting} / ${d.pop}`),
     line("New arrivals searching",d=>d.newcomers?`${d.pending} / ${d.newcomers}`:"—"),
     line("In pre-law home",d=>d.cohort?`${d.stayers} / ${d.cohort}`:"—"),
+    line("Pre-law households closed",d=>d.cohort?d.exits:"—"),
+    `<tr><th scope="row">Homes released at death</th><td>${releases(0)}</td><td>${releases(1)}</td></tr>`,
+    line("Same home after 1 yr",d=>d.eligible?`${d.retained} / ${d.eligible}`:"—"),
+    line("Crowded · all leases",d=>`${d.crowded} / ${d.occupied}`),
+    line("Crowded · with dependents",d=>d.familyLeases?`${d.childCrowded} / ${d.familyLeases}`:"—"),
+    line("Families searching",d=>d.searchingKids),
+    line("Moves · last 12 mo",d=>d.movedYear),
     line("Homes · completed",d=>d.stock),
     line("Under construction",d=>d.projects),
     line("Repairs to date",d=>d.repairs),
@@ -595,55 +836,140 @@ function totals(){
 }
 
 
+
+const lifeLabels={child:"Birth or adoption",join:"Partner joins",split:"Partner leaves",grown:"Leaving home",
+  formed:"New household",job:"Job relocation",retire:"Retirement",death:"Death",end:"Household closes",arrival:"New arrival"};
+const recordsThrough=(id,t)=>run.cities[0].people[id].changes.filter(e=>e.t<=t);
+const monthCount=x=>`${x} mo`;
+const adultsLabel=h=>`${h.adults.length} adult${h.adults.length===1?"":"s"} · ${h.kids.length} dependent${h.kids.length===1?"":"s"}`;
+const ageList=ages=>ages.map(n=>n===0?"<1":n).join(", ");
+
+function pressure(){
+  const rows=[
+    ["All expiring leases",()=>true],
+    ["Life change since last review",e=>e.recent.length>0],
+    ["No recorded life change",e=>!e.recent.length],
+    ["Below bedroom target",e=>e.priorBeds<e.needed],
+    ["Offer above budget",(e,h)=>e.offer>h.limit]
+  ];
+  const values=run.cities.map(c=>{
+    const counts=rows.map(()=>[0,0,0]);
+    for(const p of c.people){
+      // Use only the household's state at the decision and the visible twelve months.
+      const end=Math.max(0,view-p.arrival+1);
+      for(const h of p.history.slice(Math.max(0,end-12),end)){
+        const e=h.event;
+        if(!e||e.old===null)continue;
+        rows.forEach(([,matches],i)=>{
+          if(matches(e,h))counts[i][["renew","move","search"].indexOf(e.choice)]++;
+        });
+      }
+    }
+    return counts;
+  });
+  $("reviewRows").innerHTML=rows.map(([label],i)=>`<tr><th scope="row">${label}</th>`+
+    values.map(counts=>`<td>${sum(counts[i])?counts[i].join(" / "):"—"}</td>`).join("")+"</tr>").join("");
+}
+function nextReview(){
+  const upcoming=run.cities.map(c=>c.people[person]?.history.find(h=>h.t>view&&h.t<=run.time&&h.event)?.t??Infinity);
+  const next=Math.min(...upcoming);
+  if(Number.isFinite(next))review(next);
+  else $("personStory").textContent="No later lease choice has been recorded yet for this household.";
+}
+
+function familyPanel(){
+  const current=at(0,view);
+  const changes=run.cities[0].life.filter(e=>e.t<=view);
+  const countType=type=>changes.filter(e=>e.type===type).length;
+  $("familyTotals").innerHTML=[
+    [current.residents,"Residents now"],[current.dependents,"Dependents now"],[current.withKids,"Families with dependents"],
+    [countType("child"),"Births & adoptions"],[countType("formed"),"Households formed locally"],[countType("end"),"Households closed"]
+  ].map(([value,name])=>`<div><b>${value}</b><span>${name}</span></div>`).join("");
+  const filter=$("lifeType").value;
+  const rows=changes.filter(e=>!filter||e.type===filter).reverse();
+  $("familyFeed").innerHTML=rows.length?rows.map(e=>
+    `<button data-jump="${e.t}" data-watch="${e.id}"><span class="mono">${date(e.t)}</span><b>${hhID(e.id)}</b><span>${e.text}</span><span aria-hidden="true">↘</span></button>`
+  ).join(""):`<p class="small">${view?"No matching change by this month.":"This list fills as the city ages. Select a change to follow the household in both cities."}</p>`;
+  $("eventCount").textContent=`${rows.length} recorded through ${view?date(view):"opening day"}`;
+}
+
 function residents(){
-  const limit=at(0,view).pop;
-  if(person>=limit)person=0;
-  if($("person").length!==limit){
-    $("person").innerHTML=run.cities[0].people.slice(0,limit).map(p=>`<option value="${p.id}">${hhID(p.id)} · ${districts[p.preferred]}</option>`).join("");
+  const known=at(0,view).known;
+  const people=run.cities[0].people;
+  const options=people.slice(0,known).map(p=>{
+    const state=personal(0,p.id,view);
+    return `<option value="${p.id}">${hhID(p.id)} · ${state.ended?"Closed":p.from!==null?"Local family":districts[p.preferred]}</option>`;
+  });
+  if(person>=known)options.push(`<option value="${person}">${hhID(person)} · Not yet present</option>`);
+  $("person").innerHTML=options.join("");$("person").value=person;
+  $("diff").disabled=view<LAW;
+  if(person>=known){
+    $("hhInfo").textContent=`${hhID(person)} had not formed or arrived by this point.`;
+    $("cards").innerHTML="";$("familyTrail").innerHTML="";
+    $("personStory").textContent="The selection is preserved. Move forward in time to see this household.";
+    return;
   }
-  $("person").value=person;
-  const p=run.cities[0].people[person];
+  const p=people[person];
   const [left,right]=[0,1].map(i=>personal(i,person,view));
-  $("hhInfo").textContent=`${hhID(person)} · ${p.arrival===1?"Original household":"Arrived "+date(p.arrival)} · Preferred district ${districts[p.preferred]} · ${money(left.income)}/mo income`;
-  const difference=(a,b)=>a.rent!==b.rent||a.id!==b.id||a.quality!==b.quality;
+  const origin=p.from!==null?`Formed from ${hhID(p.from)} in ${date(p.arrival)}`:p.arrival===1?"Original household":"Arrived "+date(p.arrival);
+  $("hhInfo").textContent=`${hhID(person)} · ${origin} · `+(left.ended?`Closed ${date(left.ended)}. Earlier leases remain in the history.`:
+    `${adultsLabel(left)} · ${money(left.income)}/mo · ${money(left.limit)} lease budget`);
+  const changes=recordsThrough(person,view);
+  const header=left.ended?"Household closed":`Adult ages ${ageList(left.adults)}${left.kids.length?" · Dependent ages "+ageList(left.kids):""} · ${left.needed} bedroom target · ${left.jobs.length?"Work · "+[...new Set(left.jobs)].map(j=>districts[j]).join(" and "):"Retired"}`;
+  $("familyTrail").innerHTML=`<strong>${header}</strong>`+
+    (changes.length?`<div class="links">${changes.slice().reverse().map(e=>`<div><button data-jump="${e.t}">${date(e.t)} · ${e.text}</button>${e.link!=null?` <button class="related" data-watch="${e.link}">Follow ${hhID(e.link)} →</button>`:""}</div>`).join("")}</div>`:"");
   let first=null;
   const cards=[0,1].map(i=>{
     const current=personal(i,person,view);
-    const records=run.cities[i].people[person].history.filter(h=>h.t<=view);
+    const records=run.cities[i].people[person].history.filter(h=>h.t<=view&&!h.ended);
     const trail=records.filter(h=>h.event).reverse().map(h=>{
       const e=h.event;
-      const verb=e.choice==="renew"?"Renewed":e.choice==="move"?"Leased":"Searching";
-      const term=e.old==null?"":`<br>Owner asked ${money(e.ask)}. ${e.binding?"Cap reduced offer to "+money(e.offer)+".":"Renewal offer "+money(e.offer)+"."}`;
-      const reason=e.choice==="search" ? (e.source==="No affordable offer"?"No affordable option":"Chose to keep searching") : `${verb} ${unitID(h.id)} at ${money(h.rent)}`;
-      return `<li><button data-jump="${h.t}">${date(h.t)}</button><div>${reason}<small>${term}</small></div></li>`;
+      const term=e.old==null?"":`<br>Asked ${money(e.ask)}. ${e.binding?"Cap reduced offer to "+money(e.offer)+".":"Renewal offer "+money(e.offer)+"."}${e.offer>h.limit?" Above budget.":""}`;
+      const reason=e.choice==="search"?(e.source==="No affordable offer"?"No affordable option":"Chose to keep searching"):
+        `${e.choice==="renew"?"Renewed":"Leased"} ${unitID(h.id)} at ${money(h.rent)}`;
+      const prior=e.recent.length?`<br>Since review · ${e.recent.join(" · ")}`:"";
+      return `<li><button data-jump="${h.t}">${date(h.t)}</button><div>${reason}
+        <small>${term}${prior}${h.fee?`<br>Move cost ${money(h.fee)}.`:""}${h.id!==null?`<br>${h.beds} bed · target ${h.needed} · ${trip(h.commute)}`:""}</small></div></li>`;
     }).join("");
     const prior=records.filter(h=>h.rent===null).length;
+    const cramped=records.filter(h=>h.crowded).length;
+    const housing=current.id===null?"Searching for a lease":districts[current.j]+" · "+unitID(current.id);
+    const released=current.ended?lastHome(run.cities[i].people[person]):null;
+    const fit=current.id===null?"—":`${current.beds} / ${current.needed}${current.crowded?" · Crowded":""}`;
     return `<div class="mini"><div class="over ${palette[i]}">${policies[i]}</div>
-     <h3 class="place">${current.id===null?"Searching for a lease":districts[current.j]+" · "+unitID(current.id)}</h3>
-     <dl><dt>Monthly rent</dt><dd>${money(current.rent)}</dd>
+     <h3 class="place">${current.ended?(released==null?"Closed while searching":unitID(released)+" released"):housing}</h3>
+     <dl>${current.ended?"":`<dt>Monthly rent</dt><dd>${money(current.rent)}</dd>
      <dt>Income spent on rent</dt><dd>${current.rent==null?"—":pct(current.rent/current.income)}</dd>
-     <dt>Months without a lease</dt><dd>${prior}</dd>
-     <dt>Home condition</dt><dd>${current.quality==null?"—":Math.round(current.quality)+" / 100"}</dd></dl>
+       <dt>After rent and moving</dt><dd>${current.id===null?"—":money(current.afterRent)}</dd>
+     <dt>Bedrooms / target</dt><dd class="${current.crowded?"amber":""}">${fit}</dd>
+     <dt>Commute · one way</dt><dd>${current.id===null?"—":trip(current.commute)}</dd>
+     <dt>Time in home</dt><dd>${current.id===null?"—":monthCount(current.tenure)}</dd>
+     <dt>Home condition</dt><dd>${current.quality==null?"—":Math.round(current.quality)+" / 100"}</dd>`}
+     <dt>Months without a lease</dt><dd>${prior}</dd><dt>Months crowded</dt><dd>${cramped}</dd>
+     <dt>Moves · cost to date</dt><dd>${sum(records.map(h=>h.fee>0?1:0))} · ${money(sum(records.map(h=>h.fee)))}</dd></dl>
      <ul class="trail">${trail||'<li class="small">No lease decisions yet.</li>'}</ul></div>`;
   });
   for(let t=Math.max(p.arrival,LAW);t<=view;t++){
-    if(difference(personal(0,person,t),personal(1,person,t))){first=t;break}
+    if(different(personal(0,person,t),personal(1,person,t))){first=t;break}
   }
   $("cards").innerHTML=cards.join("");
-  const gap=left.rent==null||right.rent==null?"An unmatched month is not a rent saving.":
+  const gap=left.ended?"Both histories end in the same month.":left.rent==null||right.rent==null?"Compare search time as well as rent.":
     left.rent===right.rent?"Monthly rent is the same now.":`The household pays ${money(Math.abs(left.rent-right.rent))} ${right.rent>left.rent?"more":"less"} per month with the cap now.`;
   $("personStory").textContent=(first?`First difference in rent, home or condition at ${date(first)}. `:"Same home, condition and rent so far. ")+gap;
-  $("diff").disabled=view<LAW;
+}
+function different(a,b){
+  return a.id!==b.id||a.rent!==b.rent||a.quality!==b.quality;
 }
 function findDifference(){
-  const n=at(0,view).pop;
+  const n=at(0,view).known;
   for(let k=1;k<=n;k++){
     const id=(k+person)%n;
     const a=personal(0,id,view),b=personal(1,id,view);
-    if(a.id!==b.id||a.rent!==b.rent||a.quality!==b.quality){person=id;residents();return}
+    if(!a.ended&&different(a,b)){person=id;residents();return}
   }
-  $("personStory").textContent="No household has a different home, condition or rent at this date.";
+  $("personStory").textContent="No active household has a different home, condition or rent at this date.";
 }
+
 function actorName(kind,actor){
   if(kind==="Tenant")return hhID(actor);
   if(kind==="Builder")return districts[actor];
@@ -652,7 +978,7 @@ function actorName(kind,actor){
 function showEvents(){
   const role=$("role").value;
   const records=run.cities[+$("future").value].log.filter(e=>e.t===view&&(!role||role===e.kind)).reverse();
-  $("events").innerHTML=records.map(e=>`<details><summary><b>${e.kind} · ${actorName(e.kind,e.actor)}</b>${e.label}</summary>
+  $("events").innerHTML=records.map(e=>`<details><summary><b>${e.kind} · ${actorName(e.kind,e.actor)}${e.stage==="unit"?" · Unit choice":""}</b>${e.label}</summary>
       <p>${e.context}</p><ol>${e.options.map(v=>`<li class="${v===e.label?'pick':''}">${v===e.label?"Selected · ":""}${v}</li>`).join("")}</ol>
       <p>${e.shared?"Identical circumstances. The same household, owner or builder shared this decision across both cities.":"Live local model choice."}</p></details>`).join("")+
     `<p class="note">${view===0?"The first record appears after one matched month.":`${records.length} ${role||"model"} decisions in ${date(view)}.`}</p>`;
@@ -669,11 +995,13 @@ function review(t,follow=false){
   $("seek").setAttribute("aria-valuetext",view?date(view):"Opening day");
   $("back").disabled=view===0;
   updateLimit();
-  chart();totals();residents();showEvents();
+  chart();totals();pressure();familyPanel();residents();showEvents();
 }
 function updateLimit(){
   $("latest").textContent=following?"Following latest":"Latest · "+run.time;
   $("latest").disabled=following;
+  $("nextReview").disabled=view>=run.time;
+  for(const btn of $$("[data-decade]"))btn.disabled=run.time<+btn.dataset.decade;
   $("forward").disabled=view>=run.time;
   $("before").disabled=run.time<LAW-1;
   $("sign").disabled=run.time<LAW;
@@ -694,29 +1022,59 @@ function checkReport(){
   const empty=x.homes.at(-1);
   const seeker=x.people[0];
   seeker.home=null;seeker.limit=3000;empty.ask=1625;
-  const opts=tenantJob(x,{active:true,t:25},seeker).task.opts;
+  const selection=tenantJob(x,{active:true,t:25},seeker);
+  const opts=selection.units;
+  check("The first choice offers moving once, even with many listings.",selection.task.opts.filter(o=>o.choice==="move").length===1);
   check("A new renter sees the uncapped listing price.",opts.some(o=>o.best===empty&&o.best.ask===1625));
   const one=x.makeHome(0,13,98);
   const two=x.makeHome(2,14,98);
   const twin=y.makeHome(2,14,98);
   check("Matching projects keep the same identity after a skipped build.",one.key!==twin.key&&two.key===twin.key&&two.multiplier===twin.multiplier);
+  const z=market(run.seed,false),test=z.people[0];
+  const home=z.homes[test.home];
+  home.beds=1;
+  test.kids=[z.member(1,0,0)];
+  test.limit=5000;
+  const menu=tenantJob(z,{active:false,t:1},test);
+  check("Growing families can still renew a crowded home.",space(test)===2 && menu.task.opts.some(o=>o.choice==="renew"));
+  // Seed 29 brings in a household with a 251-month-old dependent in month 179.
+  const example=market(29,false);
+  for(let t=1;t<=179;t++)lifeEvents(example,t);
+  const family=example.people.find(p=>p.arrival===179&&p.kids.some(k=>179-k.born===251));
+  const childKey=family?.kids.find(k=>179-k.born===251)?.key;
+  lifeEvents(example,180);
+  const matches=example.people.filter(p=>p.from===family?.id&&p.adults.some(a=>a.key===childKey));
+  check("A dependent leaves once at 21 and keeps their identity.",!!family&&matches.length===1&&
+    !family.kids.some(k=>k.key===childKey)&&matches[0].home===null&&matches[0].arrival===180);
+  const released=market(1,false);
+  const last=released.people[0];
+  const unit=released.homes[last.home];
+  last.kids=[];last.adults=[last.adults[0]];last.adults[0].death=1;
+  lifeEvents(released,1);
+  check("The last adult's death releases the home exactly once.",last.ended===1&&last.home===null&&
+    unit.who===null&&unit.review===1&&released.life.filter(e=>e.id===last.id&&e.type==="end").length===1);
   const [a,b]=run.cities;
   const time=run.time;
   const allMonths=fn=>time?Array.from({length:time},(_,i)=>i).every(i=>fn(a.months[i],b.months[i])):null;
   check("The matched cities agree through the pre-law period.",allMonths((l,r)=>l.t>=LAW||JSON.stringify(l)===JSON.stringify(r)));
   check("Same households, income history and project opportunities.",time?Array.from({length:time},(_,i)=>{
     const t=i+1;
-    return at(0,t).pop===at(1,t).pop && a.people.slice(0,at(0,t).pop).every(p=>personal(0,p.id,t).income===personal(1,p.id,t).income)
+    return at(0,t).known===at(1,t).known && at(0,t).pop===at(1,t).pop &&
+      a.people.slice(0,at(0,t).known).every(p=>personal(0,p.id,t)?.income===personal(1,p.id,t)?.income)
       && districts.every((_,j)=>a.random(15,t,j)===b.random(15,t,j));
   }).every(Boolean):null);
   check("Unique tenancies, asking rents on new leases and matching rent receipts.",allMonths((l,r)=>l.books&&r.books));
   check("Supply and household totals reconcile.",allMonths((l,r)=>[l,r].every(d=>d.stock===d.occupied+d.empty && d.pop===d.occupied+d.waiting && sum(d.areas.map(f=>f.stock))===d.stock)));
+  check("Family events and resident counts match across futures.",allMonths((l,r)=>l.residents===r.residents&&JSON.stringify(l.changes)===JSON.stringify(r.changes)));
+  check("Everyone belongs to one family and entries and exits reconcile.",allMonths((l,r)=>l.demography&&r.demography));
+  check("Moving fees reconcile with the household’s remaining income.",allMonths((l,r)=>l.spent&&r.spent));
+  check("Crowded families are counted only among occupied homes.",allMonths((l,r)=>[l,r].every(d=>d.crowded<=d.occupied&&d.childCrowded<=d.familyLeases&&d.familyLeases+d.searchingKids===d.withKids)));
   check("No capped offers before signing or in the comparison city.",allMonths((l,r)=>l.bindings===0 && (r.t>=LAW||r.bindings===0)));
   check("Every post-law renewal respects its legal ceiling.",time<LAW?null:allMonths((l,r)=>l.legal&&r.legal));
   check("Every model choice was in the permitted set.",time?run.cities.every(c=>c.log.every(e=>e.t>time||e.options.includes(e.label))):null);
   check("Reading household histories leaves recorded totals unchanged.",time?(()=>{
     const snapshot=JSON.stringify([at(0,time),at(1,time)]);
-    for(let id=0;id<at(0,time).pop;id++) for(const side of [0,1]) personal(side,id,time);
+    for(let id=0;id<at(0,time).known;id++) for(const side of [0,1]) personal(side,id,time);
     return snapshot===JSON.stringify([at(0,time),at(1,time)]);
   })():null);
   const failed=checks.filter(([,r])=>r===false).length,pending=checks.filter(([,r])=>r==null).length;
@@ -739,8 +1097,8 @@ function stats(){
   $("stats").textContent=`${number(s.calls)} calls · ${number(s.shared)} shared · ${number(s.input)} in / ${number(s.output)} out · accepted only`;
   $("bar").style.width=100*run.time/END+"%";
   $("progressTitle").textContent=state.busy?
-    `Month ${Math.min(END,run.time+1)} of 120 · ${s.Tenant} tenant, ${s.Owner} owner, ${s.Builder} builder decisions`:
-    run.time===END?`10 years complete · Seed ${run.seed} · ${state.attempts} requests attempted`:
+    `Month ${Math.min(END,run.time+1)} of ${END} · ${s.Tenant} tenant (${s.units} unit), ${s.Owner} owner, ${s.Builder} builder decisions`:
+    run.time===END?`30 years complete · Seed ${run.seed} · ${state.attempts} requests attempted`:
     `${initial.stock} homes · ${initial.pop} households · 3 districts`;
 }
 function control(){
@@ -758,9 +1116,9 @@ function fresh(){
   const n=clamp(1,Math.trunc(Number($("seed").value))||1,999999);
   $("seed").value=n;
   run=pair(n);initial=opening(run.cities[0]);person=0;
-  $("person").innerHTML="";
+  $("person").innerHTML="";$("lifeType").value="";
   $("role").value="";$("future").value="1";
-  status("One request per decision. Keep this tab open. A full run can take an hour or more.");
+  status("Keep this tab open. A full 30-year run can take several hours.");
   warn("");review(0,true);control();
 }
 async function infer(session,epoch,task,c){
@@ -853,7 +1211,19 @@ function init(){
   $("role").onchange=$("future").onchange=showEvents;
   $("person").onchange=e=>{person=+e.target.value;residents()};
   $("diff").onclick=findDifference;
-  $("cards").onclick=e=>{const button=e.target.closest("[data-jump]");if(button)review(+button.dataset.jump)};
+  $("nextReview").onclick=nextReview;
+  $("lifeType").innerHTML='<option value="">All life events</option>'+Object.entries(lifeLabels).map(([type,text])=>`<option value="${type}">${text}</option>`).join("");
+  $("lifeType").onchange=familyPanel;
+  $("cards").onclick=$("familyFeed").onclick=$("familyTrail").onclick=e=>{
+    const btn=e.target.closest("button");
+    if(!btn)return;
+    if(btn.dataset.watch!=null)person=+btn.dataset.watch;
+    if(btn.dataset.jump!=null)review(+btn.dataset.jump);
+    else residents();
+    if(btn.dataset.watch!=null)$("households").scrollIntoView({block:"start"});
+  };
+  for(const btn of $$("[data-decade]"))btn.onclick=()=>review(+btn.dataset.decade);
+  $("events").addEventListener("toggle",e=>{if(e.target.open && following){following=false;updateLimit()}},true);
   $("checks").onclick=()=>{checkReport();$("audit").showModal()};
   $("done").onclick=()=>$("audit").close();
   $("help").onclick=()=>{$("method").open=true;$("method").scrollIntoView({block:"start"})};
