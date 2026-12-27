@@ -21,6 +21,16 @@ class FactoryArithmetic(unittest.TestCase):
         self.assertIn(worker_dividend, (0, 50))
         self.assertIn(relief, (0, 60))
 
+        # Full payroll before the first sale would require an unrecorded overdraft.
+        first_pay = 200
+        available = 200 + advance - machine_cost
+        self.assertGreaterEqual(available, first_pay)
+        self.assertGreaterEqual(300 + first_pay, 80 * price)
+        self.assertGreaterEqual(300, 20 * price)
+        after_sales = available - first_pay + sales
+        self.assertGreaterEqual(after_sales, payroll - first_pay + repayment + interest + tax + dividend)
+        self.assertGreaterEqual(200 + tax, relief)
+
         # Reconstruct each closing observation independently of the others.
         self.assertEqual(workers, 300 + payroll - 80 * price + worker_dividend + relief,
                          "worker deposits")

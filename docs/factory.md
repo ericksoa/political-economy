@@ -9,7 +9,7 @@ This is a hand-worked test with fictional whole dollars. Each column starts from
 Worker households and outside owners each hold $300 at one bank. The factory and the treasury each hold $200. The equipment seller has one machine and no deposit. Deposits total $1,000. The bank starts with $1,000 in reserves, zero loans and zero equity. Its zero equity simplifies the arithmetic and would be unsuitable for studying bank solvency. The factory has ten unsold units and enough nonfinancial assets to operate in either case.
 
 1. In the automation branches, the bank creates a $200 loan and deposits $200 into the factory's account. The factory pays the seller $200 for the machine. One machine changes hands. The deposit moves to the seller and the debt stays with the factory.
-2. The factory produces, pays wages and sells goods. Worker households buy 80 units and outside owners buy 20. No imports, losses, returns or other purchases occur.
+2. The factory produces and pays $200 of payroll. Worker households now have $500 and buy 80 units. Outside owners buy 20. The factory pays the remaining wages from sales receipts. Paying the full payroll before any sale would require an extra $200 in B or $100 in the other cases. No overdraft, imports, losses, returns or other purchases occur.
 3. The factory pays the bank $40 of principal and $10 of interest if it borrowed. It pays a toy levy of one fifth of sales less wages and interest, then distributes $100. This levy leaves inventory valuation and depreciation out of its base. It does not measure economic profit.
 4. In the relief branch alone, a proposal goes to a vote after the market closes. The treasury pays $60 to workers only after authorization and payment. No voter changes any earlier transaction.
 
