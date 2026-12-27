@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src http://127.0.0.1:11434; base-uri 'none'; form-action 'none'">
+<title>Demonstrate effects of rent control · Civic Observatory</title>
+<style>
+:root{--paper:#f5f5ef;--ink:#183337;--weak:#526766;--stroke:#d6ded6;--sea:#00725e;--amber:#b45225;--wash:#e6f1eb;--sand:#fff7ed;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.46 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;font-weight:550;font-size:14px;color:inherit;min-height:37px;border:1px solid #cbd7d2;border-radius:8px;background:#fff;padding:7px 12px}
+button,select,summary{cursor:pointer}button:not(:disabled):hover,summary:hover{background-color:#ebf2ed}
+button:disabled,input:disabled{cursor:default;opacity:.58}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #3979be;outline-offset:2px}
+h1,h2,h3,p{margin:0}h2{font-size:20px;letter-spacing:-.55px}h3{font-size:16px}svg{display:block}
+.wrap{width:min(1260px,92%);margin:auto}
+.top{border-bottom:1px solid var(--stroke);background:#fff}
+.row,.split,.brand,.control,.steps,.key,.live{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.split{justify-content:space-between}.top .wrap{min-height:62px}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.6px;gap:9px}
+.brand svg{width:32px}.top button{font-size:13px;min-height:32px;padding:6px 10px}
+.live{font-size:13px;gap:7px;color:var(--weak)}
+.live:before,.circle{content:"";display:inline-block;background:currentColor;color:#879b92;width:8px;height:8px;border-radius:50%;flex:none}
+.live.ok:before,.sea{color:var(--sea)}.live.bad:before,.amber{color:var(--amber)}
+.mono,.over,.subtle{font-family:var(--mono);font-variant-numeric:tabular-nums}.over{font-size:11px;font-weight:650;letter-spacing:1.15px;text-transform:uppercase;color:var(--weak)}
+.hero{position:relative;background:#123b3c;color:#fdf8e9;margin:23px 0 15px;overflow:hidden;isolation:isolate;border-radius:18px}
+.heroText{padding:27px 33px 26px;width:67%}.hero .over{color:#b3ded0}
+h1{text-wrap:balance;font:400 clamp(34px,3.8vw,53px)/1.07 Georgia,serif;letter-spacing:-1.6px;margin:9px 0 11px;max-width:620px}
+.hero p{font-size:15px;max-width:590px;line-height:1.48;color:#e2ede9}
+#sky{position:absolute;bottom:0;right:0;width:42%;z-index:-1}
+#sky svg{width:100%;height:auto}.heroText:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#123b3c 0%,#123b3c 50%,transparent 72%);z-index:-1}
+.heroText .badge{background:#184d4d;border:1px solid #42756b;border-radius:6px;color:#ebf7ef;padding:3px 8px;letter-spacing:.9px;margin-right:9px}
+.panel{background:#fff;border:1px solid var(--stroke);border-radius:14px;min-width:0;box-shadow:0 2px 3px #22373204}
+#desk{padding:17px 21px 15px;margin-bottom:15px}
+.control{gap:8px}.control label{font-size:13px;color:var(--weak);font-weight:600}.control input{width:87px;font-family:var(--mono);padding-inline:8px}
+.btn{color:#fff;background:var(--sea);border:1px solid #006752;min-width:145px;min-height:39px}
+.btn:not(:disabled):hover{background:#095749}
+#prog{height:5px;background:#e5eae6;margin:14px 0 9px;border-radius:6px;overflow:hidden}#prog span{display:block;background:#22957d;height:100%;width:0;transition:width .25s}
+#status{color:var(--weak);font-size:13px}#progressTitle{font-size:16px;letter-spacing:-.3px}
+.subtle{font-size:12px;color:var(--weak)}.stats{gap:15px}
+#error{padding:12px 14px;margin-top:10px;border:1px solid #edcdac;background:#fff7eb;border-radius:8px;color:#873c1b;font-size:14px}
+#timeline{padding:17px 21px}.steps{gap:5px}.steps button{min-height:31px;font-size:12px;padding:5px 10px}
+#seek{display:block;accent-color:var(--sea);width:100%;padding:0;min-height:28px;cursor:pointer;margin:5px 0 2px}
+#law{font-size:14px;color:var(--weak)}#law.enacted{color:var(--sea);font-weight:600}
+.summary{display:grid;grid-template-columns:1.18fr 1fr;gap:15px;margin-top:15px}
+.chart{padding:18px 21px 16px}.chart select{max-width:100%}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:16px;font-size:12px;color:var(--weak);margin:11px 0}
+.legend i{display:inline-block;width:19px;margin-right:6px;vertical-align:middle;border-top:3px solid var(--sea)}.legend .baseLine{border-top:3px dashed var(--amber)}
+#plot{width:100%;margin:6px 0 10px;display:block;min-height:180px}
+#plot text{font:11px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;fill:var(--weak)}
+#plot [data-pick]{cursor:pointer;fill:transparent}
+#plot [data-pick]:hover{fill:#115d4f12}
+#finding,#personStory{padding:12px 14px;border-radius:8px;background:#edf4ef;color:#264c45;font-size:14px;line-height:1.5}
+.pad{padding:17px 20px 11px}.small,small{font-size:13px;line-height:1.42;color:var(--weak)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:9px 18px;border-bottom:1px solid #e5eae7;text-align:right;font-size:14px;line-height:1.4}
+th{text-align:left;font-weight:500}
+thead th{font-size:12px;font-weight:600;text-align:right;vertical-align:bottom;color:var(--weak)}
+thead th:first-child{text-align:left}
+tbody tr:last-child>*{border:none}#total td{font-weight:650}
+td small{display:block;font-size:11px;line-height:1.3;font-weight:400}
+.results{padding-bottom:8px}
+.note{padding:10px 18px 5px;color:var(--weak);font-size:12px}
+.section{margin-top:17px}
+.block{padding:18px 21px}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.mini{padding:15px 17px;border:1px solid var(--stroke);border-radius:11px}
+#hhInfo{margin:12px 0}.house{padding-bottom:4px}
+.house .place{margin:5px 0;font-size:20px;font-weight:600;letter-spacing:-.45px}
+#personStory{margin-top:12px}
+select{max-width:100%}
+#person{max-width:195px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 15px;margin:10px 0;font-size:13px}
+dt{color:var(--weak)}dd{text-align:right;margin:0;font-weight:600}
+.trail{list-style:none;margin:10px 0 0;padding:0;max-height:278px;overflow:auto}
+.trail li{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--stroke);font-size:13px}
+.trail li button{font-family:var(--mono);padding:2px 4px;min-width:75px;font-size:11px;min-height:24px}
+details{margin-top:15px}summary{font-size:15px;font-weight:600;padding:16px 20px;border-radius:12px}
+details p{padding:0 20px 14px;font-size:14px;color:var(--weak);max-width:110ch}
+#events{max-height:395px;overflow:auto}
+#events details{border-top:1px solid var(--stroke);margin:0}
+#events summary{font-size:14px;font-weight:500;padding:10px 16px;border-radius:0}
+#events summary b{font-size:12px;display:inline-block;margin-inline:4px 9px;min-width:98px}
+#events p{font-size:13px;padding-inline:25px}
+#events ol{font-size:13px;margin:0 25px 12px}.pick{color:var(--sea);font-weight:650}
+dialog{width:min(540px,94vw);max-height:85vh;overflow:auto;border:none;box-shadow:0 6px 55px #0319122e;padding:22px;border-radius:17px;color:var(--ink)}
+dialog::backdrop{background:#142b2e93}dialog p{font-size:14px;color:var(--weak);margin-top:12px}
+#report{padding:0;list-style:none}#report li{font-size:14px;border-top:1px solid var(--stroke);padding:9px 0}
+#report b{font:600 12px var(--mono);padding-right:10px}
+footer{padding:19px 0 35px;color:var(--weak);font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:1040px){.wrap{width:95%}.heroText{padding:24px}.hero p{max-width:94%}th,td{padding-inline:12px}.summary{grid-template-columns:1fr 1fr}#plot{min-height:146px}.control{gap:5px}.panel.block{padding:16px}}
+@media(max-width:850px){.summary{grid-template-columns:1fr}.heroText{width:70%}.hero{margin-top:14px}#sky{width:50%}.heroText:after{background:linear-gradient(90deg,#123b3c 0%,#123b3c 54%,transparent 89%)}#timeline,#desk,.chart{padding:15px}.top .wrap{padding:10px 0}.live{font-size:12px}.stats{gap:9px}.top .row{gap:8px}}
+@media(max-width:680px){.half{grid-template-columns:1fr}.heroText{width:100%;padding:18px 18px 111px}.heroText:after{background:linear-gradient(#123b3c 0%,#123b3c 53%,transparent 85%)}#sky{width:298px;max-width:96%}.hero p{font-size:14px;max-width:100%}h1{font-size:34px;letter-spacing:-1px}.brand{font-size:15px;gap:6px}.brand svg{width:26px}.top .row{gap:4px}.top .wrap{gap:7px}.top button{font-size:12px;padding:4px 7px}.live{display:none}#desk,.chart,#timeline,.panel.block{padding:13px}#person{max-width:158px}.control{gap:7px}.control input{width:70px}.btn{min-width:100px}#run{flex:1}.control button{font-size:13px}#controls{width:100%}th,td{padding:8px;font-size:13px}thead th{font-size:11px}#find{width:100%}.row,.split{gap:8px}.over{font-size:10px}.subtle{font-size:11px}.steps button{padding:4px 8px}.pad{padding:14px}#plot text{font-size:14px}.note{padding:8px}.chart select{width:100%}.legend{column-gap:10px}.heroText .badge{margin-right:5px}}
+</style></head>
+<body>
+<header class="top"><div class="wrap split">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#175550"/><path d="M6 24V13l6-4v15zm8 0V7l5-3v20zm7 0V12l5 3v9z" fill="#fffce5"/><path d="M6 24h20" stroke="#fbcb7f" stroke-width="2"/></svg>Civic Observatory</div>
+  <div class="row"><span class="live" id="connection">Checking local model</span><button id="checks">Checks</button><button id="help">Method</button></div>
+</div></header>
+<main class="wrap">
+ <section class="hero">
+  <div id="sky" aria-hidden="true"></div>
+  <div class="heroText">
+    <div class="over"><span class="badge">Experiment 02</span> Housing · 10 years</div>
+    <h1>Demonstrate effects of rent control</h1>
+    <p>In year 3, Mayor Lina Reyes signs a 3% annual limit on renewals. New leases still start at market rent. Compare the same city with and without the law.</p>
+  </div>
+ </section>
+ <section class="panel" id="desk" aria-label="Run a local experiment">
+   <div class="split">
+    <div><div class="over">Live local AI · Nemotron Mini</div><strong id="progressTitle">108 homes · 99 households · 3 districts</strong></div>
+    <div class="control" id="controls">
+      <label for="seed">Seed</label><input id="seed" type="number" min="1" max="999999" step="1" value="1" inputmode="numeric">
+      <button id="run" class="btn">Run both cities</button>
+      <button id="reset" disabled>Reset</button>
+    </div>
+   </div>
+   <div id="prog"><span id="bar"></span></div>
+   <div class="split"><span id="status">One request per decision. Keep this tab open. A full run can take an hour or more.</span><div class="subtle stats row" id="stats"></div></div>
+   <div id="error" role="alert" hidden></div>
+ </section>
+ <section class="panel" id="timeline">
+   <div class="split">
+    <h2 id="when">Opening day</h2>
+    <nav class="steps" aria-label="Review completed months">
+     <button id="back" title="Previous month" aria-label="Previous month">←</button><button id="forward" title="Next month" aria-label="Next month">→</button>
+     <button id="before">Before law</button><button id="sign">Signing</button><button id="latest">Latest</button>
+    </nav>
+   </div>
+   <input id="seek" type="range" min="0" max="120" value="0" aria-label="Review a completed month">
+   <div class="split"><span id="law"></span><span id="position" class="subtle"></span></div>
+ </section>
+ <div class="summary">
+  <section class="panel chart">
+   <div class="split"><h2>Two futures</h2><select id="metric" aria-label="Chart measure"></select></div>
+   <div class="legend"><span><i class="baseLine"></i>No cap</span><span><i></i>3% renewal cap</span></div>
+   <svg id="plot" viewBox="0 0 580 245" role="img" aria-label="Time series by policy"></svg>
+   <p id="finding"></p>
+   <p class="small" id="metricNote" style="margin-top:10px"></p>
+  </section>
+  <section class="panel results">
+    <div class="pad split"><h2>Housing outcomes</h2><span id="sample" class="subtle"></span></div>
+    <table><thead><tr><th scope="col">At selected date</th><th scope="col" class="amber">No cap</th><th scope="col" class="sea">3% cap</th></tr></thead><tbody id="total"></tbody></table>
+    <p class="note">Rent covers occupied units. Unmatched households remain in the population and are counted separately.</p>
+  </section>
+ </div>
+ <section class="section panel block">
+   <div class="split">
+    <div><div class="over">Household histories</div><h2>Follow a renter</h2></div>
+    <div class="control"><select id="person" aria-label="Household"></select><button id="diff">Find a difference</button></div>
+   </div>
+   <p id="hhInfo" class="small"></p><div class="half" id="cards"></div>
+   <p id="personStory"></p>
+ </section>
+ <section class="section panel results">
+  <div class="pad split"><h2>Inside each district</h2><span class="small">Median monthly rent · vacant / total homes</span></div>
+  <table><thead><tr><th scope="col">District</th><th class="amber" scope="col">No cap</th><th class="sea" scope="col">3% cap</th></tr></thead><tbody id="places"></tbody></table>
+ </section>
+ <section class="section panel">
+   <div class="pad split"><div><div class="over">Decision record</div><h2>What did the model choose?</h2></div>
+   <div class="control"><select id="role" aria-label="Actor type"><option value="">All actors</option><option>Tenant</option><option>Owner</option><option>Builder</option></select><select id="future" aria-label="Policy"><option value="1">3% cap</option><option value="0">No cap</option></select></div></div>
+   <p class="note">Open a choice to see the current information and legal options. Each selection comes from a live local call or its identical paired decision. No motivations are inferred.</p>
+   <div id="events"></div>
+ </section>
+ <details id="method" class="panel">
+  <summary>How this experiment works and where it stops</summary>
+  <p><b>The law.</b> These are fictional people and homes. At the start of month 25 the mayor signs the ordinance in one city. The maximum renewal offer becomes the lower of the owner's asking price and 103% of the previous rent, rounded down to a whole dollar. Increases can be smaller and rents can fall. The rule leaves vacant units, new contracts and existing mid-lease payments alone.</p>
+  <p><b>Decisions.</b> One local Nemotron Mini call chooses one available option per actor at a decision point. Tenants see affordable vacancies, renewal if affordable, and the option to search without a lease. Owners choose from three market-based asking prices, with and without a repair when eligible. Builders may start a home or decline. When a person has no feasible rental there is no choice and no model call. Only matching decisions by the same actor in the same month are reused across futures. Each choice sees current information only.</p>
+  <p><b>Matching.</b> Annual leases are staggered. At review, rent must fit 40% of household income. A household can lose its lease at renewal if no affordable offer is accepted. Moving costs are information for the tenant, not an additional debit. All occupied leases pay in full. There are no arrears, ownership conversions, departures or eviction proceedings. A search is unmet demand in this model, not proof of homelessness.</p>
+  <p><b>Supply.</b> The local price reference responds to vacancy, the number of searchers, cost growth and seeded noise. Quality deteriorates over time. Repairs improve quality, and new construction takes 12 months. Owners and builders see prospective costs, not complete balance sheets. No rate of displacement, construction or repairs is imposed by the law.</p>
+  <p><b>Comparison.</b> The seed matches starting conditions and external events. Model output may vary across runs. Each session can take thousands of calls. The chart advances only when both cities finish a month. Viewing the past never changes choices. The browser holds the experiment in memory until reset or reload. No model is contacted outside the local Ollama address.</p>
+  <p><b>Interpretation.</b> A change in the median can reflect who managed to rent. Check search, quality and the same household across both cities. This is an uncalibrated demonstration with a small local model, not a forecast or welfare estimate.</p>
+ </details>
+ <footer class="split"><span>Private research · Synthetic city · In memory only</span><span>120 months · 2 matched futures</span></footer>
+</main>
+<dialog id="audit" aria-labelledby="checkTitle"><div class="split"><h2 id="checkTitle">Model checks</h2><button id="done">Close</button></div><p id="checkNote"></p><ul id="report"></ul></dialog>
+<script>
+"use strict";
+
+const $ = id=>document.getElementById(id);
+const $$ = selector=>Array.from(document.querySelectorAll(selector));
+const LAW = 25, END = 120, INITIAL = 108;
+const districts = ["Harbor","Old Mill","North Park"];
+const bases = [1580,1130,1350];
+const sum = xs=>xs.reduce((a,b)=>a+b,0);
+const mean = xs=>xs.length?sum(xs)/xs.length:null;
+const median = xs=>{
+  const x=[...xs].sort((a,b)=>a-b), mid=Math.floor(x.length/2);
+  return !mid?x[0]??null:(x.length%2?x[mid]:(x[mid-1]+x[mid])/2);
+};
+const money = x=>x==null?"—":"$"+x.toLocaleString("en-US",{maximumFractionDigits:2,minimumFractionDigits:Number.isInteger(x)?0:2});
+const unitID = i=>i==null?"Searching":`Unit ${String(i+1).padStart(3,"0")}`;
+const hhID = i=>"H"+String(i+1).padStart(3,"0");
+const date = m=>`Y${Math.ceil(m/12)} · ${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(' ')[(m-1)%12]}`;
+const clamp=(a,x,b)=>Math.max(a,Math.min(b,x));
+// Draw by seed, event family, month and identity, so an extra move cannot
+// change anyone else's weather, wages, arrivals or construction opportunities.
+function draw(seed,family,month=0,id=0){
+  let a=(Math.imul(seed,0x9e3779b1)^Math.imul(family,0x1bc95d93)^Math.imul(month,0x5f356495)^Math.imul(id,0x6c8e9cf5))>>>0;
+  a=Math.imul(a^(a>>>16),0x7feb352d);
+  a=Math.imul(a^(a>>>15),0x846ca68b);
+  return ((a^(a>>>16))>>>0)/4294967296;
+}
+const rentFor=(ask,prior,covered)=>covered?Math.min(ask,Math.floor(prior*103/100)):ask;
+const qualityFactor=q=>.76+.003*q;
+function market(seed,capped){
+  const homes=[],people=[],months=[],projects=[];
+  const random=(family,t=0,i=0)=>draw(seed,family,t,i);
+  const levels=[...bases];
+  let repairs=0,starts=0,bindings=0,leaseCount=0,renewals=0,moves=0;
+  function makeHome(j,t,quality) {
+    const id=homes.length;
+    // id is the local storage position. key is the same project across both cities.
+    const key=t===0?id:INITIAL+3*(t-13)+j;
+    homes.push({id,key,j,quality,opened:t,who:null,
+      multiplier:.93+.14*random(1,0,key),ask:0});
+    return homes[id];
+  }
+  function newPerson(t,j,baseIncome){
+    const id=people.length;
+    const person={id,arrival:t,preferred:j,baseIncome,home:null,next:null,rent:0,
+      income:0,limit:0,history:[],moves:0,unhoused:0,search:0,preHome:null,
+      moving:480+Math.round(random(2,0,id)*1020),affinity:55+Math.round(random(3,0,id)*175)};
+    people.push(person);
+    return person;
+  }
+  // Every district starts with 36 homes and three vacancies.
+  for(let i=0;i<INITIAL;i++){
+    const j=i%3,h=makeHome(j,0,60+random(4,0,i)*39);
+    h.ask=Math.round(levels[j]*h.multiplier*qualityFactor(h.quality));
+    if(i<99){
+      const p=newPerson(1,j,Math.round(h.ask/(.21+.155*random(5,0,i))));
+      p.home=i;p.rent=Math.round(h.ask*(.9+.11*random(6,0,i)));
+      p.next=1+Math.floor(random(7,0,i)*12);h.who=p.id;
+    }
+  }
+  return {seed,capped,homes,people,months,projects,random,levels,makeHome,newPerson,
+    repairs,starts,bindings,leaseCount,renewals,moves,log:[]};
+}
+
+function startMonth(c,t){
+  const {homes,people,projects,random,levels}=c;
+  const year=Math.floor((t-1)/12);
+  const costIndex=1.032**(t/12);
+  const active=t>=LAW && c.capped;
+  const local=[0,1,2];
+  if(t===LAW) for(const p of people) p.preHome=p.home;
+  for(const project of projects) if(project.due===t) c.makeHome(project.j,t,98);
+  if(t>1 && random(8,t)<.31){
+    const j=Math.floor(random(9,t)*3);
+    c.newPerson(t,j,Math.round(bases[j]/(.225+.19*random(10,t))));
+  }
+  for(const p of people){
+    const hit=random(11,year,p.id)<.085 ? .82 : 1;
+    p.income=Math.round(p.baseIncome*1.034**year*(.96+.08*random(12,year,p.id))*hit);
+    p.limit=Math.floor(.40*p.income);
+  }
+  const heat=[];
+  for(const j of local){
+    const stock=homes.filter(h=>h.j===j);
+    const v=stock.filter(h=>h.who==null).length/stock.length;
+    const need=people.filter(p=>p.home==null && p.preferred===j && p.limit>=levels[j]*.8).length/stock.length;
+    heat.push({v,need});
+    const drift=.00265 + .060*(.055-v)+.045*Math.min(need,.15)+.008*(random(13,t,j)-.5);
+    levels[j]*=1+clamp(-.012,drift,.015);
+  }
+  for(const h of homes) h.quality=Math.max(35,h.quality-.30);
+  const pool=people.filter(p=>p.home==null||p.next===t)
+    .map(p=>({p,rank:random(17,t,p.id)})).sort((a,b)=>a.rank-b.rank).map(x=>x.p);
+  return {t,active,pool,heat,costIndex,events:new Map(),contracts:[],quotes:[]};
+}
+
+function settle(c,m,p,o,choice,source,note){
+  const {t,active,events}=m;
+  const {old,offer,best}=o;
+  const event={prior:p.rent,old:old?.key??null,ask:old?.ask??null,offer,
+    alt:best?.ask??null,altHome:best?.key??null,choice,source,note,
+    binding:old!==null&&offer<old.ask};
+  if(old){
+    m.quotes.push(event);
+    if(event.binding)c.bindings++;
+  }
+  if(choice==="renew"){
+    if(!old||offer>p.limit)throw Error("Invalid renewal");
+    p.rent=offer;p.next=t+12;c.renewals++;
+  }else{
+    if(old)old.who=null;
+    p.home=null;p.rent=0;p.next=null;
+    if(choice==="move"){
+      if(!best||best.who!=null||best.ask>p.limit)throw Error("Unavailable dwelling");
+      p.home=best.id;best.who=p.id;p.rent=best.ask;p.next=t+12;
+      if(old){c.moves++;p.moves++}
+      m.contracts.push({rent:p.rent,asking:best.ask,id:p.id});
+      c.leaseCount++;
+    }
+  }
+  events.set(p.id,event);
+}
+function endMonth(c,m){
+  const {people,homes}=c;
+  const {t}=m;
+  const occupied=homes.filter(h=>h.who!==null);
+  const paying=people.filter(p=>p.home!==null);
+  const before=people.filter(p=>p.preHome!==null);
+  const newcomers=people.filter(p=>p.arrival>=LAW);
+  for(const p of people){
+    p.search=p.home==null?p.search+1:0;
+    if(p.home==null)p.unhoused++;
+    const h=p.home==null?null:homes[p.home];
+    p.history.push({t,id:h?.key??null,j:h?.j??null,rent:h?p.rent:null,income:p.income,
+      limit:p.limit,quality:h?.quality??null,event:m.events.get(p.id),search:p.search,moves:p.moves});
+  }
+  const current=paying.map(p=>p.rent);
+  const receipts=sum(occupied.map(h=>people[h.who].rent));
+  const month={
+    t,pop:people.length,stock:homes.length,occupied:occupied.length,
+    empty:homes.length-occupied.length,waiting:people.length-paying.length,
+    median:median(current),mean:mean(current),rentTotal:receipts,
+    burden:mean(paying.map(p=>p.rent/p.income*100)),
+    stayers:before.filter(p=>p.home===p.preHome).length,cohort:before.length,
+    newcomers:newcomers.length,pending:newcomers.filter(p=>p.home==null).length,
+    offers:m.quotes.length,cuts:m.quotes.filter(q=>q.binding).length,
+    bindings:c.bindings,moves:c.moves,starts:c.starts,repairs:c.repairs,
+    quality:mean(homes.map(h=>h.quality)),
+    newRents:m.contracts.map(q=>q.rent),
+    projects:c.projects.filter(h=>h.due>t).length,
+    areas:districts.map((name,j)=>{
+      const area=homes.filter(h=>h.j===j);
+      return {name,stock:area.length,empty:area.filter(h=>h.who==null).length,
+        rent:median(area.filter(h=>h.who!==null).map(h=>people[h.who].rent)),ask:Math.round(c.levels[j])};
+    }),
+    books:receipts===sum(current)&&paying.length===occupied.length&&
+      paying.every(p=>homes[p.home].who===p.id)&&m.contracts.every(q=>q.rent===q.asking),
+    legal:m.quotes.every(q=>q.offer===(m.active?Math.min(q.ask,Math.floor(q.prior*103/100)):q.ask)),
+  };
+  const leases=[...c.months.slice(-11).flatMap(m=>m.newRents),...month.newRents];
+  month.entry=median(leases);month.sample=leases.length;
+  month.same=before.length?100*month.stayers/before.length:null;
+  month.vacancy=100*month.empty/month.stock;
+  month.entrantRate=newcomers.length?100*month.pending/newcomers.length:null;
+  month.entryWait=newcomers.length?mean(newcomers.map(p=>p.unhoused)):null;
+  c.months.push(month);
+}
+
+
+const MODEL="nemotron-mini:latest";
+const MODEL_URL="http://127.0.0.1:11434/api/chat";
+const rates=[.955,1,1.045];
+const pct=x=>`${Math.round(100*x)}%`;
+function job(c,m,kind,actor,context,choices) {
+  const type=["Tenant","Owner","Builder"].indexOf(kind);
+  const seed=Math.floor(c.random(21+type,m.t,actor)*2147483647);
+  // Actor sees only its current local alternatives. Shuffle to reduce option-position effects.
+  const opts=choices.map((o,i)=>({...o,sort:c.random(100+type*200+i,m.t,actor)})).sort((a,b)=>a.sort-b.sort);
+  const prompt=context+"\n"+opts.map((o,i)=>`${i+1} ${o.label}`).join("\n")+"\nChoose one number.";
+  return {seed,kind,actor,t:m.t,prompt,opts,context};
+}
+function ownerJob(c,m,h,p){
+  const t=m.t;
+  const tariff=p&&m.active?Math.floor(p.rent*103/100):null;
+  const ref=Math.round(c.levels[h.j]*h.multiplier*qualityFactor(h.quality));
+  const bill=Math.round((1100+c.random(14,t,h.key)*1450)*m.costIndex);
+  const repairable=h.quality<79;
+  const context=`Rental owner. Balance income, vacancy risk and upkeep. Select a rent plan. Monthly market reference $${ref}, local vacancy ${pct(m.heat[h.j].v)}, cost $${Math.round(.29*bases[h.j]*m.costIndex)}/mo, condition ${Math.round(h.quality)}/100.`+
+    (p?` Current rent $${p.rent}. ${tariff===null?"Uncapped renewal.":`Renewal ceiling $${tariff}. New leases uncapped.`}`:" Vacant. New lease uncapped.")+
+    (repairable?` Repair improves condition by 12 for $${bill} now.`:"");
+  const options=[];
+  for(const repair of repairable?[false,true]:[false]){
+    for(const rate of rates){
+      const quality=h.quality+(repair?12:0);
+      const asking=Math.round(c.levels[h.j]*h.multiplier*qualityFactor(quality)*rate);
+      const renewal=p?rentFor(asking,p.rent,m.active):null;
+      const label=(repair?"Repair":"Maintain as is")+`, list $${asking}`+(p?`, renew $${renewal}`:"");
+      options.push({asking,repair,quality,label});
+    }
+  }
+  return job(c,m,"Owner",h.key,context,options);
+}
+function builderJob(c,m,j){
+  const cost=Math.round(bases[j]*(108+c.random(16,m.t,j)*64)*m.costIndex);
+  const gross=mean(c.homes.filter(h=>h.j===j&&h.who!==null).map(h=>c.people[h.who].rent))??0;
+  const expected=Math.round(12*(.55*c.levels[j]+.45*gross)*(1-m.heat[j].v));
+  const running=Math.round(12*bases[j]*.29*m.costIndex);
+  const context=`Builder deciding whether to add one rental. Weigh yield and risk against a 5.9% alternative. Construction $${cost}, delivery in 12 months. Expected yearly rent after vacancy $${expected}, running cost $${running}, estimated net yield ${((expected-running)/cost*100).toFixed(2)}%. New leases are market rate. ${m.active?"Renewal increases capped at 3% annually.":"No renewal limit."}`;
+  return job(c,m,"Builder",j,context,[{build:true,label:"Start one home"},{build:false,label:"Pass on project"}]);
+}
+function tenantJob(c,m,p){
+  const old=p.home==null?null:c.homes[p.home];
+  const offer=old?rentFor(old.ask,p.rent,m.active):null;
+  const options=[];
+  const describe=(h,r)=>`${districts[h.j]} $${r}/mo quality ${Math.round(h.quality)}`;
+  if(old && offer<=p.limit)options.push({choice:"renew",label:`Renew ${describe(old,offer)}`});
+  const available=c.homes.filter(h=>h.who===null&&h.ask<=p.limit);
+  for(const h of available) options.push({choice:"move",best:h,label:`Lease ${describe(h,h.ask)} (${unitID(h.key)})`});
+  options.push({choice:"search",label:"Go without a lease for a month and search again"});
+  const context=`Tenant choosing housing for 12 months. Favor secure housing, value low rent, quality out of 100 and preferred district ${districts[p.preferred]}. Income $${p.income}/mo, hard rent limit $${p.limit}/mo.`+
+    (old?` Currently pay $${p.rent}, moving costs $${p.moving}. ${offer>p.limit?"Renewal unaffordable.":""}`:` Searching ${p.search} months.`)+
+    ` ${m.active?"Renewal increases limited to 3%.":"No renewal limit."}`;
+  return {old,offer,task:job(c,m,"Tenant",p.id,context,options)};
+}
+function* month(c,t){
+  const m=startMonth(c,t);
+  for(const h of c.homes){
+    const p=h.who===null?null:c.people[h.who];
+    if(p?p.next!==t:h.review>t)continue;
+    const result=yield ownerJob(c,m,h,p);
+    h.ask=result.asking;h.quality=result.quality;
+    h.review=t+12;
+    if(result.repair)c.repairs++;
+  }
+  for(let j=0;j<districts.length;j++){
+    if(c.random(15,t,j)>=.155)continue;
+    const decision=yield builderJob(c,m,j);
+    if(decision.build){c.projects.push({j,due:t+12});c.starts++}
+  }
+  for(const p of m.pool){
+    const {old,offer,task}=tenantJob(c,m,p);
+    const decision=task.opts.length===1?task.opts[0]:yield task;
+    const o={old,offer,best:decision.best};
+    settle(c,m,p,o,decision.choice,task.opts.length===1?"No affordable offer":"Nemotron",decision.label);
+  }
+  endMonth(c,m);
+}
+
+// No choice is made on a timeout, invalid response or unavailable model.
+async function requestChoice(task,signal){
+  const values=task.opts.map((o,i)=>i+1);
+  const res=await fetch(MODEL_URL,{method:"POST",signal,credentials:"omit",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:MODEL,stream:false,messages:[{role:"user",content:task.prompt}],
+      format:{type:"integer",enum:values},options:{temperature:.45,seed:task.seed,num_predict:6}})});
+  if(!res.ok)throw Error("Local Ollama returned HTTP "+res.status);
+  const data=await res.json();
+  const choice=JSON.parse(data.message.content);
+  if(data.model!==MODEL || !data.done || data.done_reason==="length" || !values.includes(choice))
+    throw Error("The model did not return a complete legal choice");
+  return {index:choice-1,input:data.prompt_eval_count||0,output:data.eval_count||0};
+}
+function pair(seed){
+  return {seed,cities:[market(seed,false),market(seed,true)],time:0,
+    stats:{calls:0,input:0,output:0,shared:0,Tenant:0,Owner:0,Builder:0},started:performance.now()};
+}
+async function compareMonth(run,ask,progress=()=>{}){
+  const t=run.time+1;
+  const seen=new Map();
+  for(const c of run.cities){
+    const choices=month(c,t);
+    let next=choices.next();
+    while(!next.done){
+      const task=next.value;
+      const key=[task.kind,task.actor,task.seed,task.prompt].join("|");
+      const shared=seen.has(key);
+      let answer=seen.get(key);
+      if(!shared){
+        progress(task,c);
+        answer=await ask(task,c);
+        if(!Number.isInteger(answer.index)||!task.opts[answer.index])throw Error("Invalid choice");
+        seen.set(key,answer);
+        run.stats.calls++;run.stats[task.kind]++;
+        run.stats.input+=answer.input;run.stats.output+=answer.output;
+      }else run.stats.shared++;
+      const o=task.opts[answer.index];
+      c.log.push({t,kind:task.kind,actor:task.actor,context:task.context,options:task.opts.map(v=>v.label),
+        label:o.label,shared});
+      next=choices.next(o);
+    }
+  }
+  run.time=t;
+}
+
+
+const policies=["No cap","3% renewal cap"];
+const palette=["amber","sea"];
+const measures={
+  median:["Median rent",money,"Only current leases. A change can reflect which households are housed."],
+  entry:["New lease rent",money,"Median of new contracts signed over the last 12 months. Counts vary and can be small."],
+  waiting:["Searching households",String,"All households without a lease at the end of the month. Units can be vacant above their budgets."],
+  same:["Same home as before law",x=>x.toFixed(1)+"%","Share of pre-law tenants now in their original home. They may have left and returned."],
+  entrantRate:["Newcomers searching",x=>x.toFixed(1)+"%","Share of arrivals since signing still searching. A smaller number can mean easier access."],
+  stock:["Homes",String,"Completed homes, including vacancies. Projects take 12 months to arrive."],
+  quality:["Mean condition",x=>x.toFixed(1),"Average condition of all homes on a fictional 0–100 scale, including empty homes."],
+  burden:["Mean rent burden",x=>x.toFixed(1)+"%","Average share of income going to rent among current leaseholders."],
+  repairs:["Repairs",String,"Total repairs completed since opening. This measures activity, not total welfare."],
+  vacancy:["Vacancy rate",x=>x.toFixed(1)+"%","Share of all homes empty at the selected time. Asking prices can exceed budgets."]
+};
+function drawSky(){
+  const colors=["#d9855d","#eca273","#c5d8bd","#508d88","#dca967"];
+  let scene='<svg viewBox="0 0 510 225" aria-hidden="true"><circle cx="319" cy="107" r="81" fill="#f2c37c"/>';
+  for(let i=0;i<24;i++){
+    const y=90+(i*37)%76;
+    scene+=`<path fill="${i%2?"#407170":"#58958b"}" d="M${i*22} 225V${y}h25V225z"/>`;
+  }
+  for(let i=0;i<9;i++){
+    const x=14+59*i,y=[106,135,65,93,124,57,99,34,108][i],w=43;
+    scene+=`<g transform="translate(${x} ${y})"><rect width="${w}" height="${225-y}" fill="${colors[i%5]}"/><path fill="#2d5d5c" d="M43 0l17 6v${225-y}H43Z"/><path d="M-3 0h48M5 -3v-6h10v6" stroke="#ebd1a1" stroke-width="4"/>`;
+    for(let row=0;row<Math.floor((214-y)/17);row++){
+      for(let a=0;a<4;a++){
+        const lx=5+a*10,ly=7+17*row,lit=(i*9+a+row*2)%7===0;
+        scene+=`<rect x="${lx}" y="${ly}" width="5.5" height="9" fill="${lit?"#ffe2a2":a===3?"#143939":"#224d4b"}"/>`;
+      }
+      if(i%3===2)scene+=`<path d="M0 ${row*17+16}h43" stroke="#86543d" opacity=".5"/>`;
+    }
+    scene+="</g>";
+  }
+  scene+='<path d="M0 222H510" stroke="#ebc18f" stroke-width="6"/>';
+  for(let i=0;i<18;i++){
+    const x=7+(i*37)%502,r=11+i*3%14;
+    scene+=`<path d="M${x} 223v-32" stroke="#0c3030" stroke-width="4"/><ellipse cx="${x}" cy="${208-r}" rx="${r*.8}" ry="${r}" fill="${["#31685c","#83a978","#a7b777","#1b514b"][i%4]}"/>`;
+  }
+  $("sky").innerHTML=scene+'<path d="M237 33q6 0 8 4q1-6 8-7M188 53q6-2 9 2q0-6 7-8M353 18q6 0 9 5q5-6 9-6" fill="none" stroke="#f9deac" stroke-width="2"/></svg>';
+}
+// The opening snapshot precedes all decisions and never changes as a run advances.
+function opening(c){
+  const rents=c.people.map(p=>p.rent);
+  return {t:0,pop:c.people.length,stock:c.homes.length,occupied:c.people.length,
+    empty:c.homes.length-c.people.length,waiting:0,median:median(rents),mean:mean(rents),
+    burden:mean(c.people.map(p=>100*p.rent/p.baseIncome)),entry:null,sample:0,
+    stayers:0,cohort:0,pending:0,newcomers:0,offers:0,bindings:0,cuts:0,moves:0,repairs:0,
+    vacancy:100*(c.homes.length-c.people.length)/c.homes.length,quality:mean(c.homes.map(h=>h.quality)),
+    starts:0,projects:0,same:null,entrantRate:null,
+    personal:c.people.map(p=>({t:0,id:p.home,j:c.homes[p.home].j,rent:p.rent,income:p.baseIncome,quality:c.homes[p.home].quality})),
+    areas:districts.map((name,j)=>{const homes=c.homes.filter(h=>h.j===j);
+      return {name,stock:homes.length,empty:homes.filter(h=>h.who===null).length,
+        rent:median(homes.filter(h=>h.who!==null).map(h=>c.people[h.who].rent))}})};
+}
+let run,initial,view=0,following=true,person=0;
+const at=(side,t)=>t?run.cities[side].months[t-1]:initial;
+const personal=(side,id,t)=>t?run.cities[side].people[id]?.history[t-run.cities[side].people[id]?.arrival]:initial.personal[id];
+const number=x=>x.toLocaleString("en-US");
+function chart(){
+  const key=$("metric").value;
+  const [label,format,note]=measures[key];
+  const data=[0,1].map(side=>Array.from({length:view+1},(_,t)=>at(side,t)[key]));
+  const vals=data.flat().filter(Number.isFinite);
+  const rate=["same","burden","vacancy","entrantRate"].includes(key);
+  const rounded=key==="entry"||key==="median"?50:1;
+  const gap=vals.length?Math.max(rounded,(Math.max(...vals)-Math.min(...vals))*.12):1;
+  const lo=vals.length?Math.max(0,Math.floor((Math.min(...vals)-gap)/rounded)*rounded):0;
+  const hi=vals.length?Math.max(lo+4*rounded,Math.ceil((Math.max(...vals)+gap)/rounded)*rounded):4;
+  const X=i=>Math.round(63+493*i/END),Y=x=>Math.round(208-(x-lo)/(hi-lo)*164);
+  let s=`<rect x="${X(LAW)}" y="32" width="${X(END)-X(LAW)}" height="177" rx="5" fill="#f2f7f3"/>`;
+  for(let i=0;i<=4;i++){
+    const v=lo+(hi-lo)*i/4;
+    s+=`<path d="M63 ${Y(v)}H556" stroke="#dfe6e2"/><text x="54" y="${Y(v)+4}" text-anchor="end">${vals.length?format(v):""}</text>`;
+  }
+  for(let i=0;i<=10;i+=2)s+=`<text x="${X(i*12)}" y="232" text-anchor="middle">${i?`Y${i}`:"Start"}</text>`;
+  s+=`<path d="M${X(LAW)} 25V209" stroke="#237764" stroke-dasharray="3 4"/><text x="${X(LAW)+7}" y="20" style="fill:#19705c;font-weight:600">Y3 · ${view<LAW?"Scheduled":"Signed"}</text>`;
+  if(!vals.length)s+='<text x="350" y="124" text-anchor="middle" style="font-size:14px">No observations for this measure yet</text>';
+  for(const side of [1,0]){
+    const color=side?"#00725e":"#b45225";
+    let d="";
+    data[side].forEach((v,i)=>{
+      if(Number.isFinite(v))d+=(i===0||!Number.isFinite(data[side][i-1])?"M":"L")+X(i)+" "+Y(v)+" ";
+    });
+    if(d)s+=`<path d="${d}" fill="none" stroke="${color}" stroke-linejoin="round" stroke-width="${side?3:2.6}" ${side?"":'stroke-dasharray="5 4"'}/>`;
+    const last=data[side][view];
+    if(last!=null)s+=`<circle cx="${X(view)}" cy="${Y(last)}" r="${side?5:3}" fill="${color}" stroke="white"/>`;
+  }
+  if(view>0)s+=`<path d="M${X(view)} 34V209" stroke="#173d43" opacity=".35"/>`;
+  if(view===0 && vals.length)s+='<text x="350" y="113" text-anchor="middle" style="font-size:15px;fill:#21464a">Both cities start together</text><text x="350" y="137" text-anchor="middle">The curves grow as decisions arrive.</text>';
+  for(let i=0;i<=run.time;i++){
+    const a=at(0,i)[key],b=at(1,i)[key];
+    s+=`<rect x="${X(i)-2}" y="32" width="4.3" height="177" data-pick="${i}"><title>${i?date(i):"Opening"} · ${a==null?"—":format(a)} vs ${b==null?"—":format(b)}</title></rect>`;
+  }
+  $("plot").innerHTML=s;
+  const [a,b]=data.map(d=>d[view]);
+  let finding="";
+  if(a==null||b==null)finding="An observed value is missing in at least one city. No comparison yet.";
+  else if(view<LAW)finding=`${label} · ${format(a)} in both cities. ${view===0?"The first 24 months share the same rules.":"No law has taken effect."}`;
+  else{
+    const diff=b-a;
+    const unit=rate?" percentage points":"";
+    const delta=rate?(Math.abs(diff)<.05?"under 0.05":Math.abs(diff).toFixed(1)):key==="entry"||key==="median"?"$"+Math.abs(diff).toLocaleString("en-US"):Math.abs(diff).toLocaleString("en-US",{maximumFractionDigits:2});
+    finding=`${label} · ${format(a)} without a cap, ${format(b)} with the cap. `+(Math.abs(diff)<.00001?"No difference at this date.":`${delta}${unit} ${diff>0?"higher":"lower"} in the capped city.`);
+  }
+  $("finding").textContent=finding;
+  $("metricNote").textContent=note;
+}
+function line(label,format){
+  return `<tr><th scope="row">${label}</th>`+[0,1].map(side=>`<td>${format(at(side,view))}</td>`).join("")+"</tr>";
+}
+function totals(){
+  $("total").innerHTML=[
+    line("Median rent",d=>money(d.median)),
+    line("New leases · 12 mo",d=>money(d.entry)+`<small>${d.sample} signed</small>`),
+    line("Searching",d=>`${d.waiting} / ${d.pop}`),
+    line("New arrivals searching",d=>d.newcomers?`${d.pending} / ${d.newcomers}`:"—"),
+    line("In pre-law home",d=>d.cohort?`${d.stayers} / ${d.cohort}`:"—"),
+    line("Homes · completed",d=>d.stock),
+    line("Under construction",d=>d.projects),
+    line("Repairs to date",d=>d.repairs),
+    line("Offers limited to date",d=>d.bindings)
+  ].join("");
+  $("sample").textContent=`${at(0,view).pop} households`;
+  $("places").innerHTML=districts.map((name,j)=>line(name,d=>`${money(d.areas[j].rent)} · ${d.areas[j].empty}/${d.areas[j].stock}`)).join("");
+}
+
+
+function residents(){
+  const limit=at(0,view).pop;
+  if(person>=limit)person=0;
+  if($("person").length!==limit){
+    $("person").innerHTML=run.cities[0].people.slice(0,limit).map(p=>`<option value="${p.id}">${hhID(p.id)} · ${districts[p.preferred]}</option>`).join("");
+  }
+  $("person").value=person;
+  const p=run.cities[0].people[person];
+  const [left,right]=[0,1].map(i=>personal(i,person,view));
+  $("hhInfo").textContent=`${hhID(person)} · ${p.arrival===1?"Original household":"Arrived "+date(p.arrival)} · Preferred district ${districts[p.preferred]} · ${money(left.income)}/mo income`;
+  const difference=(a,b)=>a.rent!==b.rent||a.id!==b.id||a.quality!==b.quality;
+  let first=null;
+  const cards=[0,1].map(i=>{
+    const current=personal(i,person,view);
+    const records=run.cities[i].people[person].history.filter(h=>h.t<=view);
+    const trail=records.filter(h=>h.event).reverse().map(h=>{
+      const e=h.event;
+      const verb=e.choice==="renew"?"Renewed":e.choice==="move"?"Leased":"Searching";
+      const term=e.old==null?"":`<br>Owner asked ${money(e.ask)}. ${e.binding?"Cap reduced offer to "+money(e.offer)+".":"Renewal offer "+money(e.offer)+"."}`;
+      const reason=e.choice==="search" ? (e.source==="No affordable offer"?"No affordable option":"Chose to keep searching") : `${verb} ${unitID(h.id)} at ${money(h.rent)}`;
+      return `<li><button data-jump="${h.t}">${date(h.t)}</button><div>${reason}<small>${term}</small></div></li>`;
+    }).join("");
+    const prior=records.filter(h=>h.rent===null).length;
+    return `<div class="mini"><div class="over ${palette[i]}">${policies[i]}</div>
+     <h3 class="place">${current.id===null?"Searching for a lease":districts[current.j]+" · "+unitID(current.id)}</h3>
+     <dl><dt>Monthly rent</dt><dd>${money(current.rent)}</dd>
+     <dt>Income spent on rent</dt><dd>${current.rent==null?"—":pct(current.rent/current.income)}</dd>
+     <dt>Months without a lease</dt><dd>${prior}</dd>
+     <dt>Home condition</dt><dd>${current.quality==null?"—":Math.round(current.quality)+" / 100"}</dd></dl>
+     <ul class="trail">${trail||'<li class="small">No lease decisions yet.</li>'}</ul></div>`;
+  });
+  for(let t=Math.max(p.arrival,LAW);t<=view;t++){
+    if(difference(personal(0,person,t),personal(1,person,t))){first=t;break}
+  }
+  $("cards").innerHTML=cards.join("");
+  const gap=left.rent==null||right.rent==null?"An unmatched month is not a rent saving.":
+    left.rent===right.rent?"Monthly rent is the same now.":`The household pays ${money(Math.abs(left.rent-right.rent))} ${right.rent>left.rent?"more":"less"} per month with the cap now.`;
+  $("personStory").textContent=(first?`First difference in rent, home or condition at ${date(first)}. `:"Same home, condition and rent so far. ")+gap;
+  $("diff").disabled=view<LAW;
+}
+function findDifference(){
+  const n=at(0,view).pop;
+  for(let k=1;k<=n;k++){
+    const id=(k+person)%n;
+    const a=personal(0,id,view),b=personal(1,id,view);
+    if(a.id!==b.id||a.rent!==b.rent||a.quality!==b.quality){person=id;residents();return}
+  }
+  $("personStory").textContent="No household has a different home, condition or rent at this date.";
+}
+function actorName(kind,actor){
+  if(kind==="Tenant")return hhID(actor);
+  if(kind==="Builder")return districts[actor];
+  return unitID(actor);
+}
+function showEvents(){
+  const role=$("role").value;
+  const records=run.cities[+$("future").value].log.filter(e=>e.t===view&&(!role||role===e.kind)).reverse();
+  $("events").innerHTML=records.map(e=>`<details><summary><b>${e.kind} · ${actorName(e.kind,e.actor)}</b>${e.label}</summary>
+      <p>${e.context}</p><ol>${e.options.map(v=>`<li class="${v===e.label?'pick':''}">${v===e.label?"Selected · ":""}${v}</li>`).join("")}</ol>
+      <p>${e.shared?"Identical circumstances. The same household, owner or builder shared this decision across both cities.":"Live local model choice."}</p></details>`).join("")+
+    `<p class="note">${view===0?"The first record appears after one matched month.":`${records.length} ${role||"model"} decisions in ${date(view)}.`}</p>`;
+}
+function review(t,follow=false){
+  view=clamp(0,Math.floor(t),run.time);
+  following=follow;
+  $("when").textContent=view?date(view):"Opening day";
+  $("position").textContent=`Month ${view} / ${END}`;
+  $("law").classList.toggle("enacted",view>=LAW);
+  $("law").textContent=view<LAW?`The vote is outside this experiment. Mayor Reyes signs in ${LAW-view} month${LAW-view===1?"":"s"}.`:
+    view===LAW?"Mayor Reyes signs the Rent Stabilization Ordinance. The 3% limit starts now.":`3% renewal limit in force for ${view-LAW+1} months. Vacant units remain exempt.`;
+  $("seek").value=view;
+  $("seek").setAttribute("aria-valuetext",view?date(view):"Opening day");
+  $("back").disabled=view===0;
+  updateLimit();
+  chart();totals();residents();showEvents();
+}
+function updateLimit(){
+  $("latest").textContent=following?"Following latest":"Latest · "+run.time;
+  $("latest").disabled=following;
+  $("forward").disabled=view>=run.time;
+  $("before").disabled=run.time<LAW-1;
+  $("sign").disabled=run.time<LAW;
+  $("seek").disabled=run.time===0;
+}
+
+
+// Isolated arithmetic checks never call the model or affect a market in progress.
+function checkReport(){
+  const checks=[];
+  const check=(title,result)=>checks.push([title,result==null?null:!!result]);
+  check("A $1,080 ask on a $1,000 renewal becomes $1,030.",rentFor(1080,1000,true)===1030);
+  check("A cheaper $990 offer stays at $990.",rentFor(990,1000,true)===990);
+  check("The whole-dollar ceiling never rounds up.",rentFor(2000,1375,true)===1416);
+  check("An unrestricted offer is unchanged.",rentFor(1080,1000,false)===1080);
+  const x=market(run.seed,false),y=market(run.seed,true);
+  check("The two opening populations and leases match.",JSON.stringify(opening(x))===JSON.stringify(opening(y)));
+  const empty=x.homes.at(-1);
+  const seeker=x.people[0];
+  seeker.home=null;seeker.limit=3000;empty.ask=1625;
+  const opts=tenantJob(x,{active:true,t:25},seeker).task.opts;
+  check("A new renter sees the uncapped listing price.",opts.some(o=>o.best===empty&&o.best.ask===1625));
+  const one=x.makeHome(0,13,98);
+  const two=x.makeHome(2,14,98);
+  const twin=y.makeHome(2,14,98);
+  check("Matching projects keep the same identity after a skipped build.",one.key!==twin.key&&two.key===twin.key&&two.multiplier===twin.multiplier);
+  const [a,b]=run.cities;
+  const time=run.time;
+  const allMonths=fn=>time?Array.from({length:time},(_,i)=>i).every(i=>fn(a.months[i],b.months[i])):null;
+  check("The matched cities agree through the pre-law period.",allMonths((l,r)=>l.t>=LAW||JSON.stringify(l)===JSON.stringify(r)));
+  check("Same households, income history and project opportunities.",time?Array.from({length:time},(_,i)=>{
+    const t=i+1;
+    return at(0,t).pop===at(1,t).pop && a.people.slice(0,at(0,t).pop).every(p=>personal(0,p.id,t).income===personal(1,p.id,t).income)
+      && districts.every((_,j)=>a.random(15,t,j)===b.random(15,t,j));
+  }).every(Boolean):null);
+  check("Unique tenancies, asking rents on new leases and matching rent receipts.",allMonths((l,r)=>l.books&&r.books));
+  check("Supply and household totals reconcile.",allMonths((l,r)=>[l,r].every(d=>d.stock===d.occupied+d.empty && d.pop===d.occupied+d.waiting && sum(d.areas.map(f=>f.stock))===d.stock)));
+  check("No capped offers before signing or in the comparison city.",allMonths((l,r)=>l.bindings===0 && (r.t>=LAW||r.bindings===0)));
+  check("Every post-law renewal respects its legal ceiling.",time<LAW?null:allMonths((l,r)=>l.legal&&r.legal));
+  check("Every model choice was in the permitted set.",time?run.cities.every(c=>c.log.every(e=>e.t>time||e.options.includes(e.label))):null);
+  check("Reading household histories leaves recorded totals unchanged.",time?(()=>{
+    const snapshot=JSON.stringify([at(0,time),at(1,time)]);
+    for(let id=0;id<at(0,time).pop;id++) for(const side of [0,1]) personal(side,id,time);
+    return snapshot===JSON.stringify([at(0,time),at(1,time)]);
+  })():null);
+  const failed=checks.filter(([,r])=>r===false).length,pending=checks.filter(([,r])=>r==null).length;
+  $("checkNote").textContent=`${checks.length-failed-pending} passed · ${failed} failed · ${pending} pending. Through month ${time}. Pending items need more completed months. These checks cannot establish that the model behaves like real people.`;
+  $("report").innerHTML=checks.map(([label,result])=>`<li><b class="${result==null?"":result?"sea":"amber"}">${result==null?"WAIT":result?"PASS":"FAIL"}</b>${label}</li>`).join("");
+}
+
+
+const state={busy:false,paused:false,retry:null,cancel:null,epoch:0,pending:null,attempts:0};
+function status(text){$("status").textContent=text}
+function announce(text,mode){
+  $("connection").className="live "+mode;
+  $("connection").textContent=text;
+}
+function warn(text){
+  $("error").textContent=text;$("error").hidden=!text;
+}
+function stats(){
+  const s=run.stats;
+  $("stats").textContent=`${number(s.calls)} calls · ${number(s.shared)} shared · ${number(s.input)} in / ${number(s.output)} out · accepted only`;
+  $("bar").style.width=100*run.time/END+"%";
+  $("progressTitle").textContent=state.busy?
+    `Month ${Math.min(END,run.time+1)} of 120 · ${s.Tenant} tenant, ${s.Owner} owner, ${s.Builder} builder decisions`:
+    run.time===END?`10 years complete · Seed ${run.seed} · ${state.attempts} requests attempted`:
+    `${initial.stock} homes · ${initial.pop} households · 3 districts`;
+}
+function control(){
+  $("seed").disabled=state.busy;
+  $("reset").disabled=!state.busy&&run.time===0;
+  $("run").textContent=state.busy ? (state.paused?(state.retry?"Retry choice":"Resume"):"Pause") : (run.time?"New run":"Run both cities");
+  stats();
+}
+function fresh(){
+  state.epoch++;
+  state.cancel?.abort();
+  const resume=state.pending;state.pending=null;
+  state.busy=false;state.paused=false;state.retry=null;state.attempts=0;
+  if(resume)resume();
+  const n=clamp(1,Math.trunc(Number($("seed").value))||1,999999);
+  $("seed").value=n;
+  run=pair(n);initial=opening(run.cities[0]);person=0;
+  $("person").innerHTML="";
+  $("role").value="";$("future").value="1";
+  status("One request per decision. Keep this tab open. A full run can take an hour or more.");
+  warn("");review(0,true);control();
+}
+async function infer(session,epoch,task,c){
+  while(epoch===state.epoch){
+    if(state.paused)await new Promise(resolve=>state.pending=resolve);
+    if(epoch!==state.epoch)throw Error("Run stopped");
+    const controller=new AbortController();
+    state.cancel=controller;
+    const timer=setTimeout(()=>controller.abort(),90000);
+    state.attempts++;
+    try{
+      stats();
+      status(`${date(task.t)} · ${c.capped?"Cap city":"Comparison city"} · ${task.kind} ${actorName(task.kind,task.actor)} considering ${task.opts.length} options…`);
+      const result=await requestChoice(task,controller.signal);
+      if(epoch!==state.epoch)throw Error("Run stopped");
+      announce("Nemotron Mini · Local","ok");
+      if(state.paused)status("Paused. Resume to request the next choice.");
+      return result;
+    }catch(error){
+      if(epoch!==state.epoch)throw error;
+      state.paused=true;
+      state.retry=task;
+      announce("Decision paused","bad");
+      status(`No action recorded for ${task.kind.toLowerCase()} ${actorName(task.kind,task.actor)}.`);
+      warn(`${error.name==="AbortError"?"Local request timed out.":error.message}. Check that Ollama is running on this Mac with ${MODEL}. Retry requests the same decision. No scripted answer will be applied.`);
+      control();
+    }finally{clearTimeout(timer)}
+  }
+  throw Error("Run stopped");
+}
+async function begin(){
+  if(state.busy){
+    if(state.paused){
+      state.paused=false;state.retry=null;warn("");
+      const resolve=state.pending; state.pending=null;
+      if(resolve)resolve();
+    }else{
+      state.paused=true;status("Pausing after the current decision…");
+    }
+    control();return;
+  }
+  if(run.time && !confirm("Discard the current in-memory comparison and run again?"))return;
+  fresh();
+  const session=run,epoch=state.epoch;
+  state.busy=true;control();
+  try{
+    while(session.time<END && epoch===state.epoch){
+      await compareMonth(session,(task,c)=>infer(session,epoch,task,c));
+      if(epoch!==state.epoch)return;
+      if(following)review(session.time,true);
+      else updateLimit();
+      stats();
+    }
+    if(epoch!==state.epoch)return;
+    state.busy=false;control();
+    status(`Completed in ${((performance.now()-session.started)/60000).toFixed(1)} minutes including pauses. Reset or reload clears this run.`);
+    checkReport();
+  }catch(error){
+    if(epoch!==state.epoch)return;
+    state.busy=false;control();warn(`Stopped at the last matched month. ${error.message}`);
+  }
+}
+async function connect(){
+  if(location.origin!=="http://127.0.0.1:8765"){
+    announce("Open the local page","bad");
+    warn("For live inference, start python3 serve_rent.py in the project folder and open http://127.0.0.1:8765/ on this Mac. A file tab cannot reach Ollama.");
+    $("run").disabled=true;return;
+  }
+  try{
+    const r=await fetch("http://127.0.0.1:11434/api/tags",{credentials:"omit"});
+    const data=await r.json();
+    if(!data.models?.some(m=>m.name===MODEL))throw Error();
+    if(!state.busy)announce("Nemotron Mini · Available","ok");
+  }catch{if(!state.busy)announce("Check local Ollama","bad")}
+}
+function init(){
+  drawSky();
+  $("metric").innerHTML=Object.entries(measures).map(([key,[label]])=>`<option value="${key}">${label}</option>`).join("");
+  $("run").onclick=begin;
+  $("reset").onclick=()=>{if(confirm("Discard the in-memory run and return to opening day?"))fresh()};
+  $("seed").onchange=()=>{if(!state.busy&&!run.time)fresh()};
+  $("back").onclick=()=>review(view-1);
+  $("forward").onclick=()=>review(view+1);
+  $("sign").onclick=()=>review(LAW);
+  $("before").onclick=()=>review(LAW-1);
+  $("latest").onclick=()=>review(run.time,true);
+  $("seek").oninput=e=>review(+e.target.value);
+  $("plot").onclick=e=>{const r=e.target.closest("[data-pick]");if(r)review(+r.dataset.pick)};
+  $("metric").onchange=chart;
+  $("role").onchange=$("future").onchange=showEvents;
+  $("person").onchange=e=>{person=+e.target.value;residents()};
+  $("diff").onclick=findDifference;
+  $("cards").onclick=e=>{const button=e.target.closest("[data-jump]");if(button)review(+button.dataset.jump)};
+  $("checks").onclick=()=>{checkReport();$("audit").showModal()};
+  $("done").onclick=()=>$("audit").close();
+  $("help").onclick=()=>{$("method").open=true;$("method").scrollIntoView({block:"start"})};
+  fresh();connect();
+}
+init();
+
+</script></body></html>

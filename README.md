@@ -4,7 +4,15 @@
 
 A factory installs a machine. Output rises, the evening shift gets shorter and the price of the product falls. Who gets the gains? A researcher should be able to follow a worker home, inspect what changed in the household budget, and find out whether people in similar circumstances turned out to vote. Then they should be able to return to the same starting city and change one condition.
 
-## Try the offline experiment
+## Demonstrate effects of rent control
+
+[Open the housing comparison on this Mac](http://127.0.0.1:8765/) while its local server is running. For setup, assumptions and limits, read the [rent control guide](docs/rent-control.md).
+
+In two cities with 108 rental homes each, live Nemotron Mini decisions determine which offers tenants accept, which rents owners quote, when they repair and which projects builders start. At the beginning of year three Mayor Lina Reyes signs an annual 3% renewal ceiling in one city. New leases remain at market rates. The other city continues without the cap.
+
+Choose **Run both cities**, then inspect **Before law**, **Signing** and **Find a difference** as months complete. The browser keeps the run in memory. If the model is unavailable, the experiment waits for a retry. A full comparison takes thousands of local calls. This example has no game connection or broadcast.
+
+## Try the offline food experiment
 
 Download [The missing shipment](food-shock.html) and open the file in a browser. Everything runs inside that one file. No installation, server or credentials are needed.
 
@@ -12,7 +20,7 @@ Download [The missing shipment](food-shock.html) and open the file in a browser.
 2. Choose **Delivery** and select any house on either map. Inspect the same household in both histories and compare the public payment with the seller's receipt.
 3. Reverse the queue. The number of rations stays the same but the identity of the excluded household changes. Set emergency delivery to **Failed** to see why an order cannot establish a payment.
 
-[Read the rehearsal and verification record](docs/rehearsal.md). This fictional exercise has eleven in-browser checks. The separate factory examples have eight Python tests. No game integration, live agents, election, stream or five-million-person experiment has run.
+[Read the rehearsal and verification record](docs/rehearsal.md). This fictional exercise has eleven in-browser checks. The separate factory examples have eight Python tests. The food exercise has no model calls. The housing experiment above uses live local inference. No game integration, election, broadcast or five-million-person experiment has run.
 
 ## The shared view on Twitch
 
@@ -69,6 +77,6 @@ The [five milestones](https://github.com/ericksoa/political-economy/milestones) 
 
 Two very different studies could show a worker buying groceries. In one, the game settles the purchase and the experiment verifies it. In another, a separate economic experiment settles it and the city depicts the trip. A division of responsibility by activity is also conceivable. Each supports different claims and creates different opportunities to count a transaction twice. The same question applies to employment, credit, ownership and elections.
 
-The owner approved Python 3 standard-library checks for the fixed accounting examples and one local HTML file with embedded CSS and vanilla JavaScript for the twelve-household food experiment. Those choices apply only to the respective exercises. The larger simulation and its interfaces remain open. Every architectural choice requires direct human approval before implementation, including temporary experiments, dependencies, security, data models and interfaces. A proposal or issue is not approval.
+The owner approved Python 3 standard-library checks for the fixed accounting examples and one local HTML file with embedded CSS and vanilla JavaScript for the twelve-household food experiment. For rent control, the owner separately approved a 120-month paired simulation in HTML, CSS and vanilla JavaScript with a loopback-only Python server and direct calls to local Ollama. Those choices apply only to the respective exercises. The larger simulation and its interfaces remain open. Every architectural choice requires direct human approval before implementation, including temporary experiments, dependencies, security, data models and interfaces. A proposal or issue is not approval.
 
 This repository is private. Keep personal connection details, game binaries, private keys, raw saves and restricted datasets out of the research materials.
