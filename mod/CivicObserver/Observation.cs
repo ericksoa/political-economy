@@ -26,6 +26,17 @@ namespace CivicObserver
             return n.HasValue ? n.Value.ToString("N0", CultureInfo.InvariantCulture) : "Unknown";
         }
 
+        // A clipped prefab label must never hide the entity identifier.
+        internal static string DisplayLabel(string text, string id)
+        {
+            if (string.IsNullOrWhiteSpace(text)) return id;
+            string name = text.Replace('\n', ' ').Replace('\r', ' ').Trim();
+            if (name.Length + 2 + id.Length <= 30) return name + "  " + id;
+            int take = Math.Max(0, Math.Min(25 - id.Length, name.Length));
+            if (take > 0 && char.IsHighSurrogate(name[take - 1])) take--;
+            return take == 0 ? id : id + "  " + name.Substring(0, take).TrimEnd() + "...";
+        }
+
         internal static string Stamp(int year, float normalizedTime, uint frame)
         {
             if (float.IsNaN(normalizedTime) || normalizedTime < 0 || normalizedTime > 1)
@@ -84,7 +95,9 @@ namespace CivicObserver
                 else if (old.EmployerId != now.EmployerId)
                     LastChange = "Work or school reference changed";
                 else if (old.LocationId != now.LocationId)
-                    LastChange = "Previously at " + old.Location;
+                    LastChange = now.LocationId == null ? "Location unavailable" :
+                        old.LocationId == null ? "Location reacquired after gap" :
+                        "Previously at " + old.Location;
                 else if (old.Purpose != now.Purpose)
                     LastChange = "Previous purpose: " + old.Purpose;
                 else

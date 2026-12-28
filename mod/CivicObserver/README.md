@@ -4,10 +4,11 @@ A private resident observation experiment for Cities: Skylines II. The source is
 
 ## Using the panel
 
-Start the game normally with local code mods enabled, then load a disposable city. Look for **Civic Observer** near the upper right. It starts as a narrow strip. Select a citizen through the game's own interface. An active resident avatar can also resolve to the citizen behind it. A selected vehicle alone does not identify a passenger.
+Start the game with local code mods enabled. The game warns that mods disable achievements. Choose **Load Game → Civic Observer Lab** on the test PC. This is a separate 8,200-resident copy. Look for **Civic Observer** near the upper right. It starts as a narrow strip. Pause and select the apartment building at **312 Ashridge Street** to the right of the roundabout, then **Rosales → Rose**. An active resident avatar can also resolve to the citizen behind it. A selected vehicle alone does not identify a passenger.
 
 - **Pin** keeps the selected citizen in view while you inspect something else. **Release** returns to the game's current selection. Neither action controls the camera.
 - Drag the title to move the panel. **Hide** collapses the details and **Show** restores them.
+- Use the normal selection tool. A click on the overlay can also select a map object underneath. Check the native selection after release, especially if the strip collapses. Keep construction and demolition tools inactive while using the panel.
 - The panel samples at roughly half-second intervals during game UI updates. It shows a recent location, purpose, household or work change separately from a money change. Brief events may be missed. The position is that of the available actor, vehicle or building.
 - A city transition or invalid resident clears tracking. A name lookup can fall back to the game entity index and version. **Unknown** means the field was unavailable. **Unavailable** indicates the reader could not safely complete the sample. The mod has no file logger, storage or network connection.
 
@@ -23,7 +24,7 @@ The build uses the Windows .NET Framework C# compiler and the game's own managed
 
 With the game closed, copy only that DLL into `%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\Mods\CivicObserver\`. Keep a single copy in the game profile. To disable it, close the game and move the DLL outside the Mods folder. Rebuild and repeat checks after game updates.
 
-The first Windows build completed with warnings treated as errors. All 26 checks passed on synthetic samples. Inspection of the installed build confirmed the mod entry point, game system, Unity panel and matching public component signatures. That evidence does not establish that the game has loaded the mod, rendered the panel, or associated a moving resident with the right household. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks that test.
+The Windows build passed 32 synthetic checks with compiler warnings treated as errors. The [in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
 
 ## Observation boundaries
 
@@ -47,4 +48,4 @@ Use an ordinary personal play session and a separate copy of a city. Leave the o
 4. Pause, resume, return to the menu and load the same city again. The previous selection must clear. Re-select by visible evidence. If the person cannot be identified reliably, record that limitation.
 5. Compare the same in-game interval with and without the panel. Distinguish normal variation in routes or timing from any change in simulation throughput. Do not claim stability from one trip.
 
-The owner operates the game. No camera automation, input injection, external services, resident exports, game binaries, saves or publication are part of this experiment. See [the resident trial](../../docs/city-and-scale.md#first-pc-trial-card) and [the game's usage boundaries](../../docs/clearance.md).
+The mod does not send inputs, move the camera, write saves, export resident records or connect to a service. For this private trial the owner separately authorized remote computer use and local recording. The recordings, game files and save stay outside this repository. See [the proposed intervention test](../../docs/city-and-scale.md#first-pc-trial-card) and [usage boundaries](../../docs/clearance.md).

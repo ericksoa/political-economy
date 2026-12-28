@@ -32,6 +32,14 @@ internal static class Checks
         Check(Observation.Stamp(2026, 0.5f, 23) == "2026  12:00   |   Frame 23", "half day");
         Check(Observation.Stamp(2026, float.NaN, 10) == "Frame 10", "missing time");
         Check(Observation.Stamp(2026, 1f, 11).Contains("00:00"), "midnight");
+        Check(Observation.DisplayLabel(null, "#4.7") == "#4.7", "no rendered name");
+        Check(Observation.DisplayLabel("City Fire House", "#425618.1") ==
+            "City Fire House  #425618.1", "short workplace label");
+        string large = Observation.DisplayLabel("Mediterranean Heritage Medium Density Housing", "#123456.7");
+        Check(large.StartsWith("#123456.7  ") && large.EndsWith("...") && large.Length <= 30,
+            "visible identity on long housing label");
+        Check(Observation.DisplayLabel(new string('A', 20), "#123456.7").Length <= 30,
+            "include the two spaces in the label width");
         var start = Read("#7.1", "#90.4", 150, "Home");
         var next = Read("#7.1", "#90.4", 120, "Home");
         var watch = new Watch();
@@ -81,6 +89,13 @@ internal static class Checks
         watch.Clear();
         Check(!watch.Pinned && watch.LastBalance == null, "clear session-only information");
         Check(watch.Latest == null && watch.LastChange == null, "clear at city transition");
+        watch.Observe(Read("#3.1", "#90.4", 1, "Vehicle"));
+        var gap = Read("#3.1", "#90.4", 1, "Unknown");
+        gap.LocationId = null;
+        watch.Observe(gap);
+        Check(watch.Pinned == false && watch.LastChange.Contains("Location unavailable"), "location gap");
+        watch.Observe(Read("#3.1", "#90.4", 1, "On map"));
+        Check(watch.LastChange.Contains("reacquired after gap"), "do not invent transition through a gap");
         Console.WriteLine("Passed {0} observation checks.", tested);
     }
 }

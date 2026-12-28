@@ -2,7 +2,7 @@
 
 Can an observer follow a particular resident, see a choice before it takes effect, and verify who gained or lost money afterward? That is a different question from how many people the experiment represents. Both matter if the observatory is to connect a political decision to the lives it changes.
 
-This note describes public evidence and possible tests. No game build, mod combination, agent connection, or hardware capacity has been validated for this project. The alternatives below remain open for human approval.
+The [first private trial](resident-trial.md) observed selected residents on game 1.7.0f1 in a city starting with 8,200 residents. It found a short location gap and a household balance change coinciding with a change in goods. Purchase attribution, control by agents and capacity at larger scales remain unverified. The alternatives below remain open for human approval.
 
 ## What a trip can prove
 

@@ -141,7 +141,7 @@ namespace CivicObserver
             Row(409, "Site", s.Workplace);
             Row(430, "Payroll / profit", Observation.Amount(s.EmployerPayroll) + "   /   " + Observation.Amount(s.EmployerProfit));
             Section(457, "LAST OBSERVED CHANGES");
-            GUI.Label(new Rect(16, 482, Width - 32, 21), Data.LastChange ?? "No change observed yet", value);
+            GUI.Label(new Rect(16, 482, Width - 32, 21), Data.LastChange ?? "No change in location, trip, household ID or work/school", value);
             GUI.Label(new Rect(16, 504, Width - 32, 21), Data.LastBalance ?? "No balance change observed", value);
             GUI.Label(new Rect(16, 536, Width - 32, 21), "A balance change alone cannot identify a purchase.", small);
         }

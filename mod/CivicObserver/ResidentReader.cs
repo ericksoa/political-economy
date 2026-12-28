@@ -56,9 +56,7 @@ namespace CivicObserver
             {
                 try
                 {
-                    string label = names.GetRenderedLabelName(e);
-                    if (!string.IsNullOrWhiteSpace(label))
-                        return label.Replace('\n', ' ').Replace('\r', ' ') + "  " + Id(e);
+                    return Observation.DisplayLabel(names.GetRenderedLabelName(e), Id(e));
                 }
                 catch (System.Exception)
                 {
@@ -112,7 +110,7 @@ namespace CivicObserver
                 if (entities.HasComponent<PropertyRenter>(employer))
                     building = ComponentReads.Read<PropertyRenter>(entities, employer).m_Property;
                 sample.Workplace = Label(building);
-                if (employer != building) sample.Occupation += "  /  Employer " + Id(employer);
+                if (employer != building) sample.Occupation = worker.m_Shift + " shift  /  Employer " + Id(employer);
                 if (entities.HasComponent<CompanyStatisticData>(employer))
                 {
                     var company = ComponentReads.Read<CompanyStatisticData>(entities, employer);
