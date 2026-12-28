@@ -1,0 +1,70 @@
+using System;
+using System.Reflection;
+using Game.Citizens;
+using Game.Economy;
+using Unity.Entities;
+
+namespace CivicObserver
+{
+    // The Windows C# 5 compiler cannot express the unmanaged constraint on
+    // Unity's generic readers. Bind their public Entity overloads once per type.
+    internal static class ComponentReads
+    {
+        private static MethodInfo Bind(string name, Type component, params Type[] signature)
+        {
+            foreach (var candidate in typeof(EntityManager).GetMethods(BindingFlags.Public | BindingFlags.Instance))
+            {
+                if (candidate.Name != name || !candidate.IsGenericMethodDefinition ||
+                    candidate.GetGenericArguments().Length != 1) continue;
+                var args = candidate.GetParameters();
+                if (args.Length != signature.Length) continue;
+                int i = 0;
+                while (i < args.Length && args[i].ParameterType == signature[i]) i++;
+                if (i == args.Length) return candidate.MakeGenericMethod(component);
+            }
+            throw new MissingMethodException("EntityManager." + name + "<" + component.Name + ">");
+        }
+
+        private static class Scalar<T> where T : struct
+        {
+            internal static readonly MethodInfo Get = Bind("GetComponentData", typeof(T), typeof(Entity));
+        }
+
+        private static class Buffer<T> where T : struct
+        {
+            internal static readonly MethodInfo Get = Bind("GetBuffer", typeof(T), typeof(Entity), typeof(bool));
+        }
+
+        internal static T Read<T>(EntityManager manager, Entity entity) where T : struct
+        {
+            return (T)Scalar<T>.Get.Invoke(manager, new object[] { entity });
+        }
+
+        private static object ReadOnlyBuffer<T>(EntityManager manager, Entity entity) where T : struct
+        {
+            return Buffer<T>.Get.Invoke(manager, new object[] { entity, true });
+        }
+
+        private static class HouseholdFields
+        {
+            internal static readonly PropertyInfo Length =
+                Buffer<HouseholdCitizen>.Get.ReturnType.GetProperty("Length");
+            internal static readonly MethodInfo Balance = typeof(EconomyUtils).GetMethod(
+                "GetResources", BindingFlags.Public | BindingFlags.Static, null,
+                new Type[] { typeof(Resource), Buffer<Resources>.Get.ReturnType }, null);
+        }
+
+        internal static int Members(EntityManager manager, Entity household)
+        {
+            if (HouseholdFields.Length == null) throw new MissingMemberException("Household buffer length");
+            return (int)HouseholdFields.Length.GetValue(ReadOnlyBuffer<HouseholdCitizen>(manager, household), null);
+        }
+
+        internal static int Money(EntityManager manager, Entity household)
+        {
+            if (HouseholdFields.Balance == null) throw new MissingMethodException("EconomyUtils.GetResources");
+            var buffer = ReadOnlyBuffer<Resources>(manager, household);
+            return (int)HouseholdFields.Balance.Invoke(null, new object[] { Resource.Money, buffer });
+        }
+    }
+}

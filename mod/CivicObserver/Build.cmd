@@ -1,0 +1,50 @@
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+if "%~1"=="" (
+  echo Supply the Cities Skylines II installation folder as the first argument.
+  exit /b 2
+)
+set "managed=%~f1\Cities2_Data\Managed"
+set "compiler=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+if not exist "%managed%\Game.dll" (
+  echo Cannot find Game.dll in the supplied installation.
+  exit /b 2
+)
+pushd "%~dp0" || exit /b 1
+if not exist "out\" mkdir out
+if not exist "out\" goto failed
+"%compiler%" /noconfig /nologo /langversion:5 /warnaserror+ /target:exe /out:out\Checks.exe Observation.cs Checks.cs
+if errorlevel 1 goto failed
+".\out\Checks.exe"
+if errorlevel 1 goto failed
+rem The legacy compiler must use the game's core libraries instead of Windows mscorlib.
+"%compiler%" /noconfig /nologo /langversion:5 /warnaserror+ /target:library /optimize+ /nostdlib+ /out:out\CivicObserver.dll ^
+  /reference:"%managed%\mscorlib.dll" ^
+  /reference:"%managed%\netstandard.dll" ^
+  /reference:"%managed%\System.dll" ^
+  /reference:"%managed%\System.Core.dll" ^
+  /reference:"%managed%\System.Runtime.dll" ^
+  /reference:"%managed%\Game.dll" ^
+  /reference:"%managed%\Colossal.Core.dll" ^
+  /reference:"%managed%\Colossal.Logging.dll" ^
+  /reference:"%managed%\Colossal.IO.dll" ^
+  /reference:"%managed%\Colossal.IO.AssetDatabase.dll" ^
+  /reference:"%managed%\Colossal.Collections.dll" ^
+  /reference:"%managed%\Colossal.Localization.dll" ^
+  /reference:"%managed%\Colossal.UI.Binding.dll" ^
+  /reference:"%managed%\Colossal.UI.dll" ^
+  /reference:"%managed%\UnityEngine.CoreModule.dll" ^
+  /reference:"%managed%\Unity.Entities.dll" ^
+  /reference:"%managed%\Unity.Collections.dll" ^
+  /reference:"%managed%\Unity.Mathematics.dll" ^
+  /reference:"%managed%\Unity.Burst.dll" ^
+  /reference:"%managed%\UnityEngine.IMGUIModule.dll" ^
+  /reference:"%managed%\UnityEngine.TextRenderingModule.dll" ^
+  Mod.cs Observation.cs ComponentReads.cs ResidentReader.cs ObserverPanel.cs
+if errorlevel 1 goto failed
+echo Built out\CivicObserver.dll
+popd
+exit /b 0
+:failed
+popd
+exit /b 1
