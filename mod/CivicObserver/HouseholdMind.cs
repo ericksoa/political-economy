@@ -36,6 +36,7 @@ namespace CivicObserver
         internal int People, Dependents, Cash, Income, Rent, Goods, DailyUse, Health;
         internal uint Shopping;
         internal string Role, Memory;
+        internal Ballot Neighbors = Ballot.Abstain;
         internal bool RecentStrain, RecentShortage;
         internal Disposition Traits;
         internal bool Live { get; set; }
@@ -115,25 +116,59 @@ namespace CivicObserver
             }
         }
 
-        // No names, addresses, account IDs, item prices or other households enter this prompt.
-        internal string Prompt()
+        // One rotating adult represents the household. Every ballot uses the opening
+        // snapshot, without results, past peer advice or other households' details.
+        internal string BallotPrompt()
         {
-            return "You are one individual deciding what to do about your next household purchase. " +
-                "You can allow the purchase now or defer it for one buying update before retry. " +
-                "There is no quote. Waiting briefly is possible but savings are not guaranteed.\n" +
-                string.Format(CultureInfo.InvariantCulture,
+            return "You are one individual deciding what to advise your neighbors about household spending. " +
+                "You can recommend buying supplies now or keeping money in reserve. " +
+                "You get one vote. There is no guarantee of future savings.\n" +
+                PersonalPriorities() +
+                "Which loss worries you more today, running out of supplies or running out of money? " +
+                "Speak for yourself. Give your main reason in 5 to 10 words. " +
+                "Then choose the priority that fits you: restock (buy now) or reserve (keep cash).";
+        }
+
+        // Experimental, bounded conformity. Keep private motives intact for voting.
+        internal int PeerWeight
+        {
+            get { return Neighbors == Ballot.Abstain ? 0 : Bound(Traits.Social) * 15 / 100; }
+        }
+
+        private string PersonalPriorities(bool shopping = false)
+        {
+            int restock = Bound(Replenish + (shopping && Neighbors == Ballot.Restock ? PeerWeight : 0));
+            int protect = Bound(Protect + (shopping && Neighbors == Ballot.Reserve ? PeerWeight : 0));
+            return string.Format(CultureInfo.InvariantCulture,
                     "My role is {0}. Health {1}/100. People {2}, children or teens {3}. ",
                     Role, HealthCue, People, Dependents) + BudgetAndSupplies() +
                 "My last experience: " + (Memory ?? "none observed") + ".\n" +
                 "My traits /100: patience, loss sensitivity, social priority, novelty: " + Traits.Summary + ".\n" +
                 "My personal priorities today:\n" +
-                (Replenish >= 60 ? "I urgently need supplies now. A shortage would really hurt." :
-                 Replenish <= 30 ? "I feel no rush to replenish. I am comfortable waiting." :
-                 "Restocking soon would be useful.") + " Restocking matters " + Replenish + "/100.\n" +
-                (Protect >= 60 ? "I am very worried about losing cash. Preserving my balance is vital." :
-                 Protect <= 30 ? "I am comfortable spending now. A temporary dip in cash is fine." :
-                 "I want a reasonable cash cushion.") + " Protecting cash matters " + Protect + "/100.\n" +
-                "Speak for yourself. Give your main reason in 5 to 10 words. " +
+                (restock >= 60 ? "I urgently need supplies now. A shortage would really hurt." :
+                 restock <= 30 ? "I feel no rush to replenish. I am comfortable waiting." :
+                 "Restocking soon would be useful.") + " Restocking matters " + restock + "/100.\n" +
+                (protect >= 60 ? "I am very worried about losing cash. Preserving my balance is vital." :
+                 protect <= 30 ? "I am comfortable spending now. A temporary dip in cash is fine." :
+                 "I want a reasonable cash cushion.") + " Protecting cash matters " + protect + "/100.\n";
+        }
+
+        private string NeighborCue()
+        {
+            if (Neighbors != Ballot.Reserve && Neighbors != Ballot.Restock) return "";
+            return "Other households in my building recommend " +
+                (Neighbors == Ballot.Reserve ? "keeping a cash reserve" : "restocking supplies") +
+                ". This is advice only. I can disagree.\n";
+        }
+
+        // No names, addresses, account IDs, item prices or other households' details.
+        internal string Prompt()
+        {
+            return "You are one individual deciding what to do about your next household purchase. " +
+                "You can allow the purchase now or defer it for one buying update before retry. " +
+                "There is no quote. Waiting briefly is possible but savings are not guaranteed.\n" +
+                PersonalPriorities(true) +
+                NeighborCue() + "Speak for yourself. Give your main reason in 5 to 10 words. " +
                 "Then choose the action that fits you: allow (buy now) or defer (wait).";
         }
     }

@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using Game.Citizens;
+using Renter = Game.Buildings.Renter;
 using Game.Economy;
 using Unity.Entities;
 
@@ -96,6 +97,18 @@ namespace CivicObserver
             if (HouseholdFields.Balance == null) throw new MissingMethodException("EconomyUtils.GetResources");
             var buffer = ReadOnlyBuffer<Resources>(manager, entity);
             return (int)HouseholdFields.Balance.Invoke(null, new object[] { resource, buffer });
+        }
+
+        internal static Entity[] Renters(EntityManager manager, Entity building)
+        {
+            var buffer = ReadOnlyBuffer<Renter>(manager, building);
+            var type = Buffer<Renter>.Get.ReturnType;
+            int count = (int)type.GetProperty("Length").GetValue(buffer, null);
+            var item = type.GetProperty("Item");
+            var entities = new Entity[count];
+            for (int i = 0; i < count; ++i)
+                entities[i] = ((Renter)item.GetValue(buffer, new object[] { i })).m_Renter;
+            return entities;
         }
 
         internal static Entity[] People(EntityManager manager, Entity household)

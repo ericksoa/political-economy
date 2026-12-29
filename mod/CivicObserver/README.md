@@ -1,15 +1,23 @@
 # Civic Observer
 
-Civic Observer follows one pinned household in Cities: Skylines II. Start Nemotron to let adults in that household decide when the game should process each eligible shopping request. Observation is the default.
+Civic Observer follows a pinned resident in Cities: Skylines II. Start Nemotron for that household or invite neighbors in the same building to vote and shop. Observation is the default.
 
 ## Play with Nemotron
 
 1. Open **Cities II + Nemotron** on the Windows desktop. Choose **Play** if the Paradox launcher appears. Leave Steam signed in. The shortcut starts the private local model before launching the game.
 2. Load any city. Normal saves and autosaves are supported. **Code mods disable achievements.** The separate **Civic Observer Lab** save has an accessible example at **312 Ashridge Street → Martin → Todd**, to the right of the starting roundabout.
-3. Pause with the normal selection tool active. Choose a resident with a household. Use **Pin** at the upper right, then **Start Nemotron for this household** at the bottom of the panel. Wait for the **NEMOTRON** header before resuming. There can be a short delay while the panel refreshes.
+3. Pause with the normal selection tool active. Choose a resident with a household. Use **Pin** at the upper right, then **Start household** for one family or **Start building society** for a residents’ association. Wait for the **NEMOTRON** or **SOCIETY** header before resuming. For the building, you can watch the first vote finish while paused. There can be a short delay while the panel refreshes.
 4. Resume play. The model can advise each adult separately. It is normal to see **Waiting** while the household has supplies. You can look elsewhere. The pin keeps the session with the original household.
 5. **Stop** ends the session. **Release** also unpins the person. **Hide** only folds the display. A city reload clears the pin, pending decisions and last experience. Start again explicitly after loading a save.
 6. Exit Cities II to stop the shortcut’s model process. The shortcut does not run at Windows startup. The game can still be launched from Steam for observation. Without a responding local model, the game processes requests normally.
+
+## Residents’ association
+
+Choose a building with at least three eligible households. The first home is the pin. **R** means its delegate voted for a cash reserve and **S** means restocking supplies. A dot means waiting, a dash means abstention, an asterisk marks a household with a request and an x means its session has stopped. Select a numbered home to see its delegate, their generated explanation, and the household’s own shopping evidence. **Next adult** shows a different member’s plan. **Latest order** follows the newest request across the building. Click a home to stop following. These controls change the view only.
+
+Each household has one seat, even if several adults shop. The model recommends an advisory priority every six game hours. **Peers** excludes the household’s own ballot and uses the last completed round. **Peer +** shows the experimental weight added to the recommended priority for shopping only. The total motive is capped at 100. **With peer advice** counts accepted decisions that received a recommendation, including disagreements. An explanation is generated text and can be wrong.
+
+The panel reports the sum of active household cash in raw game units. There is no pooled account. **Below rent** compares current cash with the game’s rent field. **Low on supplies** requires positive daily use and supplies of at most a tenth of it. A shared target makes seller changes ambiguous during that update. The request rows retain household changes. See [the building experiment](../../docs/building-society.md) for election rules, coverage and limits.
 
 ## Using the panel
 
@@ -72,7 +80,7 @@ The build uses the Windows .NET Framework C# compiler and the game's own managed
 
 With the game closed, copy only that DLL into `%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\Mods\CivicObserver\`. Keep a single copy in the game profile. To disable it, close the game and move the DLL outside the Mods folder. Rebuild and repeat checks after game updates.
 
-The Nemotron build passed 123 synthetic checks with compiler warnings treated as errors. The [first in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings on the earlier build. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
+The society build passed 171 synthetic checks with compiler warnings treated as errors. The [first in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings on the earlier build. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
 
 ## Observation boundaries
 
@@ -96,4 +104,4 @@ Use an ordinary personal play session and a separate copy of a city. Leave the o
 4. Pause, resume, return to the menu and load the same city again. The previous selection must clear. Re-select by visible evidence. If the person cannot be identified reliably, record that limitation.
 5. Compare the same in-game interval with and without the panel. Distinguish normal variation in routes or timing from any change in simulation throughput. Do not claim stability from one trip.
 
-The mod does not send player inputs, move the camera or write saves. The optional loopback client is limited to the household session described above. For this private trial the owner separately authorized remote computer use and local recording. The recordings, game files and save stay outside this repository. See [the proposed intervention test](../../docs/city-and-scale.md#first-pc-trial-card) and [usage boundaries](../../docs/clearance.md).
+The mod does not send player inputs, move the camera or write saves. The optional loopback client serves only the opt-in modes described above. For this private trial the owner separately authorized remote computer use and local recording. The recordings, game files and save stay outside this repository. See [the proposed intervention test](../../docs/city-and-scale.md#first-pc-trial-card) and [usage boundaries](../../docs/clearance.md).

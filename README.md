@@ -6,11 +6,11 @@ A factory installs a machine. Output rises, the evening shift gets shorter and t
 
 ## Play Cities II with Nemotron Mini
 
-On the Windows desktop, open **Cities II + Nemotron** and choose **Play** if the launcher appears. Load a city, pause, select a resident, and use **Pin → Start Nemotron for this household** in Civic Observer. Resume play. **Stop**, **Release** or a reload ends the session. Game saves and autosaves work normally. Code mods disable achievements.
+On the Windows desktop, open **Cities II + Nemotron** and choose **Play** if the launcher appears. Load a city, pause, select a resident, and use **Pin → Start building society** in Civic Observer. Watch the households vote, or choose **Start household** instead for one family. Resume play. **Stop**, **Release** or a reload ends the session. Game saves and autosaves work normally. Code mods disable achievements.
 
-The [installed mod and local launcher](mod/CivicObserver/README.md) let the adults in a pinned household make advance decisions on the RTX 5090. An adult can allow a ready shopping request or hold it for one buying update. Cities II decides the item, destination, price and settlement. The model can change timing without improving the household’s finances.
+The [installed mod and local launcher](mod/CivicObserver/README.md) let adults in up to 24 households in the same building make advance decisions on the RTX 5090. Each home gets one vote. Shoppers can disagree with their neighbors. An adult can allow a ready shopping request or hold it for one buying update. Cities II decides the item, destination, price and settlement. The model can change timing without improving the household’s finances.
 
-[Live gameplay evidence](docs/live-household.md) · [Model comparison](docs/agency-results.md) · [Psychological hypotheses](docs/life-course.md)
+[Building society](docs/building-society.md) · [Household gameplay evidence](docs/live-household.md) · [Model comparison](docs/agency-results.md) · [Psychological hypotheses](docs/life-course.md)
 
 ## Demonstrate effects of rent control
 

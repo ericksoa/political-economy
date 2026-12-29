@@ -34,6 +34,26 @@ namespace CivicObserver
         internal bool Manual { get; private set; }
         internal bool Buttons { get { return ready && Session == null; } }
 
+        internal bool Holding { get { return holding; } }
+
+        // An index and version can recur in a different city. Never retry a write
+        // from the old world after a load, even if the last cleanup failed.
+        internal void DiscardForLoad()
+        {
+            holding = false;
+            Reset();
+        }
+
+        internal void Join(Entity delegatePerson, Entity family, Entity[] members,
+            HouseholdSession session, uint frame)
+        {
+            person = delegatePerson;
+            payer = family;
+            roster = members;
+            Session = session;
+            observedFrame = frame;
+        }
+
         private static string Locked(World world)
         {
             var gm = GameManager.instance;
@@ -207,14 +227,15 @@ namespace CivicObserver
         }
 
         // Run before any post-sample validation. The component write completes conflicting jobs.
-        internal void Release(EntityManager em)
+        internal bool Release(EntityManager em)
         {
-            if (!holding) return;
+            if (!holding) return true;
             try { RestoreRoute(em); }
             catch (System.Exception ex)
             {
                 Trial.Abort("Release failed / " + ex.GetBaseException().GetType().Name);
             }
+            return restored && !holding;
         }
 
         private void RestoreRoute(EntityManager em)

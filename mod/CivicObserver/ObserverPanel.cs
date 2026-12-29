@@ -8,7 +8,20 @@ namespace CivicObserver
     {
         internal Watch Data;
         internal PurchaseProbe Purchases;
-        internal string Status;
+        internal string Status, BuildingNote;
+        internal bool StartBuilding;
+        internal uint SampleFrame, RequestFrame;
+        internal Society Group;
+        private int home, member;
+        private bool follow;
+
+        internal void ClearRequest()
+        {
+            StartBuilding = false;
+            BuildingNote = null;
+            home = member = 0;
+            follow = false;
+        }
         private const float Width = 430f;
         private const float FullHeight = 966f;
         private const float Bar = 42f;
@@ -119,18 +132,24 @@ namespace CivicObserver
                 GUI.Label(new Rect(155, 6, Width - 175, 29), Status ?? "Select a citizen", small);
             else
             {
-                GUI.Label(new Rect(158, 7, 109, 28), Purchases.Lab.Session != null && !Purchases.Lab.Session.Finished ?
+                GUI.Label(new Rect(158, 7, 109, 28), Group != null ? "SOCIETY" : Purchases.Lab.Session != null && !Purchases.Lab.Session.Finished ?
                     "NEMOTRON" : Data.Pinned ? "PINNED" : "SELECTED", accent);
                 if (Click(266, 84, Data.Pinned ? "Release" : "Pin"))
                 {
                     Data.TogglePin();
-                    if (!Data.Pinned) Purchases.Lab.Reset();
+                    if (!Data.Pinned)
+                    {
+                        if (Group != null) Group.Stopping = true;
+                        ClearRequest();
+                        Purchases.Lab.Reset();
+                    }
                 }
             }
             if (s != null && Click(355, 66, folded ? "Show" : "Hide")) folded = !folded;
             GUI.DragWindow(new Rect(0, 0, 260, Bar));
             if (folded || s == null || bounds.height < FullHeight) return;
 
+            if (Group != null) { DrawSociety(s); return; }
             GUI.Label(new Rect(16, 48, Width - 32, 25), s.Citizen, title);
             GUI.Label(new Rect(16, 74, Width - 32, 20), s.Profile, label);
             GUI.Label(new Rect(16, 94, Width - 32, 20), s.Clock, small);
@@ -164,6 +183,132 @@ namespace CivicObserver
             }
             DrawPurchase(s);
             DrawDecision();
+        }
+
+        private static readonly Color Gold = new Color(0.99f, 0.75f, 0.38f);
+        private static string Advice(Ballot b)
+        {
+            return b == Ballot.Abstain ? "No advice" : b.ToString();
+        }
+
+        private void DrawSociety(Observation s)
+        {
+            var group = Group;
+            var seats = group.Seats;
+            var poll = group.Poll;
+            int active = 0, adults = 0, people = 0, low = 0, strained = 0, requests = 0;
+            int ai = 0, advised = 0, deferred = 0, callers = 0, rejected = 0, tokens = 0, latest = 0;
+            long cash = 0;
+            uint newest = 0;
+            for (int i = 0; i < seats.Count; ++i)
+            {
+                var family = seats[i].Session;
+                requests += family.Opportunities;
+                ai += family.Answered;
+                deferred += family.Deferred;
+                advised += family.Advised;
+                if (family.Latest != null && family.Latest.Frame > newest)
+                {
+                    newest = family.Latest.Frame;
+                    latest = i;
+                }
+                foreach (var a in family.Adults)
+                {
+                    callers += a.Plan.Attempts;
+                    tokens += a.Plan.Tokens;
+                    rejected += a.Plan.Rejected;
+                }
+                if (family.Finished) continue;
+                var h = family.Adults[0].Facts;
+                active++;
+                people += h.People;
+                adults += family.Adults.Length;
+                cash += h.Cash;
+                if (h.Cash < h.Rent) strained++;
+                if (h.DailyUse > 0 && h.Goods * 10L <= h.DailyUse) low++;
+            }
+            if (follow && home != latest) { home = latest; member = 0; }
+            GUI.Label(new Rect(16, 49, 311, 24), "Residents' association", title);
+            if (Click(330, 80, group.StopReason == null ? "Stop" : "Close", 51))
+            {
+                group.Stopping = true;
+                ClearRequest();
+                return;
+            }
+            GUI.Label(new Rect(16, 76, 398, 20), s.Home + "   /   " + active + " active", value);
+            GUI.Label(new Rect(16, 97, 398, 20), group.StopReason ?? s.Clock, accent);
+            Section(123, "BUILDING   /   " + seats.Count + " OF " + group.Eligible + " ELIGIBLE HOUSEHOLDS");
+            Row(147, "Active residents", people + " people    /    " + adults + " adults");
+            Row(168, "Household cash", cash.ToString("N0", CultureInfo.InvariantCulture) + "    /    " + strained + " below rent");
+            Row(189, "Low on supplies", low + " homes with positive daily use");
+            Section(218, "ADVISORY VOTE   /   ROUND " + group.Round + "   /   NEMOTRON MINI");
+            GUI.Label(new Rect(16, 245, 195, 24), "Reserve  " + poll.Reserve, title);
+            GUI.Label(new Rect(219, 245, 190, 24), "Restock  " + poll.Restock, title);
+            Fill(new Rect(16, 274, 396, 7), Strip);
+            Fill(new Rect(16, 274, 396f * poll.Reserve / poll.Count, 7), Gold);
+            Fill(new Rect(412 - 396f * poll.Restock / poll.Count, 274, 396f * poll.Restock / poll.Count, 7), Aqua);
+            GUI.Label(new Rect(16, 286, 395, 20), (poll.Pending > 0 ? "Voting   /   " + poll.Pending + " pending" :
+                "Result   /   " + Advice(poll.Outcome)) + "      Abstained  " + poll.Abstain, value);
+            Section(314, "HOUSEHOLDS   /   R  RESERVE     S  RESTOCK     *  REQUEST");
+            for (int i = 0; i < seats.Count; ++i)
+            {
+                var b = poll.Vote(i);
+                var h = seats[i].Session;
+                string mark = b == Ballot.Pending ? "." : b == Ballot.Abstain ? "-" : b == Ballot.Reserve ? "R" : "S";
+                int x = 16 + i % 6 * 67, y = 342 + i / 6 * 33;
+                if (i == home) Fill(new Rect(x - 2, y - 2, 65, 32), Color.white);
+                if (Click(x, 61, (i + 1) + " " + mark + (h.Finished ? " x" : h.Latest != null ? " *" : ""), y))
+                {
+                    home = i;
+                    member = 0;
+                    follow = false;
+                }
+                Fill(new Rect(x, y + 25, 61, 3), b == Ballot.Reserve ? Gold : b == Ballot.Restock ? Aqua : Strip);
+            }
+            Section(478, "SHOPPING   /   " + requests + " REQUESTS     " + ai + " AI     " + (requests - ai) + " GAME");
+            GUI.Label(new Rect(16, 503, 398, 20), "AI   /   " + (ai - deferred) + " allow    " + deferred +
+                " defer    " + advised + " with peer advice", value);
+            GUI.Label(new Rect(16, 524, 398, 20), "Calls   " + group.Calls + " vote   " + callers + " shop   " +
+                rejected + " rejected plans   " + (group.Tokens + tokens) + " tokens", small);
+            var seat = seats[home];
+            var session = seat.Session;
+            Section(552, "HOME " + (home + 1) + "    /    " + seat.Label);
+            if (Click(302, 109, follow ? "Following" : "Latest order", 553)) follow = !follow;
+            GUI.Label(new Rect(16, 581, 398, 20), seat.Delegate.Label + "   /   " + poll.Vote(home) +
+                "    Peers  " + Advice(session.Advice), value);
+            GUI.Label(new Rect(16, 605, 396, 42), seat.Reason ?? "Waiting for this household's vote", prose);
+            if (session.Adults.Length > 1 && Click(307, 104, "Next adult", 647))
+                member = (member + 1) % session.Adults.Length;
+            var adult = session.Adults[member];
+            var f = adult.Facts;
+            var plan = adult.Plan;
+            GUI.Label(new Rect(16, 649, 287, 21), adult.Label + "    /    " + f.Role, accent);
+            GUI.Label(new Rect(16, 676, 398, 21), "Cash  " + f.Cash + "    Rent  " + f.Rent + "    Supplies  " +
+                f.Goods + "    Use  " + f.DailyUse, value);
+            GUI.Label(new Rect(16, 699, 398, 20), "Restock " + f.Replenish + "    Protect " + f.Protect +
+                "    Peer +" + f.PeerWeight + "    Plan  " + (session.Finished ? "Off" : plan.Answer != null ? plan.Answer.Action.ToString() :
+                plan.LastFailure ?? (plan.Waiting ? "Deciding" : "Waiting")), small);
+            var d = session.Latest;
+            Section(728, session.Finished ? "STOPPED   /   " + session.Status : "LAST REQUEST   /   THIS HOUSEHOLD");
+            if (d == null)
+            {
+                GUI.Label(new Rect(16, 762, 398, 62), plan.Answer == null ? session.Status : plan.Answer.Reason, prose);
+                GUI.Label(new Rect(16, 844, 398, 92),
+                    "One adult votes per home every six game hours. Peers exclude this home. The bonus raises the recommended " +
+                    "priority up to 100. Shoppers can disagree. Cities II handles payments and unanswered requests.", prose);
+                return;
+            }
+            GUI.Label(new Rect(16, 751, 398, 20), session.Action + "    /    " + Advice(session.AppliedAdvice), value);
+            GUI.Label(new Rect(16, 772, 398, 20), session.Request, small);
+            GUI.Label(new Rect(16, 795, 398, 42), session.Reason, prose);
+            GUI.Label(new Rect(16, 837, 398, 20), (session.AnsweredAt ?? "Game") + "    " + (d.Stop ?? d.Status), accent);
+            GUI.Label(new Rect(16, 857, 398, 20), "Frame      Household cash / target cash / stock / shopping", small);
+            Row(877, d.Frame.ToString(), Decision.Flows(d.First));
+            Row(897, (d.Frame + Decision.Interval).ToString(), Decision.Flows(d.Next));
+            GUI.Label(new Rect(16, 917, 398, 20), (d.Mode != Choice.Defer ? "No hold" :
+                d.Restored ? "Hold cleared and checked" : "Release unverified") +
+                (d.SharedTarget ? "    /    Shared target" : ""), small);
+            GUI.Label(new Rect(16, 940, 398, 24), session.FollowUp ?? "Waiting for ten game minutes", prose);
         }
 
         private void DrawSession(HouseholdSession session)
@@ -251,9 +396,19 @@ namespace CivicObserver
                     if (Click(151, 124, "Defer once", 877)) lab.Arm(Choice.Defer);
                     if (Click(286, 124, "Cancel", 877)) lab.Arm(Choice.Unchanged);
                 }
-                else GUI.Label(new Rect(16, 874, 398, 40), "Applies to this household until stopped or unpinned.", small);
-                if (trial.Mode == Choice.Unchanged && Click(16, 394, "Start Nemotron for this household", 917))
-                    lab.StartSession();
+                else GUI.Label(new Rect(16, 874, 398, 28), "Nemotron Mini   /   opt in until stopped, released or reloaded", small);
+                if (trial.Mode == Choice.Unchanged)
+                {
+                    if (Click(16, 174, "Start household", 908)) lab.StartSession();
+                    if (Click(197, 213, "Start building society", 908))
+                    {
+                        ClearRequest();
+                        RequestFrame = SampleFrame;
+                        StartBuilding = true;
+                    }
+                    GUI.Label(new Rect(16, 938, 398, 21), BuildingNote ??
+                        "Building mode   /   up to 24 households vote and shop", small);
+                }
             }
         }
 

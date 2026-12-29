@@ -15,6 +15,10 @@ namespace CivicObserver
 
         internal const uint Interval = 16;
         internal bool CanArm { get { return !Started && Stop == null; } }
+        internal bool SharedTarget
+        {
+            get { return (First != null && First.SharedTarget) || (Next != null && Next.SharedTarget); }
+        }
 
         internal void Arm(Choice mode)
         {
@@ -80,6 +84,8 @@ namespace CivicObserver
             else Status = "Retry payment unresolved";
         }
 
+        // Credit and stock are unknown for a shared target. Household flows and the
+        // deferral check above remain valid independently of the seller's accounts.
         internal static string Flows(Purchase p)
         {
             if (p == null) return "Waiting";

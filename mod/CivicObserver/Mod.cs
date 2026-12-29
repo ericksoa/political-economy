@@ -33,6 +33,7 @@ namespace CivicObserver
         private readonly Watch watch = new Watch();
         private readonly PurchaseProbe purchases = new PurchaseProbe();
         private ResidentReader reader;
+        private Society society;
         private ObserverPanel panel;
         private Entity observed;
         private Entity lastSelection;
@@ -53,6 +54,7 @@ namespace CivicObserver
             try
             {
                 system.purchases.Lab.Release(system.EntityManager);
+                if (system.society != null && !system.society.Release(system.EntityManager)) return;
                 if (!Active || !system.ready || system.reader == null ||
                     system.observed == Entity.Null || system.watch.Latest == null) return;
                 var simulation = world.GetExistingSystemManaged<SimulationSystem>();
@@ -60,8 +62,15 @@ namespace CivicObserver
                 var person = system.observed;
                 if (simulation == null || !system.reader.IsCitizen(person))
                 {
+                    system.EndSociety();
                     system.purchases.Lab.Reset();
                     system.purchases.Clear("Resident unavailable");
+                    return;
+                }
+                if (system.society != null)
+                {
+                    if (!system.watch.Pinned || system.society.Stopping) system.EndSociety();
+                    else system.society.Buying(world, system.reader, simulation.frameIndex, before);
                     return;
                 }
                 if (before)
@@ -72,6 +81,12 @@ namespace CivicObserver
             }
             catch (System.Exception ex)
             {
+                if (system.society != null)
+                {
+                    system.society.Release(system.EntityManager);
+                    system.society.Stop("Interrupted / " + ex.GetBaseException().GetType().Name);
+                    return;
+                }
                 system.purchases.Lab.Trial.Abort("Interrupted / " + ex.GetBaseException().GetType().Name);
                 system.purchases.Lab.Release(system.EntityManager);
                 system.purchases.Clear("Unavailable / " + ex.GetBaseException().GetType().Name);
@@ -98,8 +113,21 @@ namespace CivicObserver
             base.OnDestroy();
         }
 
+        private void EndSociety()
+        {
+            if (society == null) return;
+            society.Stop("Session ended");
+            if (!society.Release(EntityManager)) return;
+            society = null;
+            if (panel != null) panel.Group = null;
+            purchases.Clear(null);
+            purchases.Lab.Reset();
+        }
+
         private void Forget()
         {
+            EndSociety();
+            if (panel != null) panel.ClearRequest();
             purchases.Lab.Release(EntityManager);
             purchases.Lab.Reset();
             observed = Entity.Null;
@@ -110,6 +138,8 @@ namespace CivicObserver
         private void ResetCity()
         {
             Forget();
+            society = null;
+            purchases.Lab.DiscardForLoad();
             lastFrame = 0;
             lastSelection = Entity.Null;
             nextRead = 0;
@@ -190,8 +220,13 @@ namespace CivicObserver
                 panel.Status = "Resident no longer available";
                 return;
             }
-            if (now < nextRead) return;
-            nextRead = now + 0.5f;
+            if (society != null && (society.Stopping || !watch.Pinned))
+            {
+                EndSociety();
+                nextRead = 0;
+            }
+            if (now < nextRead && !panel.StartBuilding) return;
+            nextRead = now + (society == null ? 0.5f : 0.25f);
             if (reader == null)
                 reader = new ResidentReader(EntityManager, World.GetExistingSystemManaged<NameSystem>());
             var person = watch.Pinned ? observed : reader.Resolve(selected);
@@ -209,7 +244,24 @@ namespace CivicObserver
             var sample = reader.Read(person, stamp);
             if (watch.Latest != null && watch.Latest.HouseholdId != sample.HouseholdId) purchases.Clear(null);
             watch.Observe(sample);
-            purchases.Lab.Refresh(World, reader, person, watch.Pinned, simulation);
+            if (panel.StartBuilding)
+            {
+                panel.StartBuilding = false;
+                if (society == null && watch.Pinned && simulation.selectedSpeed == 0 &&
+                    panel.RequestFrame == frame && purchases.Lab.Buttons && purchases.Lab.Trial.Mode == Choice.Unchanged)
+                {
+                    society = Society.Start(EntityManager, reader, person, frame, out panel.BuildingNote);
+                    if (society != null)
+                    {
+                        purchases.Lab.Reset();
+                        purchases.Clear(null);
+                        panel.Group = society;
+                    }
+                }
+            }
+            if (society != null) society.Refresh(EntityManager, reader, frame);
+            else purchases.Lab.Refresh(World, reader, person, watch.Pinned, simulation);
+            panel.SampleFrame = frame;
             panel.Status = null;
         }
     }

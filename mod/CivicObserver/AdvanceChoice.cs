@@ -1,9 +1,46 @@
 using System;
 using System.Diagnostics;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace CivicObserver
 {
+    // The GPU serves one request at a time. Dropping a session cannot free its
+    // slot early, and a busy slot never queues a stale prompt.
+    internal static class Inference
+    {
+        private static int busy;
+        internal static Task<ModelAnswer> TryStart(Func<ModelAnswer> ask)
+        {
+            if (Interlocked.CompareExchange(ref busy, 1, 0) != 0) return null;
+            try
+            {
+                return Task.Run(() =>
+                {
+                    try { return ask(); }
+                    finally { Interlocked.Exchange(ref busy, 0); }
+                });
+            }
+            catch { Interlocked.Exchange(ref busy, 0); throw; }
+        }
+    }
+
+    internal sealed class Rotation
+    {
+        private int cursor;
+        internal bool Dispatch(int count, Func<int, bool> trySeat)
+        {
+            for (int i = 0; i < count; ++i)
+            {
+                int seat = (cursor + i) % count;
+                if (!trySeat(seat)) continue;
+                cursor = (seat + 1) % count;
+                return true;
+            }
+            return false;
+        }
+    }
+
     // Each instance belongs to one adult in one pinned household in one loaded world.
     // A discarded task can finish, but cannot deliver into another instance.
     internal sealed class AdvanceChoice
@@ -32,7 +69,7 @@ namespace CivicObserver
             return a != null && b != null && a.Traits.Equals(b.Traits) &&
                 a.People == b.People && a.Dependents == b.Dependents && a.Role == b.Role &&
                 a.RecentStrain == b.RecentStrain && a.RecentShortage == b.RecentShortage &&
-                a.Memory == b.Memory && a.Shopping == b.Shopping && a.Live == b.Live && a.HealthCue == b.HealthCue &&
+                a.Neighbors == b.Neighbors && a.Memory == b.Memory && a.Shopping == b.Shopping && a.Live == b.Live && a.HealthCue == b.HealthCue &&
                 a.DailyUse == b.DailyUse && a.Income == b.Income && a.Rule == b.Rule &&
                 (a.Live ? a.BudgetCue == b.BudgetCue && a.SuppliesCue == b.SuppliesCue &&
                     a.Replenish == b.Replenish && a.Protect == b.Protect :
@@ -47,7 +84,7 @@ namespace CivicObserver
                 SameSituation(snapshot, current);
         }
 
-        internal void Refresh(uint frame, HouseholdFacts facts, string model)
+        internal void Refresh(uint frame, HouseholdFacts facts, string model, bool canStart = true)
         {
             if (string.IsNullOrEmpty(model) || facts == null)
             {
@@ -88,13 +125,16 @@ namespace CivicObserver
                 Invalidate();
                 return;
             }
+            if (!canStart) return;
+            var timer = Stopwatch.StartNew();
+            work = Inference.TryStart(() => LocalModel.Ask(model, facts));
+            if (work == null) return;
             LastFailure = null;
             input = facts;
             requested = frame;
             // Keep a still-current answer during a periodic refresh of the identical prompt.
             Attempts++;
-            waiting = Stopwatch.StartNew();
-            work = Task.Run(() => LocalModel.Ask(model, facts));
+            waiting = timer;
         }
 
         internal void Invalidate()

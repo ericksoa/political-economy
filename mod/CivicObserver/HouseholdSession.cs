@@ -32,6 +32,11 @@ namespace CivicObserver
         internal string FollowUp { get; private set; }
         internal string Status { get; private set; }
         internal bool Finished { get; private set; }
+        internal Ballot Advice = Ballot.Abstain;
+        internal Ballot AppliedAdvice { get; private set; }
+        internal int Advised { get; private set; }
+        internal int Deferred { get; private set; }
+        private readonly Rotation planner = new Rotation();
         private readonly Entity household;
         private readonly Entity[] roster;
         private Adult shopper;
@@ -95,7 +100,7 @@ namespace CivicObserver
             var lease = ComponentReads.Read<Lease>(em, household);
             if (!reader.Valid(lease.m_Property)) return null;
             return new HouseholdFacts {
-                Live = true, People = roster.Length, Dependents = young, Health = citizen.m_Health,
+                Neighbors = Advice, Live = true, People = roster.Length, Dependents = young, Health = citizen.m_Health,
                 Role = worker ? (student ? "student and worker" : "worker") : student ? "student" : "unobserved",
                 Cash = ComponentReads.Money(em, household), Income = h.m_Income, Rent = lease.m_Rent,
                 Shopping = h.m_ShoppedValueLastDay, Goods = h.m_Resources, DailyUse = h.m_ConsumptionPerDay,
@@ -104,9 +109,9 @@ namespace CivicObserver
             };
         }
 
-        internal void Refresh(EntityManager em, ResidentReader reader, uint frame)
+        internal void Refresh(EntityManager em, ResidentReader reader, uint frame, bool schedule = true)
         {
-            if (Finished || shopper != null) return;
+            if (Finished) return;
             if (!em.HasBuffer<HouseholdCitizen>(household) ||
                 !Purchase.SameRoster(roster, ComponentReads.People(em, household)))
             {
@@ -118,8 +123,17 @@ namespace CivicObserver
                 var facts = Facts(em, reader, adult);
                 if (facts == null) { Stop("Household facts unavailable"); return; }
                 adult.Facts = facts;
-                adult.Plan.Refresh(frame, facts, Model);
+                if (shopper == null) adult.Plan.Refresh(frame, facts, Model, false);
             }
+            if (schedule) planner.Dispatch(Adults.Length, i => TryPlan(frame, Adults[i]));
+        }
+
+        internal bool TryPlan(uint frame, Adult adult)
+        {
+            if (Finished || shopper != null || adult.Facts == null) return false;
+            int calls = adult.Plan.Attempts;
+            adult.Plan.Refresh(frame, adult.Facts, Model);
+            return adult.Plan.Attempts != calls;
         }
 
         internal bool Includes(Entity member)
@@ -142,10 +156,14 @@ namespace CivicObserver
             var snapshot = Facts(em, reader, shopper);
             var plan = shopper.Plan;
             Choice choice = Choice.Unchanged;
+            AppliedAdvice = Ballot.Abstain;
             if (snapshot != null && plan.Ready(frame, snapshot))
             {
                 choice = plan.Answer.Action;
                 Answered++;
+                AppliedAdvice = plan.Input.Neighbors;
+                if (AppliedAdvice == Ballot.Reserve || AppliedAdvice == Ballot.Restock) Advised++;
+                if (choice == Choice.Defer) Deferred++;
                 Reason = plan.Answer.Reason;
                 Action = shopper.Label + "  " + choice + " / rule " + plan.Input.Rule;
                 AnsweredAt = "F " + plan.AnswerFrame + "   " + plan.Answer.ElapsedMs + " ms";
@@ -177,7 +195,7 @@ namespace CivicObserver
                 if (h == null) { Stop("Missing follow-up"); return false; }
                 int? companyCash = reader.Valid(destination) && em.HasBuffer<Resources>(destination)
                     ? (int?)ComponentReads.Money(em, destination) : null;
-                long? net = Purchase.Change(trial.First.Before.Seller, companyCash);
+                long? net = trial.SharedTarget ? (long?)null : Purchase.Change(trial.First.Before.Seller, companyCash);
                 FollowUp = "F " + frame + "  cash " + h.Cash + "  resources " + h.Goods + "  target net " + Purchase.Signed(net);
                 string outcome = trial.Mode == Choice.Defer && !trial.DebitOnRetry ?
                     "requested delay, result unresolved" : trial.Mode == Choice.Unchanged ? "game decided" : trial.Mode.ToString();

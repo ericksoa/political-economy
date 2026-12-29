@@ -34,6 +34,7 @@ namespace CivicObserver
         private Purchase pending;
         private string sellerLabel;
         private int samples;
+        internal Purchase Pending { get { return pending; } }
         internal Purchase Latest { get; private set; }
         internal string SellerLabel { get; private set; }
         internal string Status { get; private set; }
@@ -70,49 +71,58 @@ namespace CivicObserver
             return data;
         }
 
-        private void FindRecord(EntityManager manager, ResidentReader reader, Entity subject)
+        private void NoteTarget(ResidentReader reader, Entity target)
         {
-            bool bought = manager.HasComponent<ResourceBought>(subject);
-            bool request = manager.HasComponent<ResourceBuyer>(subject);
-            if (!bought && !request) return;
-            if (holder != Entity.Null || (bought && request)) pending.Competing = true;
-            if (holder != Entity.Null && (pending.Bought || !bought)) return;
+            if (target != family && reader.Valid(target)) pending.NoteCompetingTarget(ResidentReader.Id(target));
+        }
 
+        private void Record(EntityManager manager, ResidentReader reader, Entity subject, bool bought,
+            Entity payer, Resource item, int amount, Entity target)
+        {
+            if (holder != Entity.Null)
+            {
+                if (!pending.Competing) NoteTarget(reader, seller);
+                pending.Competing = true;
+                NoteTarget(reader, target);
+                if (pending.Bought || !bought) return;
+            }
             holder = subject;
             pending.Bought = bought;
             pending.Holder = subject == family ? "Household " + pending.Payer : reader.Label(subject);
             pending.Online = manager.HasComponent<OnlineShopping>(subject);
-            seller = Entity.Null;
-            Entity payer;
-            if (bought)
+            pending.Quantity = amount;
+            resource = item;
+            seller = target;
+            if (payer != family || resource == Resource.NoResource || resource == Resource.Money)
+            {
+                pending.Incomplete = true;
+                NoteTarget(reader, seller);
+                seller = Entity.Null;
+            }
+            pending.Product = resource.ToString();
+        }
+
+        private void FindRecord(EntityManager manager, ResidentReader reader, Entity subject)
+        {
+            if (manager.HasComponent<ResourceBought>(subject))
             {
                 var record = ComponentReads.Read<ResourceBought>(manager, subject);
-                payer = record.m_Payer;
-                resource = record.m_Resource;
-                pending.Quantity = record.m_Amount;
-                seller = record.m_Seller;
+                Record(manager, reader, subject, true, record.m_Payer, record.m_Resource, record.m_Amount, record.m_Seller);
             }
-            else
+            if (manager.HasComponent<ResourceBuyer>(subject))
             {
                 var wanted = ComponentReads.Read<ResourceBuyer>(manager, subject);
-                payer = wanted.m_Payer;
-                resource = wanted.m_ResourceNeeded;
-                pending.Quantity = wanted.m_AmountNeeded;
+                Entity target = Entity.Null;
                 // Even a successful route only supplies a possible counterparty.
                 if (manager.HasComponent<PathInformation>(subject))
                 {
                     var path = ComponentReads.Read<PathInformation>(manager, subject);
                     if ((path.m_State & (PathFlags.Pending | PathFlags.Failed | PathFlags.Obsolete)) == 0 &&
                         reader.Valid(path.m_Destination) && manager.HasComponent<ResourceSeller>(path.m_Destination))
-                        seller = path.m_Destination;
+                        target = path.m_Destination;
                 }
+                Record(manager, reader, subject, false, wanted.m_Payer, wanted.m_ResourceNeeded, wanted.m_AmountNeeded, target);
             }
-            if (payer != family || resource == Resource.NoResource || resource == Resource.Money)
-            {
-                pending.Incomplete = true;
-                seller = Entity.Null;
-            }
-            pending.Product = resource.ToString();
         }
 
         internal void Before(World world, EntityManager manager, ResidentReader reader, Entity person, uint index, bool pinned)
@@ -200,6 +210,8 @@ namespace CivicObserver
                 else if (!SameEvidence(manager, member, result)) result.Competing = true;
             }
             result.After = ReadAccounts(manager, reader);
+            if (result.Competing || result.SharedTarget)
+                result.Before.Stock = result.Before.Seller = result.After.Stock = result.After.Seller = null;
             Lab.After(manager, index, result);
             samples++;
             Status = "Paired checks " + samples;
@@ -209,7 +221,6 @@ namespace CivicObserver
             if (result.Competing)
             {
                 sellerLabel = null;
-                result.Before.Stock = result.Before.Seller = result.After.Stock = result.After.Seller = null;
                 result.Online = false;
             }
             result.Clock = time == null ? "Frame " + index :

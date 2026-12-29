@@ -1,6 +1,6 @@
 # Nemotron Mini during ordinary play
 
-Use **Cities II + Nemotron** on the Windows desktop. Choose **Play** if prompted, load a city and pause. Pick a resident with a household, click **Pin**, then **Start Nemotron for this household**. Wait for **NEMOTRON** in the panel header and resume play. Stop or unpin to end the session. The game can save normally. Reloading clears the plans and requires a new opt-in. Code mods disable achievements.
+Use **Cities II + Nemotron** on the Windows desktop. Choose **Play** if prompted, load a city and pause. Pick a resident with a household, click **Pin**, then **Start household**. Wait for **NEMOTRON** in the panel header and resume play. Stop or unpin to end the session. The game can save normally. Reloading clears the plans and requires a new opt-in. Code mods disable achievements.
 
 The shortcut starts portable Ollama on Windows loopback, checks the configured model and launches Steam app 949230. Closing the game stops the service it started. It adds no Windows startup entry. The game no longer needs a person to relay the model’s decision from the Mac. See the [operating guide](../mod/CivicObserver/README.md) and [launcher](../mod/CivicObserver/Launcher/CivicObserverLauncher.cs).
 
@@ -12,7 +12,9 @@ The resident, roster, household and route are checked before changing the pendin
 
 The owner chose Nemotron Mini for live use. It tied Qwen3 1.7B on the [last fictional screen](agency-results.md) at two sets passed out of three. Nemotron failed to distinguish the contrasting dispositions in one set. A simple rule that picked the larger of the two supplied motives passed all three. Live integration does not establish human realism or justify deploying the model for a whole population.
 
-## Current installed version
+For the newer building mode and installed version, see [the residents’ association](building-society.md).
+
+## Household build
 
 We verified the revised shortcut and mod in a new load of the copied city. The live prompt uses the same bands as the observer’s budget and supply checks. It distinguishes cash below rent, cash covering rent alone, and cash covering both rent and the last day’s shopping. Supplies are empty, low or above one tenth of daily use. Health uses the same threshold of 40 as the urgency score. The model still receives income, daily use, prior shopping, role, household composition, individual traits and the adult’s last experience. The local code checks every prompt input before applying the answer. When identical facts trigger a periodic refresh, the existing answer can remain available until its own deadline.
 
@@ -83,7 +85,7 @@ In the `Evening` recording, frame 310 at 77.501 seconds first shows the differin
 
 The launcher verified the portable Ollama executable and the local model digest, bound to 127.0.0.1 and opened Steam. Launching the shortcut again while running left the existing game and listener in place. Exiting the first game closed the owned service and GPU worker while leaving Steam open. The same shortcut launched the revised session. During play, the Ollama running-model API reported 2,556,973,546 bytes of GPU allocation for Nemotron Mini with a 2,048-token context. One GPU snapshot showed 14,272 MiB used across the whole PC. This is a sample, not a peak or a frame-time benchmark.
 
-The current Windows build passed **123 checks** with warnings treated as errors. The installed DLL SHA-256 is `795508A149ACBA680C17F682971E08B0F5B080D94B0194976CD0B6B88074E9A9`. The earlier 119-check build had SHA-256 `E024E40B60FF5DBAB037018A72FB7721D5AEADEDF625A58AF78E8D03341AE1C7`. The shortcut target SHA-256 is `C83606519986DFA6384854EE0B9209BA0DF25AD66ABE53A9BF840BB71D424E73`. Media, save files and compiled binaries remain private and outside Git.
+The household build passed **123 checks** with warnings treated as errors. The installed DLL SHA-256 is `795508A149ACBA680C17F682971E08B0F5B080D94B0194976CD0B6B88074E9A9`. The earlier 119-check build had SHA-256 `E024E40B60FF5DBAB037018A72FB7721D5AEADEDF625A58AF78E8D03341AE1C7`. The shortcut target SHA-256 is `C83606519986DFA6384854EE0B9209BA0DF25AD66ABE53A9BF840BB71D424E73`. Media, save files and compiled binaries remain private and outside Git.
 
 ## Failure and fix
 

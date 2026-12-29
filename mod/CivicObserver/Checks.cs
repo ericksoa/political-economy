@@ -283,7 +283,13 @@ internal static class Checks
         Check(!BuyingWindow.ReadyForNext(5190, 100, true, 0), "no previous opportunity");
         string wire = "{\"model\":\"test\",\"done\":true,\"done_reason\":\"stop\",\"response\":\"{\\\"choice\\\":\\\"allow\\\",\\\"reason\\\":\\\"Need supplies.\\\"}\"}";
         Check(LocalModel.Parse("test", System.Text.Encoding.UTF8.GetBytes(wire)).Action == Choice.Allow, "bounded answer");
-        foreach (string bad in new[] { wire.Replace("allow", "buy"), wire.Replace("test", "wrong"),
+        var vote = LocalModel.Parse("test", System.Text.Encoding.UTF8.GetBytes(wire.Replace("allow", "reserve")), true);
+        Check(vote.Vote == Ballot.Reserve && !vote.Valid, "votes cannot arm a purchase");
+        bool refused = false;
+        try { LocalModel.Parse("test", System.Text.Encoding.UTF8.GetBytes(wire), true); }
+        catch (System.IO.InvalidDataException) { refused = true; }
+        Check(refused, "purchase choices cannot be votes");
+        foreach (string bad in new[] { wire.Replace("allow", "buy"), wire.Replace("allow", "restock"), wire.Replace("test", "wrong"),
             wire.Replace("stop", "length"), wire.Replace("Need supplies.", " "), wire.Replace("true", "false") })
         {
             bool rejected = false;
@@ -367,6 +373,48 @@ internal static class Checks
         CheckPurchases();
         CheckDecision();
         CheckAgency();
+        CouncilChecks.Run(Check);
+        SharedSellerChecks.Run(Check);
+        var isolated = Profile();
+        var neighbors = Profile();
+        neighbors.Neighbors = Ballot.Reserve;
+        Check(isolated.BallotPrompt() == neighbors.BallotPrompt(), "no peer cue during voting");
+        Check(isolated.Prompt() != neighbors.Prompt() && !AdvanceChoice.SameSituation(isolated, neighbors),
+            "peer cue invalidates old plan");
+        isolated.Neighbors = Ballot.Restock;
+        Check(!AdvanceChoice.SameSituation(isolated, neighbors) && isolated.Prompt().Contains("restocking supplies"),
+            "opposite priority invalidates old plan");
+        var voter = Profile();
+        voter.Live = true;
+        voter.Traits = new Disposition(95, 90, 35, 5);
+        voter.Role = "worker";
+        string votePrompt = voter.BallotPrompt();
+        Check(voter.PeerWeight == 0 && voter.Replenish == 56, "private restock motive");
+        voter.Neighbors = Ballot.Restock;
+        Check(voter.PeerWeight == 5 && voter.Prompt().Contains("Restocking matters 61/100") &&
+            voter.BallotPrompt() == votePrompt, "weighted cue is shopping only");
+        voter.Neighbors = Ballot.Reserve;
+        Check(voter.Prompt().Contains("Protecting cash matters 51/100") &&
+            voter.Prompt().Contains("Restocking matters 56/100"), "only recommended motive changes");
+        voter.Traits = new Disposition(95, 99, 100, 5);
+        voter.Cash = 1;
+        Check(voter.PeerWeight == 15 && voter.Prompt().Contains("Protecting cash matters 100/100"),
+            "cap weighted motive");
+        var ring = new Rotation();
+        int nextSeat = -1;
+        foreach (int expected in new[] { 0, 2, 3, 0, 2 })
+        {
+            Check(ring.Dispatch(4, i => { nextSeat = i; return i != 1; }) && nextSeat == expected,
+                "rotate among ready adults");
+            Check(!ring.Dispatch(4, i => false), "busy slot has no effect on rotation");
+        }
+        using (var gate = new System.Threading.ManualResetEvent(false))
+        {
+            var pending = Inference.TryStart(() => { gate.WaitOne(2000); return new ModelAnswer(); });
+            Check(pending != null && Inference.TryStart(() => null) == null, "one worker even across a reset");
+            gate.Set();
+            Check(pending.Wait(3000) && Inference.TryStart(() => null).Wait(3000), "slot released at completion");
+        }
         Console.WriteLine("Passed {0} observation checks.", tested);
     }
 }
