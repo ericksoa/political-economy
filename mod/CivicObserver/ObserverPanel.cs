@@ -10,7 +10,7 @@ namespace CivicObserver
         internal PurchaseProbe Purchases;
         internal string Status;
         private const float Width = 430f;
-        private const float FullHeight = 828f;
+        private const float FullHeight = 966f;
         private const float Bar = 42f;
         private Rect bounds;
         private bool folded;
@@ -54,9 +54,9 @@ namespace CivicObserver
             GUI.color = old;
         }
 
-        private bool Click(float x, float w, string text)
+        private bool Click(float x, float w, string text, float y = 7)
         {
-            var box = new Rect(x, 7, w, 28);
+            var box = new Rect(x, y, w, 28);
             bool hover = box.Contains(Event.current.mousePosition);
             Fill(box, hover ? new Color(0.12f, 0.46f, 0.43f) : new Color(0.11f, 0.33f, 0.34f));
             return GUI.Button(box, text, button);
@@ -116,7 +116,11 @@ namespace CivicObserver
             else
             {
                 GUI.Label(new Rect(158, 7, 109, 28), Data.Pinned ? "PINNED" : "SELECTED", accent);
-                if (Click(266, 84, Data.Pinned ? "Release" : "Pin")) Data.TogglePin();
+                if (Click(266, 84, Data.Pinned ? "Release" : "Pin"))
+                {
+                    Data.TogglePin();
+                    if (!Data.Pinned) Purchases.Lab.Reset();
+                }
             }
             if (s != null && Click(355, 66, folded ? "Show" : "Hide")) folded = !folded;
             GUI.DragWindow(new Rect(0, 0, 260, Bar));
@@ -145,6 +149,34 @@ namespace CivicObserver
             GUI.Label(new Rect(16, 482, Width - 32, 21), Data.LastChange ?? "No change in location, trip, household ID or work/school", value);
             GUI.Label(new Rect(16, 504, Width - 32, 21), Data.LastBalance ?? "No balance change observed", value);
             DrawPurchase(s);
+            DrawDecision();
+        }
+
+        private void DrawDecision()
+        {
+            var lab = Purchases.Lab;
+            var trial = lab.Trial;
+            Section(822, "LAB   /   ONE BUYING UPDATE");
+            GUI.Label(new Rect(16, 845, Width - 32, 22),
+                trial.Mode + "   |   " + (trial.Stop ?? trial.Status ?? lab.Gate), value);
+            if (trial.Started)
+            {
+                GUI.Label(new Rect(16, 867, Width - 32, 20),
+                    "Frame      Household cash / target cash / stock / shopping", small);
+                Row(887, trial.Frame.ToString(), Decision.Flows(trial.First));
+                Row(908, (trial.Frame + Decision.Interval).ToString(), Decision.Flows(trial.Next));
+                GUI.Label(new Rect(16, 932, Width - 32, 21), trial.Mode == Choice.Defer ?
+                    (trial.Restored ? "Pending flag cleared and checked" : "Release unverified") :
+                    "No change to the route", small);
+            }
+            else if (lab.Buttons && Data.Pinned)
+            {
+                if (Click(16, 124, "Allow next", 877)) lab.Arm(Choice.Allow);
+                if (Click(151, 124, "Defer once", 877)) lab.Arm(Choice.Defer);
+                if (Click(286, 124, "Cancel", 877)) lab.Arm(Choice.Unchanged);
+                GUI.Label(new Rect(16, 917, Width - 32, 20),
+                    "Deferral holds the next ready route for 16 frames.", small);
+            }
         }
 
         private void DrawPurchase(Observation sample)

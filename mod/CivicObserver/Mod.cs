@@ -49,26 +49,31 @@ namespace CivicObserver
         internal static void BuyingStep(World world, bool before)
         {
             var system = current;
-            if (!Active || system == null || system.World != world || !system.ready ||
-                system.reader == null || system.observed == Entity.Null || system.watch.Latest == null) return;
+            if (system == null || system.World != world) return;
             try
             {
+                system.purchases.Lab.Release(system.EntityManager);
+                if (!Active || !system.ready || system.reader == null ||
+                    system.observed == Entity.Null || system.watch.Latest == null) return;
                 var simulation = world.GetExistingSystemManaged<SimulationSystem>();
                 var manager = system.EntityManager;
                 var person = system.observed;
                 if (simulation == null || !system.reader.IsCitizen(person))
                 {
+                    system.purchases.Lab.Reset();
                     system.purchases.Clear("Resident unavailable");
                     return;
                 }
                 if (before)
-                    system.purchases.Before(manager, system.reader, person, simulation.frameIndex);
+                    system.purchases.Before(world, manager, system.reader, person, simulation.frameIndex, system.watch.Pinned);
                 else
                     system.purchases.After(manager, system.reader, person, simulation.frameIndex,
                         world.GetExistingSystemManaged<TimeSystem>());
             }
             catch (System.Exception ex)
             {
+                system.purchases.Lab.Trial.Abort("Interrupted / " + ex.GetBaseException().GetType().Name);
+                system.purchases.Lab.Release(system.EntityManager);
                 system.purchases.Clear("Unavailable / " + ex.GetBaseException().GetType().Name);
             }
         }
@@ -95,6 +100,8 @@ namespace CivicObserver
 
         private void Forget()
         {
+            purchases.Lab.Release(EntityManager);
+            purchases.Lab.Reset();
             observed = Entity.Null;
             watch.Clear();
             purchases.Clear(null);
@@ -202,6 +209,7 @@ namespace CivicObserver
             var sample = reader.Read(person, stamp);
             if (watch.Latest != null && watch.Latest.HouseholdId != sample.HouseholdId) purchases.Clear(null);
             watch.Observe(sample);
+            purchases.Lab.Refresh(World, reader, person, watch.Pinned, simulation);
             panel.Status = null;
         }
     }

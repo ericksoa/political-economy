@@ -40,6 +40,30 @@ namespace CivicObserver
             return (T)Scalar<T>.Get.Invoke(manager, new object[] { entity });
         }
 
+        // The legacy compiler needs a closed generic method. Keep writes specific to routes.
+        private static class RouteWrite
+        {
+            internal static readonly MethodInfo Set = Resolve();
+            private static MethodInfo Resolve()
+            {
+                foreach (var m in typeof(EntityManager).GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    if (m.Name != "SetComponentData" || !m.IsGenericMethodDefinition ||
+                        m.GetGenericArguments().Length != 1) continue;
+                    var args = m.GetParameters();
+                    if (args.Length == 2 && args[0].ParameterType == typeof(Entity) &&
+                        args[1].ParameterType == m.GetGenericArguments()[0])
+                        return m.MakeGenericMethod(typeof(Game.Pathfind.PathInformation));
+                }
+                throw new MissingMethodException("EntityManager.SetComponentData");
+            }
+        }
+
+        internal static void WriteRoute(EntityManager manager, Entity person, Game.Pathfind.PathInformation path)
+        {
+            RouteWrite.Set.Invoke(manager, new object[] { person, path });
+        }
+
         private static object ReadOnlyBuffer<T>(EntityManager manager, Entity entity) where T : struct
         {
             return Buffer<T>.Get.Invoke(manager, new object[] { entity, true });

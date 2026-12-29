@@ -1,6 +1,6 @@
 # Civic Observer
 
-A private resident observation experiment for Cities: Skylines II. The source is original and references the installed game. The objective is to inspect one manually selected citizen without changing the simulation.
+A private resident experiment for Cities: Skylines II. The source is original and references the installed game. Observation is the default. A separate one-shot choice can temporarily hold a single shopping request in Civic Observer Lab.
 
 ## Using the panel
 
@@ -25,6 +25,16 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## One shopping decision in the lab
+
+The [buy-or-defer experiment](../../docs/buy-or-defer.md) is limited to the original lab save IDs and city name. Disable autosave for the disposable trial, pause at the starting view, select **312 Ashridge Street → Martin → Todd** and pin him. Check the household before choosing. The controls remain locked outside this lab. **Do not save the trial.** After exiting to the menu, restore the original autosave settings.
+
+- **Unchanged** observes the next eligible request. **Allow next** registers an explicit choice to let the game continue. Neither writes game state.
+- **Defer once** sets the pending flag on a single ready route before the buying update. It clears only that flag afterward, checks the result and lets the game decide whether to retry. It does not alter accounts, inventory, prices or spending totals.
+- **Cancel** returns to observation before the decision triggers. Unpinning or loading a city discards the decision. Use a fresh load for each comparison.
+
+The lab lines retain the first eligible buying update and the next update, 16 simulation frames later. Each row shows the changes in household cash, target cash, stock and shopping. A question mark means the field was unavailable, for example when no target remained on the second update. Check the release confirmation and both rows before interpreting a delay. If release is unverified, discard the run and reload the original lab. A model answer in the private trial is relayed through the same buttons while paused. The mod has no model connection.
+
 ## Build and local installation
 
 Run [Build.cmd](Build.cmd) in this directory on the Windows game PC, passing the folder that contains `Cities2.exe`. For example, a Steam library on drive D uses the following command.
@@ -37,7 +47,7 @@ The build uses the Windows .NET Framework C# compiler and the game's own managed
 
 With the game closed, copy only that DLL into `%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\Mods\CivicObserver\`. Keep a single copy in the game profile. To disable it, close the game and move the DLL outside the Mods folder. Rebuild and repeat checks after game updates.
 
-The purchase build passed 57 synthetic checks with compiler warnings treated as errors. The [first in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings on the earlier build. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
+The lab build passed 81 synthetic checks with compiler warnings treated as errors. The [first in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings on the earlier build. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
 
 ## Observation boundaries
 

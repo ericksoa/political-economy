@@ -118,6 +118,71 @@ internal static class Checks
         Check(!Purchase.SameRoster(roster, new[] { "#7.1", "#7.1" }), "duplicate members");
     }
 
+    private static void CheckDecision()
+    {
+        var ready = Sale();
+        Check(!Decision.Eligible(ready, true, true), "already purchased");
+        ready.Bought = false;
+        Check(Decision.Eligible(ready, true, true), "request may proceed");
+        Check(!Decision.Eligible(ready, false, true), "another shopper");
+        Check(!Decision.Eligible(ready, true, false), "route still pending");
+        ready.Incomplete = true;
+        Check(!Decision.Eligible(ready, true, true), "changed roster");
+        ready.Incomplete = false;
+        ready.Competing = true;
+        Check(!Decision.Eligible(ready, true, true), "two simultaneous requests");
+        ready.Competing = false;
+        ready.Seller = ready.Payer;
+        Check(!Decision.Eligible(ready, true, true), "seller cannot be payer");
+        var idle = Sale();
+        idle.Bought = false;
+        idle.After = idle.Before;
+        var retry = Sale();
+        retry.Bought = false;
+        var d = new Decision();
+        Check(d.Mode == Choice.Unchanged && d.CanArm, "off by default");
+        d.Arm(Choice.Allow);
+        d.Arm(Choice.Unchanged);
+        Check(d.Mode == Choice.Unchanged, "cancel before request");
+        d.Arm(Choice.Defer);
+        d.Begin(123);
+        d.Arm(Choice.Allow);
+        Check(d.Mode == Choice.Defer && !d.CanArm, "one-shot choice");
+        d.Finish(123, idle, true, true);
+        Check(d.Restored && d.Next == null, "zero debit alone is not success");
+        d.Finish(139, retry, true, true);
+        Check(d.Status == "Debit on next update" && d.First.Debit == 0 && d.Next.Debit == 700, "matched retry");
+        d.Finish(155, idle, true, false);
+        Check(d.Next == retry, "no overwrite");
+        foreach (var mode in new[] { Choice.Unchanged, Choice.Allow })
+        {
+            var control = new Decision();
+            control.Arm(mode);
+            control.Begin(10);
+            control.Finish(10, retry, false, false);
+            control.Finish(26, idle, false, false);
+            Check(control.Status == "No route change" && !control.Restored, mode + " comparison");
+        }
+        for (int i = 0; i < 6; i++)
+        {
+            d = new Decision();
+            d.Arm(Choice.Defer);
+            d.Begin(20);
+            d.Finish(20, i == 0 ? retry : idle, i != 1, i != 2);
+            d.Finish(i == 3 ? 52u : 36u, i == 4 ? idle : retry, true, i != 5);
+            Check(d.Stop != null || d.Status != "Debit on next update", "reject ambiguous delay " + i);
+        }
+        d = new Decision();
+        d.Arm(Choice.Defer);
+        d.Begin(40);
+        d.Finish(40, idle, true, true);
+        retry.Before.Payer--;
+        d.Finish(56, retry, true, true);
+        Check(d.Status == "Household changed before retry", "intervening debit");
+        Check(Decision.Flows(idle) == "0  /  0  /  0  /  0", "zero update visible");
+        Check(Decision.Flows(null) == "Waiting", "missing update separate from zero");
+    }
+
     public static void Main()
     {
         Check(Observation.Amount(null) == "Unknown", "missing amount");
@@ -190,6 +255,7 @@ internal static class Checks
         watch.Observe(Read("#3.1", "#90.4", 1, "On map"));
         Check(watch.LastChange.Contains("reacquired after gap"), "do not invent transition through a gap");
         CheckPurchases();
+        CheckDecision();
         Console.WriteLine("Passed {0} observation checks.", tested);
     }
 }

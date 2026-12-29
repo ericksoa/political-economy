@@ -25,6 +25,7 @@ namespace CivicObserver
     // Bounded to the selected family. Never enumerate the city or consume a game event.
     internal sealed class PurchaseProbe
     {
+        internal readonly LabChoice Lab = new LabChoice();
         private Entity family, holder, seller;
         private Entity retainedHolder;
         private Entity[] members;
@@ -39,6 +40,9 @@ namespace CivicObserver
 
         internal void Clear(string status)
         {
+            // A paused reload can be armed before the first buying update of the new city.
+            // Never compare that update with the previous city's frame.
+            frame = 0;
             pending = null;
             Latest = null;
             family = holder = seller = Entity.Null;
@@ -111,13 +115,18 @@ namespace CivicObserver
             pending.Product = resource.ToString();
         }
 
-        internal void Before(EntityManager manager, ResidentReader reader, Entity person, uint index)
+        internal void Before(World world, EntityManager manager, ResidentReader reader, Entity person, uint index, bool pinned)
         {
             var household = reader.Family(person);
-            if (household != family || index < frame) Clear(null);
+            if (household != family || index < frame)
+            {
+                if (family != Entity.Null || index < frame) Lab.Reset();
+                Clear(null);
+            }
             if (household == Entity.Null || !manager.HasComponent<Household>(household) ||
                 !manager.HasBuffer<HouseholdCitizen>(household))
             {
+                Lab.Reset();
                 Clear("Household unavailable");
                 return;
             }
@@ -135,7 +144,7 @@ namespace CivicObserver
                 if (member == person) found = true;
                 FindRecord(manager, reader, member);
             }
-            if (!found) { Clear("Resident missing from household"); return; }
+            if (!found) { Lab.Reset(); Clear("Resident missing from household"); return; }
             if (pending.Competing) seller = Entity.Null;
             if (reader.Valid(seller) && seller != family)
             {
@@ -143,6 +152,7 @@ namespace CivicObserver
                 sellerLabel = reader.Counterparty(seller);
             }
             pending.Before = ReadAccounts(manager, reader);
+            if (pinned) Lab.Before(world, person, family, members, holder, seller, resource, frame, pending);
         }
 
         private bool SameEvidence(EntityManager manager, Entity subject, Purchase result)
@@ -173,6 +183,7 @@ namespace CivicObserver
             if (frame != index || family != reader.Family(person) || !manager.HasComponent<Household>(family) ||
                 !manager.HasBuffer<HouseholdCitizen>(family))
             {
+                Lab.Trial.Abort("Interrupted");
                 Clear("Sample interrupted");
                 return;
             }
@@ -189,6 +200,7 @@ namespace CivicObserver
                 else if (!SameEvidence(manager, member, result)) result.Competing = true;
             }
             result.After = ReadAccounts(manager, reader);
+            Lab.After(manager, index, result);
             samples++;
             Status = "Paired checks " + samples;
             if (holder != Entity.Null)

@@ -13,7 +13,7 @@ if not exist "%managed%\Game.dll" (
 pushd "%~dp0" || exit /b 1
 if not exist "out\" mkdir out
 if not exist "out\" goto failed
-"%compiler%" /noconfig /nologo /langversion:5 /warnaserror+ /target:exe /out:out\Checks.exe Observation.cs Purchase.cs Checks.cs
+"%compiler%" /noconfig /nologo /langversion:5 /warnaserror+ /target:exe /out:out\Checks.exe Observation.cs Purchase.cs Decision.cs Checks.cs
 if errorlevel 1 goto failed
 ".\out\Checks.exe"
 if errorlevel 1 goto failed
@@ -40,7 +40,7 @@ rem The legacy compiler must use the game's core libraries instead of Windows ms
   /reference:"%managed%\Unity.Burst.dll" ^
   /reference:"%managed%\UnityEngine.IMGUIModule.dll" ^
   /reference:"%managed%\UnityEngine.TextRenderingModule.dll" ^
-  Mod.cs Observation.cs Purchase.cs PurchaseProbe.cs ComponentReads.cs ResidentReader.cs ObserverPanel.cs
+  Mod.cs Observation.cs Purchase.cs Decision.cs LabChoice.cs PurchaseProbe.cs ComponentReads.cs ResidentReader.cs ObserverPanel.cs
 if errorlevel 1 goto failed
 echo Built out\CivicObserver.dll
 popd
