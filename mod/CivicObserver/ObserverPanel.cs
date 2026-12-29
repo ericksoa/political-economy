@@ -7,9 +7,10 @@ namespace CivicObserver
     public sealed class ObserverPanel : MonoBehaviour
     {
         internal Watch Data;
+        internal PurchaseProbe Purchases;
         internal string Status;
         private const float Width = 430f;
-        private const float FullHeight = 569f;
+        private const float FullHeight = 828f;
         private const float Bar = 42f;
         private Rect bounds;
         private bool folded;
@@ -133,7 +134,7 @@ namespace CivicObserver
             Row(255, "Home", s.Home);
             Row(276, "Money", Observation.Amount(s.Money));
             Row(297, "Income / rent", Observation.Amount(s.Income) + "   /   " + Observation.Amount(s.Rent));
-            Row(318, "Goods / daily use", Observation.Amount(s.Goods) + "   /   " + Observation.Amount(s.Consumption));
+            Row(318, "Resources / use", Observation.Amount(s.Goods) + "   /   " + Observation.Amount(s.Consumption));
             Row(339, "Prior day shopping", s.Shopping.HasValue
                 ? s.Shopping.Value.ToString("N0", CultureInfo.InvariantCulture) : "Unknown");
             Section(365, "WORK OR STUDY   /   COMPANY TOTALS");
@@ -143,7 +144,34 @@ namespace CivicObserver
             Section(457, "LAST OBSERVED CHANGES");
             GUI.Label(new Rect(16, 482, Width - 32, 21), Data.LastChange ?? "No change in location, trip, household ID or work/school", value);
             GUI.Label(new Rect(16, 504, Width - 32, 21), Data.LastBalance ?? "No balance change observed", value);
-            GUI.Label(new Rect(16, 536, Width - 32, 21), "A balance change alone cannot identify a purchase.", small);
+            DrawPurchase(s);
+        }
+
+        private void DrawPurchase(Observation sample)
+        {
+            Section(535, "HOUSEHOLD PURCHASE   /   LATEST EVIDENCE");
+            GUI.Label(new Rect(16, 556, Width - 32, 20),
+                Purchases.Status ?? "Waiting for simulation", small);
+            var p = Purchases.Latest;
+            if (p == null || p.Payer != sample.HouseholdId)
+            {
+                GUI.Label(new Rect(16, 581, Width - 32, 20), "No purchase evidence captured yet", value);
+                GUI.Label(new Rect(16, 607, Width - 32, 20),
+                    "A balance change alone cannot identify a purchase.", small);
+                return;
+            }
+            GUI.Label(new Rect(16, 577, Width - 32, 22), p.Finding, title);
+            GUI.Label(new Rect(16, 600, Width - 32, 20), p.Clock, small);
+            Row(621, p.Bought ? "Record on" : "Request on", p.Competing ? "Multiple records" : p.Holder);
+            Row(642, p.Bought ? "Seller" : "Possible seller", Purchases.SellerLabel);
+            Row(663, p.Bought ? "Item / amount" : "Requested",
+                p.Product == null || p.Competing ? null : p.Product + "  /  " + Observation.Amount(p.Quantity));
+            Row(684, "Household cash", Purchase.Pair(p.Before.Payer, p.After.Payer));
+            Row(705, p.Bought ? "Seller cash" : "Target cash", Purchase.Pair(p.Before.Seller, p.After.Seller));
+            Row(726, p.Bought ? "Seller stock" : "Target stock", Purchase.Pair(p.Before.Stock, p.After.Stock));
+            Row(747, "Resources", Purchase.Pair(p.Before.Resources, p.After.Resources));
+            Row(768, "Shopping change", Purchase.Signed(p.ShoppingChange));
+            GUI.Label(new Rect(16, 796, Width - 32, 20), p.Detail, small);
         }
     }
 }

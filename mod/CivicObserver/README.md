@@ -9,8 +9,21 @@ Start the game with local code mods enabled. The game warns that mods disable ac
 - **Pin** keeps the selected citizen in view while you inspect something else. **Release** returns to the game's current selection. Neither action controls the camera.
 - Drag the title to move the panel. **Hide** collapses the details and **Show** restores them.
 - Use the normal selection tool. A click on the overlay can also select a map object underneath. Check the native selection after release, especially if the strip collapses. Keep construction and demolition tools inactive while using the panel.
-- The panel samples at roughly half-second intervals during game UI updates. It shows a recent location, purpose, household or work change separately from a money change. Brief events may be missed. The position is that of the available actor, vehicle or building.
+- The resident and movement rows sample at roughly half-second intervals during game UI updates. They show a recent location, purpose, household or work change separately from a money change. Brief events may be missed. The position is that of the available actor, vehicle or building.
 - A city transition or invalid resident clears tracking. A name lookup can fall back to the game entity index and version. **Unknown** means the field was unavailable. **Unavailable** indicates the reader could not safely complete the sample. The mod has no file logger, storage or network connection.
+
+## Reading household purchases
+
+Pin one household member and let time advance. The bottom section checks the selected household and its roster immediately around `ResourceBuyerSystem` on the game’s 16-frame schedule for 1.7.0f1. It inspects the linked counterparty’s resource buffer when available. **Paired checks** counts comparisons, including uneventful ones. No purchase count is inferred. The lower timestamp belongs to the retained observation. The upper rows continue to update.
+
+- **Record on** names the entity carrying the purchase record. Another member can be shopping. A record on the household alone leaves the individual unknown. The online flag only indicates the presence of the game marker.
+- **Seller** comes from a purchase record. **Possible seller** comes from the destination on a request. Cash and stock at a possible destination are provisional. A request does not establish a sale.
+- **Item / amount** reports the game’s resource and raw amount. Household resources and the shopping total are different measures. Read the household debit and seller credit directly from their own rows. A question mark indicates a missing reading.
+- **Cash matches / request only** means equal and opposite net cash changes around a request, without a direct purchase record. The last line shows the shopping increment minus the debit, then the stock reduction minus the recorded amount. A zero cash residual cannot resolve a quantity discrepancy.
+- **Record, cash and stock agree** requires a single observed purchase record, stable identities, a household debit matched by a seller credit and the daily shopping increment, a seller stock reduction matching the specified amount and a positive household resource change. Even this is an agreement of net changes within one update. It cannot exclude hidden offsetting transactions.
+- **Unresolved** preserves discrepancies such as simultaneous records, a day change, missing balances or an unexplained cash difference. **Unlinked household change** means a resource or shopping increase without a record linking it to a seller.
+
+Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
 ## Build and local installation
 
@@ -24,7 +37,7 @@ The build uses the Windows .NET Framework C# compiler and the game's own managed
 
 With the game closed, copy only that DLL into `%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\Mods\CivicObserver\`. Keep a single copy in the game profile. To disable it, close the game and move the DLL outside the Mods folder. Rebuild and repeat checks after game updates.
 
-The Windows build passed 32 synthetic checks with compiler warnings treated as errors. The [in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
+The purchase build passed 57 synthetic checks with compiler warnings treated as errors. The [first in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings on the earlier build. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
 
 ## Observation boundaries
 

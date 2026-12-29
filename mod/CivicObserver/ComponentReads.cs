@@ -49,6 +49,8 @@ namespace CivicObserver
         {
             internal static readonly PropertyInfo Length =
                 Buffer<HouseholdCitizen>.Get.ReturnType.GetProperty("Length");
+            internal static readonly PropertyInfo Member =
+                Buffer<HouseholdCitizen>.Get.ReturnType.GetProperty("Item");
             internal static readonly MethodInfo Balance = typeof(EconomyUtils).GetMethod(
                 "GetResources", BindingFlags.Public | BindingFlags.Static, null,
                 new Type[] { typeof(Resource), Buffer<Resources>.Get.ReturnType }, null);
@@ -62,9 +64,27 @@ namespace CivicObserver
 
         internal static int Money(EntityManager manager, Entity household)
         {
+            return Amount(manager, household, Resource.Money);
+        }
+
+        internal static int Amount(EntityManager manager, Entity entity, Resource resource)
+        {
             if (HouseholdFields.Balance == null) throw new MissingMethodException("EconomyUtils.GetResources");
-            var buffer = ReadOnlyBuffer<Resources>(manager, household);
-            return (int)HouseholdFields.Balance.Invoke(null, new object[] { Resource.Money, buffer });
+            var buffer = ReadOnlyBuffer<Resources>(manager, entity);
+            return (int)HouseholdFields.Balance.Invoke(null, new object[] { resource, buffer });
+        }
+
+        internal static Entity[] People(EntityManager manager, Entity household)
+        {
+            var buffer = ReadOnlyBuffer<HouseholdCitizen>(manager, household);
+            int count = (int)HouseholdFields.Length.GetValue(buffer, null);
+            var people = new Entity[count];
+            for (int i = 0; i < count; ++i)
+            {
+                var member = (HouseholdCitizen)HouseholdFields.Member.GetValue(buffer, new object[] { i });
+                people[i] = member.m_Citizen;
+            }
+            return people;
         }
     }
 }

@@ -44,12 +44,12 @@ namespace CivicObserver
             return IsCitizen(person) ? person : Entity.Null;
         }
 
-        private static string Id(Entity e)
+        internal static string Id(Entity e)
         {
             return "#" + e.Index + "." + e.Version;
         }
 
-        private string Label(Entity e)
+        internal string Label(Entity e)
         {
             if (!Valid(e)) return "Unknown";
             if (names != null)
@@ -64,6 +64,34 @@ namespace CivicObserver
                 }
             }
             return Id(e);
+        }
+
+        internal Entity Family(Entity person)
+        {
+            if (!IsCitizen(person) || !entities.HasComponent<HouseholdMember>(person)) return Entity.Null;
+            var family = ComponentReads.Read<HouseholdMember>(entities, person).m_Household;
+            return Valid(family) ? family : Entity.Null;
+        }
+
+        internal string Counterparty(Entity entity)
+        {
+            // Use a brand as a display label only. Both balances still come from the company.
+            if (names != null && entities.HasComponent<CompanyData>(entity))
+            {
+                var company = ComponentReads.Read<CompanyData>(entities, entity);
+                if (Valid(company.m_Brand))
+                {
+                    try
+                    {
+                        var brand = names.GetRenderedLabelName(company.m_Brand);
+                        if (!string.IsNullOrWhiteSpace(brand) && !brand.StartsWith("Assets."))
+                            return Observation.DisplayLabel(brand, Id(entity));
+                    }
+                    catch (System.Exception) { /* An unrenderable brand cannot invalidate an account. */ }
+                }
+                return "Company  " + Id(entity);
+            }
+            return Label(entity);
         }
 
         private void ReadHousehold(Entity person, Observation sample)

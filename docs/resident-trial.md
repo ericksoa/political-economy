@@ -35,6 +35,8 @@ Money decreased by 700 while the raw resource count increased by 700. The panel 
 
 Devin was an evening worker. A later check at 19:32 still showed him at home. Seeing a shift assignment alone does not tell us when someone travels.
 
+The [transaction follow-up](transaction-attribution.md) compares the native household cost with six changes in the original recording and identifies what evidence is missing on the seller side.
+
 ## Repeated timing
 
 For each run load the same lab save, leave the camera at the starting roundabout, select Rose and run at the first speed setting. Start timing on the first visible **11:16** frame and stop on the first **11:21** frame. Both are readings of the native game clock. Subtract the recorder's elapsed milliseconds at those frames. Count frames from zero. The original four-way comparison starts one second before the matched interval. Each quadrant comes from a different run.

@@ -14,6 +14,8 @@ namespace CivicObserver
         public void OnLoad(UpdateSystem updates)
         {
             updates.UpdateAt<ResidentSystem>(SystemUpdatePhase.UIUpdate);
+            updates.UpdateBefore<BeforeBuying, ResourceBuyerSystem>(SystemUpdatePhase.GameSimulation);
+            updates.UpdateAfter<AfterBuying, ResourceBuyerSystem>(SystemUpdatePhase.GameSimulation);
             ResidentSystem.Active = true;
         }
 
@@ -29,6 +31,7 @@ namespace CivicObserver
         internal static bool Active;
         private static ResidentSystem current;
         private readonly Watch watch = new Watch();
+        private readonly PurchaseProbe purchases = new PurchaseProbe();
         private ResidentReader reader;
         private ObserverPanel panel;
         private Entity observed;
@@ -41,6 +44,33 @@ namespace CivicObserver
         {
             if (current != null) current.ResetCity();
             current = null;
+        }
+
+        internal static void BuyingStep(World world, bool before)
+        {
+            var system = current;
+            if (!Active || system == null || system.World != world || !system.ready ||
+                system.reader == null || system.observed == Entity.Null || system.watch.Latest == null) return;
+            try
+            {
+                var simulation = world.GetExistingSystemManaged<SimulationSystem>();
+                var manager = system.EntityManager;
+                var person = system.observed;
+                if (simulation == null || !system.reader.IsCitizen(person))
+                {
+                    system.purchases.Clear("Resident unavailable");
+                    return;
+                }
+                if (before)
+                    system.purchases.Before(manager, system.reader, person, simulation.frameIndex);
+                else
+                    system.purchases.After(manager, system.reader, person, simulation.frameIndex,
+                        world.GetExistingSystemManaged<TimeSystem>());
+            }
+            catch (System.Exception ex)
+            {
+                system.purchases.Clear("Unavailable / " + ex.GetBaseException().GetType().Name);
+            }
         }
 
         protected override void OnGamePreload(LoadPurpose purpose, GameMode mode)
@@ -67,6 +97,7 @@ namespace CivicObserver
         {
             observed = Entity.Null;
             watch.Clear();
+            purchases.Clear(null);
         }
 
         private void ResetCity()
@@ -104,6 +135,7 @@ namespace CivicObserver
                 UnityEngine.Object.DontDestroyOnLoad(host);
                 panel = host.AddComponent<ObserverPanel>();
                 panel.Data = watch;
+                panel.Purchases = purchases;
             }
             panel.enabled = true;
             float now = UnityEngine.Time.realtimeSinceStartup;
@@ -167,7 +199,9 @@ namespace CivicObserver
             var clock = World.GetExistingSystemManaged<TimeSystem>();
             string stamp = clock == null ? "Frame " + frame :
                 Observation.Stamp(clock.year, clock.normalizedTime, frame);
-            watch.Observe(reader.Read(person, stamp));
+            var sample = reader.Read(person, stamp);
+            if (watch.Latest != null && watch.Latest.HouseholdId != sample.HouseholdId) purchases.Clear(null);
+            watch.Observe(sample);
             panel.Status = null;
         }
     }

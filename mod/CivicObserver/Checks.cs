@@ -25,6 +25,99 @@ internal static class Checks
         };
     }
 
+    private static Purchase Sale()
+    {
+        return new Purchase {
+            Payer = "#90.4", Holder = "Second member #8.1", Seller = "#32.1", Clock = "Frame 9",
+            Product = "Food", Quantity = 7, Bought = true, Online = false,
+            Incomplete = false, Competing = false,
+            Before = new Accounts { Payer = 3015, Seller = 100, Stock = 40, Resources = 0, Shopping = 0, Day = 2 },
+            After = new Accounts { Payer = 2315, Seller = 800, Stock = 33, Resources = 700, Shopping = 700, Day = 2 }
+        };
+    }
+
+    private static void CheckPurchases()
+    {
+        var p = Sale();
+        Check(p.Finding == "Record, cash and stock agree" && p.Debit == 700 && p.StockOut == 7 &&
+            p.HouseholdActivity, "amount need not equal payment");
+        p.Bought = false;
+        p.Online = true;
+        Check(p.CashMatched && p.Finding == "Cash matches / request only", "balanced online request still has no receipt");
+        p.Before.Payer = 2684;
+        p.After.Payer = 1427;
+        p.Before.Seller = -161876;
+        p.After.Seller = -160619;
+        p.Before.Stock = 7775;
+        p.After.Stock = 7759;
+        p.Quantity = 93;
+        p.After.Shopping = 1256;
+        p.After.Resources = 1256;
+        Check(p.Debit == 1257 && p.CashMatched && p.StockOut == 16 &&
+            p.Detail.Contains("-1 ") && p.Detail.EndsWith("-77"), "Martin net flows and differences");
+        p.Before.Payer = 2992;
+        p.After.Payer = 2312;
+        p.After.Shopping = 680;
+        p.After.Resources = 680;
+        p.Quantity = 99;
+        p.Before.Seller = p.After.Seller = p.Before.Stock = p.After.Stock = 0;
+        Check(!p.CashMatched && p.Finding.StartsWith("Request only"), "Carter debit with unchanged target");
+        p.Holder = null;
+        p.Seller = null;
+        p.Before.Seller = p.After.Seller = p.Before.Stock = p.After.Stock = null;
+        Check(p.Finding == "Unlinked household change", "Carter cash and resources without seller");
+        p = Sale();
+        p.Competing = true;
+        Check(p.Finding.Contains("competing"), "two purchase records");
+        p = Sale();
+        p.Incomplete = true;
+        Check(p.Finding.Contains("incomplete"), "unverified household membership");
+        p = Sale();
+        p.After.Seller = 790;
+        Check(p.Finding.Contains("cash gap +10"), "unexplained fee");
+        p.After.Seller = 1500;
+        Check(p.Finding.Contains("cash gap -700"), "extra seller inflow");
+        p = Sale();
+        p.After.Stock = p.Before.Stock;
+        Check(p.Finding.Contains("stock differs"), "stock mismatch");
+        p = Sale();
+        p.After.Payer = p.Before.Payer;
+        Check(p.Finding.Contains("no net debit"), "retained record without new payment");
+        p = Sale();
+        p.Before.Seller = null;
+        Check(p.Finding.Contains("missing account"), "missing seller cash");
+        p = Sale();
+        p.After.Stock = null;
+        Check(p.Finding.Contains("missing account"), "missing stock");
+        p = Sale();
+        p.After.Day++;
+        Check(!p.ShoppingChange.HasValue && p.Finding.Contains("day changed"), "shopping day roll");
+        p = Sale();
+        p.After.Shopping = 0;
+        Check(p.Finding.Contains("household mismatch"), "shopping total missing change");
+        p = Sale();
+        p.After.Resources = 0;
+        Check(p.Finding.Contains("household mismatch"), "no household resource gain");
+        p = Sale();
+        p.Seller = p.Payer;
+        Check(p.Finding.Contains("invalid record"), "same account");
+        Check(Purchase.Pair(null, 0) == "?  ->  0    (?)", "zero distinct from missing");
+        Check(Purchase.Change(int.MinValue, int.MaxValue) == 4294967295L, "large cash change");
+        p = Sale();
+        p.After = p.Before;
+        Check(!p.Show(true) && p.Show(false), "differentiate retained and fresh records without a debit");
+        p.Competing = true;
+        Check(p.Show(true), "conflict cannot leave a previous match on screen");
+        p = Sale();
+        p.Bought = false;
+        p.After = p.Before;
+        Check(!p.Show(false), "idle request does not overwrite last activity");
+        var roster = new[] { "#7.1", "#8.1" };
+        Check(Purchase.SameRoster(roster, new[] { "#8.1", "#7.1" }), "member order");
+        Check(!Purchase.SameRoster(roster, new[] { "#7.2", "#8.1" }), "same-size household changed");
+        Check(!Purchase.SameRoster(roster, new[] { "#7.1", "#7.1" }), "duplicate members");
+    }
+
     public static void Main()
     {
         Check(Observation.Amount(null) == "Unknown", "missing amount");
@@ -96,6 +189,7 @@ internal static class Checks
         Check(watch.Pinned == false && watch.LastChange.Contains("Location unavailable"), "location gap");
         watch.Observe(Read("#3.1", "#90.4", 1, "On map"));
         Check(watch.LastChange.Contains("reacquired after gap"), "do not invent transition through a gap");
+        CheckPurchases();
         Console.WriteLine("Passed {0} observation checks.", tested);
     }
 }
