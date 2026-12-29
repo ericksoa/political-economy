@@ -15,6 +15,7 @@ namespace CivicObserver
         {
             internal Entity Person;
             internal string Label, Last;
+            internal HouseholdFacts Facts;
             internal bool Strain, Shortage;
             internal readonly AdvanceChoice Plan = new AdvanceChoice();
         }
@@ -22,7 +23,10 @@ namespace CivicObserver
         internal readonly string Model;
         internal readonly Adult[] Adults;
         internal int Opportunities { get; private set; }
-        internal int Applied { get; private set; }
+        internal int Answered { get; private set; }
+        internal Decision Latest { get; private set; }
+        internal string Request { get; private set; }
+        internal string AnsweredAt { get; private set; }
         internal string Action { get; private set; }
         internal string Reason { get; private set; }
         internal string FollowUp { get; private set; }
@@ -56,7 +60,7 @@ namespace CivicObserver
                 var citizen = ComponentReads.Read<Citizen>(manager, e);
                 if (Grown(citizen)) adults.Add(new Adult { Person = e, Label = reader.Label(e) });
             }
-            if (adults.Count == 0 || adults.Count > 2) return null;
+            if (adults.Count == 0) return null;
             return new HouseholdSession(approvedModel, family, (Entity[])members.Clone(), adults.ToArray(), index);
         }
 
@@ -91,7 +95,7 @@ namespace CivicObserver
             var lease = ComponentReads.Read<Lease>(em, household);
             if (!reader.Valid(lease.m_Property)) return null;
             return new HouseholdFacts {
-                People = roster.Length, Dependents = young, Health = citizen.m_Health,
+                Live = true, People = roster.Length, Dependents = young, Health = citizen.m_Health,
                 Role = worker ? (student ? "student and worker" : "worker") : student ? "student" : "unobserved",
                 Cash = ComponentReads.Money(em, household), Income = h.m_Income, Rent = lease.m_Rent,
                 Shopping = h.m_ShoppedValueLastDay, Goods = h.m_Resources, DailyUse = h.m_ConsumptionPerDay,
@@ -113,6 +117,7 @@ namespace CivicObserver
             {
                 var facts = Facts(em, reader, adult);
                 if (facts == null) { Stop("Household facts unavailable"); return; }
+                adult.Facts = facts;
                 adult.Plan.Refresh(frame, facts, Model);
             }
         }
@@ -123,12 +128,14 @@ namespace CivicObserver
             return false;
         }
 
-        internal Choice Take(EntityManager em, ResidentReader reader, uint frame, Entity member, Entity seller)
+        internal Choice Take(EntityManager em, ResidentReader reader, uint frame, Entity member, Entity seller, Purchase purchase, Decision decision)
         {
-            if (Finished || shopper != null || Opportunities >= 2) return Choice.Unchanged;
+            if (Finished || shopper != null) return Choice.Unchanged;
             foreach (var adult in Adults) if (adult.Person == member) shopper = adult;
             if (shopper == null) return Choice.Unchanged;
+            Latest = decision;
             Opportunities++;
+            Request = purchase.Product + " x " + purchase.Quantity + "  /  " + reader.Counterparty(seller);
             cleared = false;
             destination = seller;
             FollowUp = null;
@@ -138,15 +145,17 @@ namespace CivicObserver
             if (snapshot != null && plan.Ready(frame, snapshot))
             {
                 choice = plan.Answer.Action;
-                Applied++;
+                Answered++;
                 Reason = plan.Answer.Reason;
                 Action = shopper.Label + "  " + choice + " / rule " + plan.Input.Rule;
-                Status = "Answered at frame " + plan.AnswerFrame;
+                AnsweredAt = "F " + plan.AnswerFrame + "   " + plan.Answer.ElapsedMs + " ms";
+                Status = "Decision received";
             }
             else
             {
                 Action = shopper.Label + " / game decides";
                 Reason = "No valid advance answer in time";
+                AnsweredAt = null;
                 Status = "No model action";
             }
             foreach (var adult in Adults) adult.Plan.Invalidate();
@@ -170,14 +179,15 @@ namespace CivicObserver
                     ? (int?)ComponentReads.Money(em, destination) : null;
                 long? net = Purchase.Change(trial.First.Before.Seller, companyCash);
                 FollowUp = "F " + frame + "  cash " + h.Cash + "  resources " + h.Goods + "  target net " + Purchase.Signed(net);
-                shopper.Last = trial.Mode + ", cash " + h.Cash + ", resources " + h.Goods + " ten game minutes later";
+                string outcome = trial.Mode == Choice.Defer && !trial.DebitOnRetry ?
+                    "requested delay, result unresolved" : trial.Mode == Choice.Unchanged ? "game decided" : trial.Mode.ToString();
+                shopper.Last = outcome + ", cash " + h.Cash + ", resources " + h.Goods + " ten game minutes later";
                 shopper.Strain = h.Cash < h.Rent;
                 shopper.Shortage = h.Goods <= 0;
-                if (Opportunities >= 2) { Stop("Two separate requests observed"); return false; }
             }
             if (!BuyingWindow.ReadyForNext(frame, trial.Frame, cleared, Opportunities)) return false;
             shopper = null;
-            Status = "First complete / awaiting next request";
+            Status = "Watching for the next purchase";
             return true;
         }
     }

@@ -8,7 +8,7 @@ using Unity.Entities;
 
 namespace CivicObserver
 {
-    // All write access is limited to this saved lab, a paused opt-in and one ready route.
+    // Manual overrides belong to the lab. Nemotron requires a separate paused opt-in for this family.
     internal sealed class LabChoice
     {
         private const string City = "Civic Observer Lab";
@@ -27,22 +27,27 @@ namespace CivicObserver
         private bool holding, ready, matched, restored;
         internal Decision Trial = new Decision();
         internal HouseholdSession Session { get; private set; }
-        // None of the three tested models passed every registered screen.
-        internal static readonly string QualifiedModel = string.Empty;
+        // Selected by the owner for gameplay. The benchmark result remains unchanged.
+        internal const string HouseholdModel = "nemotron-mini:latest";
         private bool requested;
         internal string Gate { get; private set; }
-        internal bool Buttons { get { return ready && Session == null && Trial.CanArm; } }
+        internal bool Manual { get; private set; }
+        internal bool Buttons { get { return ready && Session == null; } }
 
         private static string Locked(World world)
         {
             var gm = GameManager.instance;
             if (gm == null || gm.isGameLoading || gm.gameMode != Game.GameMode.Game) return "Outside gameplay";
+            return null;
+        }
+
+        private static bool ManualLab(World world)
+        {
             var city = world.GetExistingSystemManaged<Game.City.CityConfigurationSystem>();
             var load = world.GetExistingSystemManaged<Game.Serialization.LoadGameSystem>();
-            if (city == null || load == null || city.cityName != City) return "Lab only";
+            if (city == null || load == null || city.cityName != City) return false;
             var guid = load.context.instigatorGuid;
-            if (guid != LabData && guid != LabMetadata) return "Check lab ID / " + guid.ToString();
-            return gm.settings.general.autoSave ? "Turn autosave off for the lab" : null;
+            return (guid == LabData || guid == LabMetadata) && !GameManager.instance.settings.general.autoSave;
         }
 
         internal void Refresh(World world, ResidentReader reader, Entity selected, bool pinned, SimulationSystem clock)
@@ -66,6 +71,7 @@ namespace CivicObserver
             }
             simulation = clock;
             bool paused = clock.selectedSpeed == 0;
+            Manual = Session == null && ManualLab(world);
             if (Session != null)
             {
                 if (Trial.Stop != null) Session.Stop(Trial.Stop);
@@ -75,16 +81,17 @@ namespace CivicObserver
             if (requested)
             {
                 requested = false;
-                if (paused && observedFrame == clock.frameIndex && Trial.CanArm &&
+                if (paused && observedFrame == clock.frameIndex &&
                     Trial.Mode == Choice.Unchanged && reader.Family(selected) == payer)
                 {
+                    Trial = new Decision();
                     Session = HouseholdSession.Create(world.EntityManager, reader, payer, roster,
-                        QualifiedModel, observedFrame);
+                        HouseholdModel, observedFrame);
                     if (Session != null) Session.Refresh(world.EntityManager, reader, observedFrame);
                 }
                 return;
             }
-            if (person == Entity.Null || (paused && Trial.CanArm && Trial.Mode == Choice.Unchanged))
+            if (person == Entity.Null || (paused && Trial.Mode == Choice.Unchanged))
             {
                 var family = reader.Family(selected);
                 if (family == Entity.Null || !world.EntityManager.HasBuffer<HouseholdCitizen>(family))
@@ -97,21 +104,20 @@ namespace CivicObserver
                 roster = ComponentReads.People(world.EntityManager, family);
                 observedFrame = clock.frameIndex;
             }
-            ready = paused && Trial.CanArm;
+            ready = paused && (Trial.CanArm || Trial.Mode == Choice.Unchanged);
             Gate = ready ? "Paused / choose next request" : "Pause to choose";
         }
 
         internal void Arm(Choice mode)
         {
-            if (Buttons && simulation != null && simulation.selectedSpeed == 0 &&
+            if (Buttons && Manual && simulation != null && simulation.selectedSpeed == 0 &&
                 simulation.frameIndex == observedFrame) Trial.Arm(mode);
         }
 
         internal void StartSession()
         {
             if (Buttons && Trial.Mode == Choice.Unchanged && simulation != null &&
-                simulation.selectedSpeed == 0 && simulation.frameIndex == observedFrame &&
-                !string.IsNullOrEmpty(QualifiedModel)) requested = true;
+                simulation.selectedSpeed == 0 && simulation.frameIndex == observedFrame) requested = true;
         }
 
         internal void Reset()
@@ -121,6 +127,7 @@ namespace CivicObserver
             Session = null;
             requested = false;
             Trial = new Decision();
+            Manual = false;
             person = actor = payer = target = Entity.Null;
             roster = null;
             simulation = null;
@@ -144,7 +151,7 @@ namespace CivicObserver
         internal void Before(World world, ResidentReader reader, Entity selected, Entity family, Entity[] members, Entity holder,
             Entity seller, Resource resource, uint frame, Purchase p)
         {
-            if (person == Entity.Null || Trial.Stop != null) return;
+            if (person == Entity.Null || Trial.Stop != null || (Session == null && !Manual)) return;
             if (frame < observedFrame || selected != person || family != payer || !Purchase.SameRoster(roster, members))
             {
                 Trial.Abort("Resident or household changed");
@@ -177,6 +184,7 @@ namespace CivicObserver
             if (!Decision.Eligible(p, eligible, seller != Entity.Null)) return;
             string reason = Locked(world);
             if (reason != null) { Trial.Abort(reason); return; }
+            if (Session == null && !ManualLab(world)) return;
             actor = holder;
             target = seller;
             product = resource;
@@ -186,7 +194,7 @@ namespace CivicObserver
             if ((original.m_State & (PathFlags.Pending | PathFlags.Failed | PathFlags.Obsolete | PathFlags.Scheduled)) != 0)
                 return;
             if (!SameRequest(em)) { Trial.Abort("Request changed"); return; }
-            if (Session != null) Trial.Arm(Session.Take(em, reader, frame, actor, seller));
+            if (Session != null) Trial.Arm(Session.Take(em, reader, frame, actor, seller, p, Trial));
             Trial.Begin(frame);
             ready = false;
             if (Trial.Mode != Choice.Defer) return;

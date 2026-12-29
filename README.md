@@ -4,6 +4,14 @@
 
 A factory installs a machine. Output rises, the evening shift gets shorter and the price of the product falls. Who gets the gains? A researcher should be able to follow a worker home, inspect what changed in the household budget, and find out whether people in similar circumstances turned out to vote. Then they should be able to return to the same starting city and change one condition.
 
+## Play Cities II with Nemotron Mini
+
+On the Windows desktop, open **Cities II + Nemotron** and choose **Play** if the launcher appears. Load a city, pause, select a resident, and use **Pin → Start Nemotron for this household** in Civic Observer. Resume play. **Stop**, **Release** or a reload ends the session. Game saves and autosaves work normally. Code mods disable achievements.
+
+The [installed mod and local launcher](mod/CivicObserver/README.md) let the adults in a pinned household make advance decisions on the RTX 5090. An adult can allow a ready shopping request or hold it for one buying update. Cities II decides the item, destination, price and settlement. The model can change timing without improving the household’s finances.
+
+[Live gameplay evidence](docs/live-household.md) · [Model comparison](docs/agency-results.md) · [Psychological hypotheses](docs/life-course.md)
+
 ## Demonstrate effects of rent control
 
 [Open the housing comparison on this Mac](http://127.0.0.1:8765/) while its local server is running. For setup, assumptions and limits, read the [rent control guide](docs/rent-control.md).
@@ -22,7 +30,7 @@ Download [The missing shipment](food-shock.html) and open the file in a browser.
 2. Choose **Delivery** and select any house on either map. Inspect the same household in both histories and compare the public payment with the seller's receipt.
 3. Reverse the queue. The number of rations stays the same but the identity of the excluded household changes. Set emergency delivery to **Failed** to see why an order cannot establish a payment.
 
-[Read the rehearsal and verification record](docs/rehearsal.md). This fictional exercise has eleven in-browser checks. The separate factory examples have eight Python tests. The food exercise has no model calls. The housing experiment above uses live local inference. No game integration, election, broadcast or five-million-person experiment has run.
+[Read the rehearsal and verification record](docs/rehearsal.md). This fictional exercise has eleven in-browser checks. The separate factory examples have eight Python tests. The food exercise has no model calls. The housing experiment above uses live local inference. The in-game household feature is separate. No election, broadcast or five-million-person experiment has run.
 
 ## The shared view on Twitch
 
@@ -61,7 +69,7 @@ The aim is to study how production, ownership, prices and political power intera
 | Which theories disagree, and what observation could change our minds? | [Smith, Ricardo, Marx, Keynes, Friedman, Hayek, Fair and Ostrom](docs/theories.md) |
 | What changes across branches? How could citizens change the rules? | [Automation, ownership and the ballot](docs/experiment.md) |
 | Who acquired an asset, who owes money and where did the cash go? | [Factory balances](docs/factory.md) and [rent, default and external trade](docs/boundaries.md) |
-| Can we follow a particular person and influence a real purchase? | [Evidence from Cities II and a proposed PC trial](docs/city-and-scale.md) |
+| Can we follow a particular person and influence a real purchase? | [Account observations and timing](docs/transaction-attribution.md) |
 | What could an observer see and challenge? | [Street, household and city views, with possible NemoClaw roles](docs/observatory.md) |
 | What would make a result credible outside the simulation? | [Empirical benchmarks, controls and failure criteria](docs/validation.md) |
 
@@ -79,6 +87,6 @@ The [five milestones](https://github.com/ericksoa/political-economy/milestones) 
 
 Two very different studies could show a worker buying groceries. In one, the game settles the purchase and the experiment verifies it. In another, a separate economic experiment settles it and the city depicts the trip. A division of responsibility by activity is also conceivable. Each supports different claims and creates different opportunities to count a transaction twice. The same question applies to employment, credit, ownership and elections.
 
-The owner approved Python 3 standard-library checks for the fixed accounting examples and one local HTML file with embedded CSS and vanilla JavaScript for the twelve-household food experiment. For rent control, the owner separately approved a 360-month paired simulation with matched family events and two-stage tenant choices in HTML, CSS and vanilla JavaScript with a loopback-only Python server and direct calls to local Ollama. Those choices apply only to the respective exercises. The larger simulation and its interfaces remain open. Every architectural choice requires direct human approval before implementation, including temporary experiments, dependencies, security, data models and interfaces. A proposal or issue is not approval.
+The owner approved Python 3 standard-library checks for the fixed accounting examples and one local HTML file with embedded CSS and vanilla JavaScript for the twelve-household food experiment. For rent control, the owner separately approved a 360-month paired simulation with matched family events and two-stage tenant choices in HTML, CSS and vanilla JavaScript with a loopback-only Python server and direct calls to local Ollama. Those choices apply only to the respective exercises. The larger simulation and its interfaces remain open. The deployed Windows integration covers personal gameplay with one pinned household. Wider deployment, external communication and publication require separate authorization.
 
 This repository is private. Keep personal connection details, game binaries, private keys, raw saves and restricted datasets out of the research materials.

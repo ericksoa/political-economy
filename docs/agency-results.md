@@ -12,7 +12,7 @@ The [Qwen release table](https://qwenlm.github.io/blog/qwen3/) classifies both s
 
 The first presentation was recorded in [28ac2e6](https://github.com/ericksoa/political-economy/tree/28ac2e641de5d3f4303ef45db49adfacd94b012f/mod/CivicObserver), the second in [fc6edbe](https://github.com/ericksoa/political-economy/tree/fc6edbe1487dabc37066bec32d43c6e6e96ee135/mod/CivicObserver), the last in [ee64485](https://github.com/ericksoa/political-economy/tree/ee64485ebb3f5c96edb6bb064ff46671c741d15c/mod/CivicObserver). Run `Benchmark.cmd` with an approved local tag and `primary`, `transfer` or `fresh` in the final version. Each batch includes two delayed repeats. The first presentation used only primary and the second used primary and transfer.
 
-**No model passed every required set.** Qwen3 1.7B and Nemotron Mini each passed two of the three final sets. The [registered screen](agency-benchmark.md) therefore leaves model control disabled. The test asked whether to allow a purchase now or wait one buying update. It measured no purchase, savings or household welfare.
+**No model passed every required set.** Qwen3 1.7B and Nemotron Mini each passed two of the three final sets. The [registered screen](agency-benchmark.md) ended with model control disabled. The owner later selected Nemotron Mini for [live gameplay](live-household.md). That decision does not change the scores. The test asked whether to allow a purchase now or wait one buying update. It measured no purchase, savings or household welfare.
 
 ## What changed across presentations
 

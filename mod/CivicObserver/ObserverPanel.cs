@@ -14,7 +14,8 @@ namespace CivicObserver
         private const float Bar = 42f;
         private Rect bounds;
         private bool folded;
-        private GUIStyle title, label, value, small, accent, button, empty;
+        private GUIStyle title, label, value, small, accent, button, empty, prose;
+        private int page;
         private static readonly Color Ink = new Color(0.042f, 0.105f, 0.128f, 0.97f);
         private static readonly Color Strip = new Color(0.075f, 0.193f, 0.215f);
         private static readonly Color Aqua = new Color(0.49f, 0.92f, 0.80f);
@@ -41,6 +42,9 @@ namespace CivicObserver
             label = Text(13, Pale, false);
             value = Text(13, Color.white, false);
             small = Text(12, Pale, false);
+            prose = Text(12, Color.white, false);
+            prose.wordWrap = true;
+            prose.alignment = TextAnchor.UpperLeft;
             accent = Text(12, Aqua, true);
             button = Text(13, Color.white, true);
             button.alignment = TextAnchor.MiddleCenter;
@@ -115,7 +119,8 @@ namespace CivicObserver
                 GUI.Label(new Rect(155, 6, Width - 175, 29), Status ?? "Select a citizen", small);
             else
             {
-                GUI.Label(new Rect(158, 7, 109, 28), Data.Pinned ? "PINNED" : "SELECTED", accent);
+                GUI.Label(new Rect(158, 7, 109, 28), Purchases.Lab.Session != null && !Purchases.Lab.Session.Finished ?
+                    "NEMOTRON" : Data.Pinned ? "PINNED" : "SELECTED", accent);
                 if (Click(266, 84, Data.Pinned ? "Release" : "Pin"))
                 {
                     Data.TogglePin();
@@ -152,51 +157,83 @@ namespace CivicObserver
                 GUI.Label(new Rect(16, 482, Width - 32, 21), Data.LastChange ?? "No change in location, trip, household ID or work/school", value);
                 GUI.Label(new Rect(16, 504, Width - 32, 21), Data.LastBalance ?? "No balance change observed", value);
             }
-            else DrawSession(session);
+            else
+            {
+                DrawSession(session);
+                return;
+            }
             DrawPurchase(s);
             DrawDecision();
         }
 
         private void DrawSession(HouseholdSession session)
         {
-            Section(457, "LAB    /    " + session.Model + "    /    " + session.Opportunities + " of 2");
-            if (Click(330, 78, "End", 458)) session.Stop("Ended by user");
-            GUI.Label(new Rect(16, 484, Width - 32, 21), session.Action ?? "Waiting for first request", value);
-            GUI.Label(new Rect(16, 505, Width - 32, 21), session.FollowUp ?? session.Status, small);
-        }
-
-        private void DrawPlans(HouseholdSession session)
-        {
-            Section(822, "ADULT PLANS   /   MODEL  vs  NEEDS FIRST");
-            int y = 847;
-            foreach (var adult in session.Adults)
+            Section(457, session.Finished ? "HOUSEHOLD   /   STOPPED" : "NEMOTRON MINI   /   HOUSEHOLD");
+            if (Click(330, 78, session.Finished ? "Close" : "Stop", 458))
             {
-                var plan = adult.Plan;
-                string choice = plan.Answer != null ? plan.Answer.Action + " / " + plan.Input.Rule :
-                    plan.Waiting ? "asking" : "waiting";
-                GUI.Label(new Rect(16, y, Width - 32, 21), adult.Label + "  " + choice + "   Calls " +
-                    plan.Attempts + "  Rejected " + plan.Rejected, value);
-                GUI.Label(new Rect(16, y + 21, Width - 32, 20), plan.Input == null ? adult.Last ?? "No prior decision" :
-                    "Traits " + plan.Input.Traits.Summary + "     Needs " + plan.Input.Replenish +
-                    "  Cash " + plan.Input.Protect, small);
-                y += 44;
+                Purchases.Lab.Reset();
+                page = 0;
+                return;
             }
-            GUI.Label(new Rect(16, 935, Width - 32, 20), session.Status, small);
+            if (session.Adults.Length > 2 && Click(244, 79, "More", 458))
+                page = (page + 2) % (session.Adults.Length + session.Adults.Length % 2);
+            if (page >= session.Adults.Length) page = 0;
+            int calls = 0, tokens = 0, rejected = 0;
+            foreach (var a in session.Adults)
+            {
+                calls += a.Plan.Attempts;
+                rejected += a.Plan.Rejected;
+                tokens += a.Plan.Tokens;
+            }
+            GUI.Label(new Rect(16, 486, 398, 20), session.Finished ? session.Status :
+                "Requests " + session.Opportunities + "    AI " + session.Answered + "    Calls " + calls +
+                "    Rejected " + rejected + "    Tokens " + tokens, small);
+            for (int i = page; i < session.Adults.Length && i < page + 2; ++i)
+            {
+                int y = 510 + 96 * (i - page);
+                var adult = session.Adults[i];
+                var plan = adult.Plan;
+                var answer = plan.Answer;
+                var facts = adult.Facts;
+                var state = answer != null ? answer.Action + "  /  rule " + plan.Input.Rule :
+                    plan.LastFailure ?? (plan.Waiting ? "Deciding..." : "Waiting");
+                GUI.Label(new Rect(16, y, 217, 20), adult.Label, accent);
+                GUI.Label(new Rect(234, y, 180, 20), state, value);
+                if (facts == null) continue;
+                GUI.Label(new Rect(16, y + 20, 398, 20), facts.Role + "    Restock " + facts.Replenish +
+                    "    Protect " + facts.Protect + (answer == null ? "" : "    " + answer.ElapsedMs + " ms"), small);
+                GUI.Label(new Rect(16, y + 42, 398, 50), answer != null ? answer.Reason :
+                    adult.Last ?? "Patience / loss / social / novelty     " + facts.Traits.Summary, prose);
+            }
+            Section(705, "LATEST HOUSEHOLD REQUEST");
+            if (session.Latest == null)
+            {
+                GUI.Label(new Rect(16, 734, 398, 42), session.Status, value);
+                GUI.Label(new Rect(16, 790, 398, 80),
+                    "When supplies run low each adult can decide in advance. The game handles any request with no current answer.", prose);
+                return;
+            }
+            var d = session.Latest;
+            GUI.Label(new Rect(16, 729, 398, 20), session.Action, value);
+            GUI.Label(new Rect(16, 750, 398, 20), session.Request, small);
+            GUI.Label(new Rect(16, 770, 398, 20), (session.AnsweredAt ?? "Game") + "    " + (d.Stop ?? d.Status), accent);
+            GUI.Label(new Rect(16, 792, 398, 48), session.Reason, prose);
+            GUI.Label(new Rect(16, 841, 398, 20), "Frame       Household cash / target cash / stock / shopping", small);
+            Row(862, d.Frame.ToString(), Decision.Flows(d.First));
+            Row(883, (d.Frame + Decision.Interval).ToString(), Decision.Flows(d.Next));
+            GUI.Label(new Rect(16, 905, 398, 20), d.Mode == Choice.Defer ?
+                (d.Restored ? "Hold cleared and checked" : "Hold release unverified") : "No route change", small);
+            GUI.Label(new Rect(16, 928, 398, 32), session.FollowUp ?? "Waiting for ten game minutes", prose);
         }
 
         private void DrawDecision()
         {
             var lab = Purchases.Lab;
             var trial = lab.Trial;
-            if (lab.Session != null && !trial.Started && trial.Stop == null)
-            {
-                DrawPlans(lab.Session);
-                return;
-            }
-            Section(822, "LAB   /   ONE BUYING UPDATE");
+            Section(822, "HOUSEHOLD   /   DECISION CONTROLS");
             GUI.Label(new Rect(16, 845, Width - 32, 22),
                 trial.Mode + "   |   " + (trial.Stop ?? trial.Status ?? lab.Gate), value);
-            if (trial.Started)
+            if (trial.Started && !(lab.Buttons && trial.Mode == Choice.Unchanged))
             {
                 GUI.Label(new Rect(16, 867, Width - 32, 20),
                     "Frame      Household cash / target cash / stock / shopping", small);
@@ -208,12 +245,14 @@ namespace CivicObserver
             }
             else if (lab.Buttons && Data.Pinned)
             {
-                if (Click(16, 124, "Allow next", 877)) lab.Arm(Choice.Allow);
-                if (Click(151, 124, "Defer once", 877)) lab.Arm(Choice.Defer);
-                if (Click(286, 124, "Cancel", 877)) lab.Arm(Choice.Unchanged);
-                if (string.IsNullOrEmpty(LabChoice.QualifiedModel))
-                    GUI.Label(new Rect(16, 917, Width - 32, 20), "Household AI off / no qualified model", small);
-                else if (trial.Mode == Choice.Unchanged && Click(16, 394, "Start two-request session", 917))
+                if (lab.Manual && trial.CanArm)
+                {
+                    if (Click(16, 124, "Allow next", 877)) lab.Arm(Choice.Allow);
+                    if (Click(151, 124, "Defer once", 877)) lab.Arm(Choice.Defer);
+                    if (Click(286, 124, "Cancel", 877)) lab.Arm(Choice.Unchanged);
+                }
+                else GUI.Label(new Rect(16, 874, 398, 40), "Applies to this household until stopped or unpinned.", small);
+                if (trial.Mode == Choice.Unchanged && Click(16, 394, "Start Nemotron for this household", 917))
                     lab.StartSession();
             }
         }
@@ -226,20 +265,6 @@ namespace CivicObserver
             var p = Purchases.Latest;
             if (p == null || p.Payer != sample.HouseholdId)
             {
-                if (Purchases.Lab.Session != null)
-                {
-                    int top = 580;
-                    foreach (var adult in Purchases.Lab.Session.Adults)
-                    {
-                        var answer = adult.Plan.Answer;
-                        if (answer == null) continue;
-                        GUI.Label(new Rect(16, top, Width - 32, 20), adult.Label + "   " +
-                            answer.ElapsedMs + " ms   frame " + adult.Plan.AnswerFrame, accent);
-                        GUI.Label(new Rect(16, top + 21, Width - 32, 21), answer.Reason, small);
-                        top += 55;
-                    }
-                    return;
-                }
                 GUI.Label(new Rect(16, 581, Width - 32, 20), "No purchase evidence captured yet", value);
                 GUI.Label(new Rect(16, 607, Width - 32, 20),
                     "A balance change alone cannot identify a purchase.", small);

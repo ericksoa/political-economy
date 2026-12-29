@@ -9,6 +9,7 @@ namespace CivicObserver
         internal Purchase Next { get; private set; }
         internal bool Started { get; private set; }
         internal bool Restored { get; private set; }
+        internal bool DebitOnRetry { get; private set; }
         internal string Status { get; private set; }
         internal string Stop { get; private set; }
 
@@ -72,7 +73,10 @@ namespace CivicObserver
                      Next.Before.Resources != First.After.Resources)
                 Status = "Household changed before retry";
             else if (Next.Debit > 0 && Next.ShoppingChange > 0 && Next.ResourceGain > 0)
+            {
+                DebitOnRetry = true;
                 Status = "Debit on next update";
+            }
             else Status = "Retry payment unresolved";
         }
 

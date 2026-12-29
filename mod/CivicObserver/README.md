@@ -1,10 +1,17 @@
 # Civic Observer
 
-A private resident experiment for Cities: Skylines II. The source is original and references the installed game. Observation is the default. A separate one-shot choice can temporarily hold a single shopping request in Civic Observer Lab.
+Civic Observer follows one pinned household in Cities: Skylines II. Start Nemotron to let adults in that household decide when the game should process each eligible shopping request. Observation is the default.
+
+## Play with Nemotron
+
+1. Open **Cities II + Nemotron** on the Windows desktop. Choose **Play** if the Paradox launcher appears. Leave Steam signed in. The shortcut starts the private local model before launching the game.
+2. Load any city. Normal saves and autosaves are supported. **Code mods disable achievements.** The separate **Civic Observer Lab** save has an accessible example at **312 Ashridge Street → Martin → Todd**, to the right of the starting roundabout.
+3. Pause with the normal selection tool active. Choose a resident with a household. Use **Pin** at the upper right, then **Start Nemotron for this household** at the bottom of the panel. Wait for the **NEMOTRON** header before resuming. There can be a short delay while the panel refreshes.
+4. Resume play. The model can advise each adult separately. It is normal to see **Waiting** while the household has supplies. You can look elsewhere. The pin keeps the session with the original household.
+5. **Stop** ends the session. **Release** also unpins the person. **Hide** only folds the display. A city reload clears the pin, pending decisions and last experience. Start again explicitly after loading a save.
+6. Exit Cities II to stop the shortcut’s model process. The shortcut does not run at Windows startup. The game can still be launched from Steam for observation. Without a responding local model, the game processes requests normally.
 
 ## Using the panel
-
-Start the game with local code mods enabled. The game warns that mods disable achievements. Choose **Load Game → Civic Observer Lab** on the test PC. This is a separate 8,200-resident copy. Look for **Civic Observer** near the upper right. It starts as a narrow strip. Pause and select the apartment building at **312 Ashridge Street** to the right of the roundabout, then **Rosales → Rose**. An active resident avatar can also resolve to the citizen behind it. A selected vehicle alone does not identify a passenger.
 
 - **Pin** keeps the selected citizen in view while you inspect something else. **Release** returns to the game's current selection. Neither action controls the camera.
 - Drag the title to move the panel. **Hide** collapses the details and **Show** restores them.
@@ -27,7 +34,7 @@ Changing the selected person while unpinned, changing households or reloading cl
 
 ## One shopping decision in the lab
 
-The [buy-or-defer experiment](../../docs/buy-or-defer.md) is limited to the original lab save IDs and city name. Disable autosave for the disposable trial, pause at the starting view, select **312 Ashridge Street → Martin → Todd** and pin him. Check the household before choosing. The controls remain locked outside this lab. **Do not save the trial.** After exiting to the menu, restore the original autosave settings.
+The [buy-or-defer experiment](../../docs/buy-or-defer.md) is limited to the original lab save IDs and city name. Disable autosave for the disposable trial, pause at the starting view, select **312 Ashridge Street → Martin → Todd** and pin him. Check the household before choosing. These manual comparison controls remain locked outside this lab. For a repeatable comparison, exit without saving and restore the original autosave settings in the menu. These conditions apply only to the manual comparison.
 
 - **Unchanged** observes the next eligible request. **Allow next** registers an explicit choice to let the game continue. Neither writes game state.
 - **Defer once** sets the pending flag on a single ready route before the buying update. It clears only that flag afterward, checks the result and lets the game decide whether to retry. It does not alter accounts, inventory, prices or spending totals.
@@ -35,15 +42,23 @@ The [buy-or-defer experiment](../../docs/buy-or-defer.md) is limited to the orig
 
 The lab lines retain the first eligible buying update and the next update, 16 simulation frames later. Each row shows the changes in household cash, target cash, stock and shopping. A question mark means the field was unavailable, for example when no target remained on the second update. Check the release confirmation and both rows before interpreting a delay. If release is unverified, discard the run and reload the original lab. In the first private trial Codex relayed the model answer through the buttons while paused.
 
-## Household autonomy prototype
+## Household decisions
 
-**Current status.** The [model comparison](../../docs/agency-results.md) yielded no eligible model. The compiled prototype leaves the automatic control disabled. The prior one-shot version remains installed on the game PC. The following describes the code path awaiting live validation.
+The owner selected **Nemotron Mini 4.2B** for gameplay. It passed two of three final [behavior screens](../../docs/agency-results.md) and tied Qwen3 1.7B on sets passed. Its main weakness was choosing the same action for different personalities in one set. The live model can disagree with the comparison rule and is not a validated predictor of human choices.
 
-The session requires a single paused opt-in in the lab. A synthetic disposition is derived from each adult’s in-game random value and birth day. Each has separate patience, loss sensitivity, social concern and novelty scores. Resource pressure, income, rent, student and worker records, younger household members, health and the most recent outcome affect two current motives. These are fictional proxies. See the [life-course note](../../docs/life-course.md).
+Each adult receives a synthetic disposition based on the game’s random value and birth day. Patience, loss sensitivity, social concern and novelty are held stable. Current resources, rent, income, student or worker roles, younger household members, health pressure and the latest personal outcome affect the two motives shown as **Restock** and **Protect**. These are [fictional proxies](../../docs/life-course.md).
 
-When supplies are low, the client can send the numeric facts and synthetic description asynchronously to Ollama at `127.0.0.1:11434`. The client disables proxies and redirects, bounds the response and accepts a short reason with only allow or defer. No name, game ID, address, model tool or command is sent. An empty model selection prevents a request. The server must be independently started for any future approved trial.
+- **Allow** leaves the game’s request untouched. **Defer** marks its route pending for a single buying update, clears that change, and lets the game retry. The model cannot set a price, pick a shop, create an order, move money or edit stock.
+- **Rule** shows what a simple needs-first rule would have done with the same facts. The rule is never substituted for a missing answer. The model can only act for the adult who supplied the request, using that person's own plan.
+- **Requests** counts eligible opportunities and **AI** counts those with a usable answer. Confirm any actual delay using the two displayed frames and a checked release. A request to wait is distinct from a verified delay.
+- **Calls** includes new plans after household facts change. Accepted replies can expire before checkout. Tokens count accepted answers and their inputs. A rejected or late reply leaves the game in control.
+- After a purchase, allow ten game minutes for the follow-up. A new opportunity requires the previous request to have cleared. The panel continues monitoring future requests without a two-request cutoff. A changed roster, invalid identity, conflicting request or unresolved hold can stop control for safety. Check the status, release, then pin again if appropriate.
 
-An answer must arrive within 20 seconds and be observed before the buying update. It expires after one game hour or a material change in circumstances. Only an adult’s own answer can apply to that adult’s request. The game retains control without a usable answer. A roster change or reload ends the session. The prototype tracks the original and retry updates separately. A second opportunity requires that the prior request has disappeared and the ten-minute follow-up has passed. At that follow-up, the counterparty’s net balance may include unrelated flows. No more than two opportunities are permitted.
+Only the approved loopback endpoint at `127.0.0.1:11434` receives the numerical facts and synthetic profile. Live health uses the existing threshold of 40 rather than sending the exact value. No player credentials, household names, addresses, game IDs or tool commands are sent. An accepted answer must arrive within 20 seconds and precede the buying update. Any change to the prompt inputs or an hour of simulation time invalidates the answer. The game saves ordinary consequences. The model’s decision memory lives only in this session.
+
+## Windows shortcut
+
+[Build the launcher](Launcher/build.cmd) with the existing 64-bit Windows .NET Framework C# compiler. Point the current user’s desktop shortcut to `Launcher\CivicObserverLauncher.exe`. It expects the installed Steam game on D: and the project’s portable Ollama v0.40.26 under `Documents\PoliticalEconomy\Inference`. It verifies the executable digest, model digest and owned loopback listener. The model is preloaded locally, with cloud operation disabled, context 2,048 and parallelism one. If the game does not start within ten minutes it closes the model it started. If a server is already using that port, the shortcut refuses to take it over. Close the conflicting instance first. Updating the runtime or model requires verifying the new files and updating the launcher's pinned digests.
 
 ## Build and local installation
 
@@ -57,7 +72,7 @@ The build uses the Windows .NET Framework C# compiler and the game's own managed
 
 With the game closed, copy only that DLL into `%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\Mods\CivicObserver\`. Keep a single copy in the game profile. To disable it, close the game and move the DLL outside the Mods folder. Rebuild and repeat checks after game updates.
 
-The household prototype build passed 109 synthetic checks with compiler warnings treated as errors. The [first in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings on the earlier build. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
+The Nemotron build passed 119 synthetic checks with compiler warnings treated as errors. The [first in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings on the earlier build. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
 
 ## Observation boundaries
 

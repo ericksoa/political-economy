@@ -198,7 +198,7 @@ internal static class Checks
         var disabled = new AdvanceChoice();
         disabled.Refresh(27, a, string.Empty);
         Check(!disabled.Ready(28, a) && !disabled.Waiting && disabled.Attempts == 0,
-            "no qualified model cannot generate or arm a decision");
+            "empty model cannot generate or arm a decision");
         var stocked = Profile();
         stocked.Goods = stocked.DailyUse;
         disabled.Refresh(28, stocked, "qwen3:1.7b");
@@ -230,6 +230,28 @@ internal static class Checks
         Check(b.Rule == Choice.Defer, "protect rent when well supplied");
         var r = new ModelAnswer { Action = Choice.Defer, Reason = "test", ElapsedMs = 80 };
         Check(AdvanceChoice.Usable(20, 5, 12, r, a, Profile()), "earlier answer");
+        var changed = Profile();
+        changed.Goods++;
+        Check(!AdvanceChoice.Usable(20, 5, 12, r, a, changed), "same scarcity band, different supply");
+        changed = Profile();
+        changed.Rent++;
+        Check(!AdvanceChoice.Usable(20, 5, 12, r, a, changed), "same pressure, different rent");
+        changed = Profile();
+        changed.Health++;
+        Check(!AdvanceChoice.Usable(20, 5, 12, r, a, changed), "changed health");
+        var live = Profile();
+        live.Live = changed.Live = true;
+        live.Health = 71;
+        changed.Health = 72;
+        Check(live.Prompt() == changed.Prompt() && AdvanceChoice.Usable(20, 5, 12, r, live, changed),
+            "live 71 to 72 does not invalidate the identical prompt");
+        changed.Health = 39;
+        Check(live.Prompt() != changed.Prompt() && !AdvanceChoice.Usable(20, 5, 12, r, live, changed),
+            "health threshold invalidates advance instruction");
+        Check(live.Prompt() != a.Prompt(), "exact benchmark health kept separate");
+        changed = Profile();
+        changed.Cash++;
+        Check(!AdvanceChoice.Usable(20, 5, 12, r, a, changed), "changed balance");
         Check(!AdvanceChoice.Usable(20, 5, 20, r, a, a), "same tick is late");
         Check(!AdvanceChoice.Usable(4, 5, 12, r, a, a), "rewind");
         Check(!AdvanceChoice.Usable(10928, 5, 12, r, a, a), "expired");
@@ -240,7 +262,10 @@ internal static class Checks
         Check(!BuyingWindow.ReadyForNext(116, 100, true, 1), "retry excluded");
         Check(!BuyingWindow.ReadyForNext(1940, 100, false, 1), "request must clear");
         Check(BuyingWindow.ReadyForNext(1940, 100, true, 1), "after follow-up");
-        Check(!BuyingWindow.ReadyForNext(1940, 100, true, 2), "two opportunity maximum");
+        Check(BuyingWindow.ReadyForNext(1940, 100, true, 2), "third opportunity after clearance");
+        Check(BuyingWindow.ReadyForNext(5190, 100, true, 12), "ongoing household session");
+        Check(!BuyingWindow.ReadyForNext(5190, 100, false, 12), "ongoing request cannot be repeated");
+        Check(!BuyingWindow.ReadyForNext(5190, 100, true, 0), "no previous opportunity");
         string wire = "{\"model\":\"test\",\"done\":true,\"done_reason\":\"stop\",\"response\":\"{\\\"choice\\\":\\\"allow\\\",\\\"reason\\\":\\\"Need supplies.\\\"}\"}";
         Check(LocalModel.Parse("test", System.Text.Encoding.UTF8.GetBytes(wire)).Action == Choice.Allow, "bounded answer");
         foreach (string bad in new[] { wire.Replace("allow", "buy"), wire.Replace("test", "wrong"),

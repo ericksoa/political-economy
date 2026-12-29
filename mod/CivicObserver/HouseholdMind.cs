@@ -38,6 +38,15 @@ namespace CivicObserver
         internal string Role, Memory;
         internal bool RecentStrain, RecentShortage;
         internal Disposition Traits;
+        internal bool Live { get; set; }
+
+        // In live play use the same health boundary as the urgency score.
+        // Small changes within that band no longer invalidate an otherwise identical prompt.
+        internal string HealthCue
+        {
+            get { return Live ? (Health < 40 ? "below 40" : "at least 40") :
+                Health.ToString(CultureInfo.InvariantCulture); }
+        }
 
         internal Choice Rule
         {
@@ -82,7 +91,7 @@ namespace CivicObserver
                 string.Format(CultureInfo.InvariantCulture,
                     "My role is {0}. Health {1}/100. People {2}, children or teens {3}. " +
                     "Cash {4}, income {5}, rent {6}, prior day shopping {7}. Supplies {8}, daily use {9}.\n",
-                    Role, Health, People, Dependents, Cash, Income, Rent, Shopping, Goods, DailyUse) +
+                    Role, HealthCue, People, Dependents, Cash, Income, Rent, Shopping, Goods, DailyUse) +
                 "My last experience: " + (Memory ?? "none observed") + ".\n" +
                 "My traits /100: patience, loss sensitivity, social priority, novelty: " + Traits.Summary + ".\n" +
                 "My personal priorities today:\n" +
