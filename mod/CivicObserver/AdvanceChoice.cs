@@ -69,7 +69,8 @@ namespace CivicObserver
             return a != null && b != null && a.Traits.Equals(b.Traits) &&
                 a.People == b.People && a.Dependents == b.Dependents && a.Role == b.Role &&
                 a.RecentStrain == b.RecentStrain && a.RecentShortage == b.RecentShortage &&
-                a.Neighbors == b.Neighbors && a.Memory == b.Memory && a.Shopping == b.Shopping && a.Live == b.Live && a.HealthCue == b.HealthCue &&
+                a.Neighborhood == b.Neighborhood && a.RecentUse == b.RecentUse &&
+                a.AdvisoryTrust == b.AdvisoryTrust && a.Neighbors == b.Neighbors && a.Memory == b.Memory && a.Shopping == b.Shopping && a.Live == b.Live && a.HealthCue == b.HealthCue &&
                 a.DailyUse == b.DailyUse && a.Income == b.Income && a.Rule == b.Rule &&
                 (a.Live ? a.BudgetCue == b.BudgetCue && a.SuppliesCue == b.SuppliesCue &&
                     a.Replenish == b.Replenish && a.Protect == b.Protect :
@@ -120,7 +121,7 @@ namespace CivicObserver
             }
             if (same && frame >= requested && frame - requested < 8192) return;
             // Wait until a purchase is plausible. Never hold the game while waiting for a reply.
-            if ((long)facts.Goods * 10 > facts.DailyUse)
+            if ((long)facts.Goods * 10 > facts.Usage)
             {
                 Invalidate();
                 return;

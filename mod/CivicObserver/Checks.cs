@@ -283,6 +283,19 @@ internal static class Checks
         Check(!BuyingWindow.ReadyForNext(5190, 100, true, 0), "no previous opportunity");
         string wire = "{\"model\":\"test\",\"done\":true,\"done_reason\":\"stop\",\"response\":\"{\\\"choice\\\":\\\"allow\\\",\\\"reason\\\":\\\"Need supplies.\\\"}\"}";
         Check(LocalModel.Parse("test", System.Text.Encoding.UTF8.GetBytes(wire)).Action == Choice.Allow, "bounded answer");
+        foreach (var q in new[] { LocalModel.Question.Elect, LocalModel.Question.Allocate,
+            LocalModel.Question.Offer, LocalModel.Question.Report })
+        {
+            string word = q == LocalModel.Question.Elect ? "jobs" : q == LocalModel.Question.Allocate ?
+                "supplies" : q == LocalModel.Question.Offer ? "accept" : "reserve";
+            var answer = LocalModel.Parse("test", System.Text.Encoding.UTF8.GetBytes(wire.Replace("allow", word)), q);
+            Check(!answer.Valid && answer.Selection == word && answer.Vote == Ballot.Pending,
+                "civic answer is not a checkout or a personal ballot");
+            bool reject = false;
+            try { LocalModel.Parse("test", System.Text.Encoding.UTF8.GetBytes(wire), q); }
+            catch (System.IO.InvalidDataException) { reject = true; }
+            Check(reject, "only valid choices for " + q);
+        }
         var vote = LocalModel.Parse("test", System.Text.Encoding.UTF8.GetBytes(wire.Replace("allow", "reserve")), true);
         Check(vote.Vote == Ballot.Reserve && !vote.Valid, "votes cannot arm a purchase");
         bool refused = false;
@@ -375,6 +388,8 @@ internal static class Checks
         CheckAgency();
         CouncilChecks.Run(Check);
         SharedSellerChecks.Run(Check);
+        TransferChecks.Run(Check);
+        NeighborhoodChecks.Run(Check);
         var isolated = Profile();
         var neighbors = Profile();
         neighbors.Neighbors = Ballot.Reserve;
@@ -400,6 +415,30 @@ internal static class Checks
         voter.Cash = 1;
         Check(voter.PeerWeight == 15 && voter.Prompt().Contains("Protecting cash matters 100/100"),
             "cap weighted motive");
+        var usageGap = Profile();
+        usageGap.Neighborhood = usageGap.Live = true;
+        usageGap.Goods = usageGap.DailyUse = 0;
+        var prior = Profile();
+        prior.Neighborhood = prior.Live = true;
+        prior.Goods = prior.DailyUse = 0;
+        prior.RecentUse = 2816;
+        Check(prior.Replenish > usageGap.Replenish && prior.Prompt().Contains("2816") &&
+            !AdvanceChoice.SameSituation(usageGap, prior), "bounded recent use distinct from current zero");
+        usageGap.RecentUse = 2816;
+        usageGap.AdvisoryTrust = 2;
+        usageGap.Neighbors = prior.Neighbors = Ballot.Restock;
+        Check(!AdvanceChoice.SameSituation(prior, usageGap) && usageGap.Prompt() != prior.Prompt(), "trust changes the cue");
+        var resident = Profile();
+        resident.Role = "worker";
+        resident.Traits = new Disposition(60, 60, 60, 45);
+        resident.Dependents = 0;
+        string trustRelief = CivicPriorities.Ballot(resident, 0, 3, -4, true);
+        Check(trustRelief.Contains("is very important") &&
+            trustRelief != CivicPriorities.Ballot(resident, 0, -4, 3, true),
+            "candidate trust affects program description");
+        Check(CivicPriorities.Offer(resident, 0, 20, true).Contains("earn 20") &&
+            CivicPriorities.Offer(resident, 0, 40, true).Contains("earn 40"),
+            "only the legislated wage is offered");
         var ring = new Rotation();
         int nextSeat = -1;
         foreach (int expected in new[] { 0, 2, 3, 0, 2 })

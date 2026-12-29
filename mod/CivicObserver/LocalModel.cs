@@ -12,7 +12,7 @@ namespace CivicObserver
     {
         internal Choice Action;
         internal Ballot Vote;
-        internal string Reason, Failure;
+        internal string Reason, Failure, Selection;
         internal long ElapsedMs, LoadMs;
         internal int Input, Output;
         internal bool Valid { get { return Failure == null && (Action == Choice.Allow || Action == Choice.Defer); } }
@@ -27,7 +27,21 @@ namespace CivicObserver
             "\"choice\":{\"type\":\"string\",\"enum\":[\"allow\",\"defer\"]}}," +
             "\"required\":[\"reason\",\"choice\"],\"additionalProperties\":false}";
 
-        private static readonly string PollSchema = Schema.Replace("allow", "restock").Replace("defer", "reserve");
+        internal enum Question { Shop, Poll, Elect, Allocate, Offer, Report }
+
+        private static string[] Options(Question q)
+        {
+            switch (q)
+            {
+                case Question.Shop: return new[] { "allow", "defer" };
+                case Question.Poll:
+                case Question.Report: return new[] { "restock", "reserve" };
+                case Question.Elect: return new[] { "relief", "jobs" };
+                case Question.Allocate: return new[] { "cash", "supplies" };
+                case Question.Offer: return new[] { "accept", "decline" };
+                default: throw new ArgumentException("Unknown question");
+            }
+        }
 
         [DataContract]
         private sealed class Reply
@@ -65,31 +79,45 @@ namespace CivicObserver
 
         internal static ModelAnswer Parse(string model, byte[] bytes, bool poll = false)
         {
+            return Parse(model, bytes, poll ? Question.Poll : Question.Shop);
+        }
+
+        internal static ModelAnswer Parse(string model, byte[] bytes, Question q)
+        {
             var reply = Decode<Reply>(bytes);
             if (reply == null || !reply.done || reply.done_reason != "stop" || reply.model != model ||
                 string.IsNullOrEmpty(reply.response)) throw new InvalidDataException("Incomplete model reply");
             var result = Decode<Selection>(Encoding.UTF8.GetBytes(reply.response));
-            string first = poll ? "restock" : "allow", second = poll ? "reserve" : "defer";
+            string[] options = Options(q);
+            string first = options[0], second = options[1];
             if (result == null || (result.choice != first && result.choice != second) ||
                 string.IsNullOrWhiteSpace(result.reason) || result.reason.Length > 120 ||
                 Array.Exists(result.reason.ToCharArray(), char.IsControl))
                 throw new InvalidDataException("Invalid choice or reason");
             return new ModelAnswer {
-                Action = poll ? Choice.Unchanged : result.choice == "allow" ? Choice.Allow : Choice.Defer,
-                Vote = !poll ? Ballot.Pending : result.choice == "restock" ? Ballot.Restock : Ballot.Reserve,
+                Selection = result.choice,
+                Action = q != Question.Shop ? Choice.Unchanged : result.choice == "allow" ? Choice.Allow : Choice.Defer,
+                Vote = q != Question.Poll ? Ballot.Pending : result.choice == "restock" ? Ballot.Restock : Ballot.Reserve,
                 Reason = result.reason.Trim(), Input = reply.prompt_eval_count, Output = reply.eval_count,
                 LoadMs = reply.load_duration / 1000000 };
         }
 
         internal static ModelAnswer Ask(string model, HouseholdFacts facts, bool poll = false)
         {
+            return Ask(model, poll ? facts.BallotPrompt() : facts.Prompt(), poll ? Question.Poll : Question.Shop);
+        }
+
+        internal static ModelAnswer Ask(string model, string prompt, Question q)
+        {
             var watch = Stopwatch.StartNew();
             try
             {
                 if (model != "qwen3:0.6b" && model != "qwen3:1.7b" && model != "nemotron-mini:latest")
                     throw new ArgumentException("Model outside trial");
-                string json = "{\"model\":" + Quote(model) + ",\"prompt\":" + Quote(poll ? facts.BallotPrompt() : facts.Prompt()) +
-                    ",\"stream\":false,\"think\":false,\"format\":" + (poll ? PollSchema : Schema) +
+                var options = Options(q);
+                string schema = Schema.Replace("allow", options[0]).Replace("defer", options[1]);
+                string json = "{\"model\":" + Quote(model) + ",\"prompt\":" + Quote(prompt) +
+                    ",\"stream\":false,\"think\":false,\"format\":" + schema +
                     ",\"options\":{\"temperature\":0,\"num_ctx\":2048,\"num_predict\":96}}";
                 byte[] body = Encoding.UTF8.GetBytes(json);
                 var request = (HttpWebRequest)WebRequest.Create(Endpoint);
@@ -112,7 +140,7 @@ namespace CivicObserver
                         if (watch.ElapsedMilliseconds >= DeadlineMs) throw new TimeoutException();
                         buffer.Write(chunk, 0, count);
                     }
-                    var answer = Parse(model, buffer.ToArray(), poll);
+                    var answer = Parse(model, buffer.ToArray(), q);
                     answer.ElapsedMs = watch.ElapsedMilliseconds;
                     if (answer.ElapsedMs >= DeadlineMs) throw new TimeoutException();
                     return answer;

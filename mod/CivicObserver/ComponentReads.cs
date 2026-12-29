@@ -99,6 +99,32 @@ namespace CivicObserver
             return (int)HouseholdFields.Balance.Invoke(null, new object[] { resource, buffer });
         }
 
+        // Called only by the neighborhood settlement step on two checked game accounts.
+        private static class MoneyWriter
+        {
+            internal static readonly MethodInfo Set = typeof(EconomyUtils).GetMethod(
+                "SetResources", BindingFlags.Public | BindingFlags.Static, null,
+                new Type[] { typeof(Resource), Buffer<Resources>.Get.ReturnType, typeof(int) }, null);
+        }
+
+        internal static void SetMoney(EntityManager manager, Entity household, int cash)
+        {
+            if (cash < 0 || MoneyWriter.Set == null) throw new InvalidOperationException("Money setter unavailable");
+            var buffer = Buffer<Resources>.Get.Invoke(manager, new object[] { household, false });
+            MoneyWriter.Set.Invoke(null, new object[] { Resource.Money, buffer, cash });
+        }
+
+        internal static T[] Elements<T>(EntityManager manager, Entity entity) where T : struct
+        {
+            var buffer = ReadOnlyBuffer<T>(manager, entity);
+            var type = Buffer<T>.Get.ReturnType;
+            var items = new T[(int)type.GetProperty("Length").GetValue(buffer, null)];
+            var item = type.GetProperty("Item");
+            for (int i = 0; i < items.Length; ++i)
+                items[i] = (T)item.GetValue(buffer, new object[] { i });
+            return items;
+        }
+
         internal static Entity[] Renters(EntityManager manager, Entity building)
         {
             var buffer = ReadOnlyBuffer<Renter>(manager, building);

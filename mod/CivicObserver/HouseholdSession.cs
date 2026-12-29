@@ -32,6 +32,11 @@ namespace CivicObserver
         internal string FollowUp { get; private set; }
         internal string Status { get; private set; }
         internal bool Finished { get; private set; }
+        internal bool Neighborhood { get; set; }
+        internal int AdvisoryTrust { get; set; }
+        internal bool InCheckout { get { return shopper != null; } }
+        private int positiveUse;
+        private uint positiveFrame;
         internal Ballot Advice = Ballot.Abstain;
         internal Ballot AppliedAdvice { get; private set; }
         internal int Advised { get; private set; }
@@ -82,7 +87,7 @@ namespace CivicObserver
             foreach (var adult in Adults) adult.Plan.Invalidate();
         }
 
-        private HouseholdFacts Facts(EntityManager em, ResidentReader reader, Adult adult)
+        private HouseholdFacts Facts(EntityManager em, ResidentReader reader, Adult adult, uint frame)
         {
             if (!reader.Valid(household) || !em.HasComponent<Household>(household) ||
                 !em.HasBuffer<Resources>(household) || !em.HasComponent<Lease>(household)) return null;
@@ -99,7 +104,15 @@ namespace CivicObserver
             var h = ComponentReads.Read<Household>(em, household);
             var lease = ComponentReads.Read<Lease>(em, household);
             if (!reader.Valid(lease.m_Property)) return null;
+            if (Neighborhood && h.m_ConsumptionPerDay > 0)
+            {
+                positiveFrame = frame;
+                positiveUse = h.m_ConsumptionPerDay;
+            }
             return new HouseholdFacts {
+                Neighborhood = Neighborhood, AdvisoryTrust = AdvisoryTrust,
+                RecentUse = Neighborhood && h.m_ConsumptionPerDay <= 0 && frame >= positiveFrame &&
+                    frame - positiveFrame <= 1820 ? positiveUse : 0,
                 Neighbors = Advice, Live = true, People = roster.Length, Dependents = young, Health = citizen.m_Health,
                 Role = worker ? (student ? "student and worker" : "worker") : student ? "student" : "unobserved",
                 Cash = ComponentReads.Money(em, household), Income = h.m_Income, Rent = lease.m_Rent,
@@ -120,7 +133,7 @@ namespace CivicObserver
             }
             foreach (var adult in Adults)
             {
-                var facts = Facts(em, reader, adult);
+                var facts = Facts(em, reader, adult, frame);
                 if (facts == null) { Stop("Household facts unavailable"); return; }
                 adult.Facts = facts;
                 if (shopper == null) adult.Plan.Refresh(frame, facts, Model, false);
@@ -153,7 +166,7 @@ namespace CivicObserver
             cleared = false;
             destination = seller;
             FollowUp = null;
-            var snapshot = Facts(em, reader, shopper);
+            var snapshot = Facts(em, reader, shopper, frame);
             var plan = shopper.Plan;
             Choice choice = Choice.Unchanged;
             AppliedAdvice = Ballot.Abstain;
@@ -191,7 +204,7 @@ namespace CivicObserver
             if (trial.Next == null || frame < trial.Frame + Decision.Interval + BuyingWindow.FollowUp) return false;
             if (FollowUp == null)
             {
-                var h = Facts(em, reader, shopper);
+                var h = Facts(em, reader, shopper, frame);
                 if (h == null) { Stop("Missing follow-up"); return false; }
                 int? companyCash = reader.Valid(destination) && em.HasBuffer<Resources>(destination)
                     ? (int?)ComponentReads.Money(em, destination) : null;

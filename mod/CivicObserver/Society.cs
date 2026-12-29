@@ -16,7 +16,7 @@ namespace CivicObserver
     {
         internal sealed class Seat
         {
-            internal Entity Family, Anchor;
+            internal Entity Family, Anchor, Building;
             internal string Label, Reason;
             internal HouseholdSession Session;
             internal readonly PurchaseProbe Probe = new PurchaseProbe();
@@ -31,7 +31,9 @@ namespace CivicObserver
         private readonly List<HouseholdSession.Adult> adults = new List<HouseholdSession.Adult>();
         private readonly Rotation plans = new Rotation();
         private readonly List<Purchase> batch = new List<Purchase>();
+        internal Neighborhood District;
         private readonly Entity building;
+        private Entity second;
         private uint opened, last;
         private Task<ModelAnswer> ballot;
         private Stopwatch timer;
@@ -44,7 +46,7 @@ namespace CivicObserver
 
         private Society(Entity property) { building = property; }
 
-        private bool Resident(EntityManager em, ResidentReader reader, Entity family)
+        private static bool Resident(EntityManager em, ResidentReader reader, Entity family, Entity building)
         {
             return reader.Valid(family) && em.HasComponent<Household>(family) &&
                 em.HasBuffer<HouseholdCitizen>(family) && em.HasComponent<Lease>(family) &&
@@ -52,7 +54,7 @@ namespace CivicObserver
         }
 
         internal static Society Start(EntityManager em, ResidentReader reader, Entity pinned, uint frame,
-            out string note)
+            out string note, bool neighborhood)
         {
             note = "Pin a tenant in a shared building";
             Entity origin = reader.Family(pinned);
@@ -66,39 +68,75 @@ namespace CivicObserver
             renters[index] = renters[0];
             renters[0] = origin;
             var members = new Membership<Entity>();
-            foreach (var family in renters)
-            {
-                if (!society.Resident(em, reader, family)) continue;
-                var people = ComponentReads.People(em, family);
-                if (family == origin && Array.IndexOf(people, pinned) < 0) return null;
-                var session = HouseholdSession.Create(em, reader, family, people, LabChoice.HouseholdModel, frame);
-                if (session == null || !members.Add(family, people)) continue;
-                session.Refresh(em, reader, frame, false);
-                if (session.Finished) continue;
-                society.Eligible++;
-                if (society.Seats.Count >= Limit || society.adults.Count + session.Adults.Length > 64) continue;
-                var seat = new Seat { Family = family, Anchor = family == origin ? pinned : session.Adults[0].Person,
-                    Session = session, Label = reader.Label(family) };
-                seat.Probe.Lab.Join(seat.Anchor, family, people, session, frame);
-                society.Seats.Add(seat);
-                foreach (var adult in session.Adults)
-                {
-                    society.homes.Add(seat);
-                    society.adults.Add(adult);
-                }
-            }
+            society.Enroll(em, reader, property, renters, origin, pinned, frame, members, neighborhood);
             note = "Need a valid pin and at least three eligible households";
-            if (society.Seats.Count < 3 || society.Seats[0].Family != origin) return null;
+            if (society.Seats.Count == 0 || society.Seats[0].Family != origin) return null;
+            if (neighborhood)
+            {
+                note = "Need two occupied buildings and at least six homes";
+                int firstCount = society.Seats.Count;
+                foreach (var nearby in NearbyHomes.Find(em, reader, property))
+                {
+                    int initialAdults = society.adults.Count;
+                    int eligibleHere = society.Eligible;
+                    society.Enroll(em, reader, nearby, ComponentReads.Renters(em, nearby), origin,
+                        pinned, frame, members, true);
+                    if (society.Seats.Count == firstCount || society.Seats.Count < 6)
+                    {
+                        // A household cannot hold a verified lease on a later candidate too.
+                        society.Seats.RemoveRange(firstCount, society.Seats.Count - firstCount);
+                        society.adults.RemoveRange(initialAdults, society.adults.Count - initialAdults);
+                        society.homes.RemoveRange(initialAdults, society.homes.Count - initialAdults);
+                        society.Eligible = eligibleHere;
+                        continue;
+                    }
+                    society.second = nearby;
+                    break;
+                }
+                if (society.second == Entity.Null || society.Seats.Count < 6) return null;
+                society.District = new Neighborhood(society.Seats, firstCount);
+            }
+            if (society.Seats.Count < 3) return null;
             society.last = frame;
             society.Open(frame);
             note = null;
             return society;
         }
 
+        private void Enroll(EntityManager em, ResidentReader reader, Entity property, Entity[] renters,
+            Entity origin, Entity pinned, uint frame, Membership<Entity> members, bool neighborhood)
+        {
+            int count = 0;
+            foreach (var family in renters)
+            {
+                if (!Resident(em, reader, family, property)) continue;
+                var people = ComponentReads.People(em, family);
+                if (family == origin && Array.IndexOf(people, pinned) < 0) continue;
+                var session = HouseholdSession.Create(em, reader, family, people, LabChoice.HouseholdModel, frame);
+                if (session == null || !members.Add(family, people)) continue;
+                session.Neighborhood = neighborhood;
+                session.Refresh(em, reader, frame, false);
+                if (session.Finished) continue;
+                Eligible++;
+                if (count >= (neighborhood ? Limit / 2 : Limit) || adults.Count + session.Adults.Length > 64) continue;
+                var seat = new Seat { Family = family, Building = property,
+                    Anchor = family == origin ? pinned : session.Adults[0].Person,
+                    Session = session, Label = reader.Label(family) };
+                seat.Probe.Lab.Join(seat.Anchor, family, people, session, frame);
+                Seats.Add(seat);
+                count++;
+                foreach (var adult in session.Adults)
+                {
+                    homes.Add(seat);
+                    adults.Add(adult);
+                }
+            }
+        }
+
         private void Open(uint frame)
         {
             opened = frame;
-            Poll = new Council(Seats.Count);
+            if (District == null) Poll = new Council(Seats.Count);
             foreach (var seat in Seats)
             {
                 seat.Delegate = seat.Session.Adults[Round % seat.Session.Adults.Length];
@@ -106,6 +144,7 @@ namespace CivicObserver
                 seat.Reason = null;
             }
             Round++;
+            if (District != null) District.Open(Round, frame);
         }
 
         private void CloseSeat(int i, ModelAnswer answer)
@@ -164,16 +203,33 @@ namespace CivicObserver
             }
             last = frame;
             var residents = new HashSet<Entity>(ComponentReads.Renters(em, building));
+            HashSet<Entity> others = null;
+            if (District != null)
+            {
+                if (!reader.Valid(second) || !em.HasBuffer<Renter>(second)) { Stop("Second building gone"); return; }
+                others = new HashSet<Entity>(ComponentReads.Renters(em, second));
+            }
             foreach (var seat in Seats)
             {
                 if (seat.Session.Finished) continue;
-                if (!residents.Contains(seat.Family) || !Resident(em, reader, seat.Family) ||
+                var block = seat.Building == building ? residents : others;
+                if (!block.Contains(seat.Family) || !Resident(em, reader, seat.Family, seat.Building) ||
                     reader.Family(seat.Anchor) != seat.Family) seat.Session.Stop("Moved or left");
             }
             // Validate the roster and adult roles before accepting a ballot, even
             // while paused. Only a closed poll may change the current cue.
             foreach (var seat in Seats) seat.Session.Refresh(em, reader, frame, false);
             if (Seats[0].Session.Finished) { Stop("Pinned household changed"); return; }
+            if (District != null)
+            {
+                if (frame - opened >= Neighborhood.Term) Open(frame);
+                District.Refresh(frame);
+                if (preferVote && District.Dispatch()) { preferVote = false; return; }
+                if (plans.Dispatch(adults.Count, i => homes[i].Session.TryPlan(frame, adults[i])))
+                    preferVote = true;
+                else if (!preferVote && District.Dispatch()) preferVote = false;
+                return;
+            }
             bool collecting = Poll.Pending > 0;
             Collect(frame);
             if (collecting && Poll.Pending == 0)
@@ -216,6 +272,20 @@ namespace CivicObserver
             var em = world.EntityManager;
             if (frame < last || !reader.Valid(building)) { Stop("Building or clock changed"); return; }
             last = frame;
+            if (before && District != null && District.Ready)
+            {
+                var pin = Seats[0];
+                if (!reader.Valid(second) || !em.HasBuffer<Renter>(second) || !em.HasBuffer<Renter>(building) ||
+                    !Resident(em, reader, pin.Family, building) || reader.Family(pin.Anchor) != pin.Family ||
+                    Array.IndexOf(ComponentReads.Renters(em, building), pin.Family) < 0)
+                {
+                    Stop("Neighborhood or pin changed");
+                    return;
+                }
+                pin.Session.Refresh(em, reader, frame, false);
+                if (pin.Session.Finished) { Stop("Pinned household changed"); return; }
+                if (!District.Settle(em, reader, frame)) { Stop(District.Status); return; }
+            }
             batch.Clear();
             var time = before ? null : world.GetExistingSystemManaged<TimeSystem>();
             foreach (var seat in Seats)
@@ -224,7 +294,7 @@ namespace CivicObserver
                 var probe = seat.Probe;
                 if (before)
                 {
-                    if (!Resident(em, reader, seat.Family) || reader.Family(seat.Anchor) != seat.Family)
+                    if (!Resident(em, reader, seat.Family, seat.Building) || reader.Family(seat.Anchor) != seat.Family)
                         seat.Session.Stop("Moved or left");
                     else
                     {

@@ -33,6 +33,10 @@ namespace CivicObserver
 
     internal sealed class HouseholdFacts
     {
+        internal bool Neighborhood { get; set; }
+        internal int AdvisoryTrust { get; set; }
+        internal int RecentUse { get; set; }
+        internal int Usage { get { return DailyUse > 0 || !Neighborhood ? DailyUse : RecentUse; } }
         internal int People, Dependents, Cash, Income, Rent, Goods, DailyUse, Health;
         internal uint Shopping;
         internal string Role, Memory;
@@ -66,7 +70,7 @@ namespace CivicObserver
             get
             {
                 if (Goods <= 0) return "empty";
-                if (10L * Goods <= DailyUse) return "at most a tenth of daily use";
+                if (10L * Goods <= Usage) return "at most a tenth of daily use";
                 return "above a tenth of daily use";
             }
         }
@@ -76,7 +80,10 @@ namespace CivicObserver
             if (Live)
                 return string.Format(CultureInfo.InvariantCulture,
                     "Budget: {0}. Income: {1}. Prior day shopping: {2}. Supplies: {3}. Daily use: {4}.\n",
-                    BudgetCue, Income, Shopping, SuppliesCue, DailyUse);
+                    BudgetCue, Income, Shopping, SuppliesCue, DailyUse) +
+                    (Neighborhood && DailyUse <= 0 && RecentUse > 0 ?
+                        "Use currently reads zero. The last positive reading within ten minutes was " +
+                        RecentUse + ". Need may persist.\n" : "");
             return string.Format(CultureInfo.InvariantCulture,
                 "Cash {0}, income {1}, rent {2}, prior day shopping {3}. Supplies {4}, daily use {5}.\n",
                 Cash, Income, Rent, Shopping, Goods, DailyUse);
@@ -86,7 +93,7 @@ namespace CivicObserver
         {
             get
             {
-                return (long)Goods * 10 <= DailyUse || (long)Cash - Shopping >= Rent ?
+                return (long)Goods * 10 <= Usage || (long)Cash - Shopping >= Rent ?
                     Choice.Allow : Choice.Defer;
             }
         }
@@ -98,8 +105,8 @@ namespace CivicObserver
         {
             get
             {
-                int scarcity = DailyUse <= 0 ? 0 : Goods <= 0 ? 55 :
-                    10L * Goods <= DailyUse ? 40 : Goods < DailyUse ? 14 : 0;
+                int scarcity = Usage <= 0 ? 0 : Goods <= 0 ? 55 :
+                    10L * Goods <= Usage ? 40 : Goods < Usage ? 14 : 0;
                 return Bound(scarcity + (100 - Traits.Patience + Traits.Novelty) / 4 +
                     (Dependents > 0 ? Traits.Social / 4 : 0) + (Health < 40 ? 14 : 0) +
                     (Role.Contains("worker") ? 6 : 0) + (RecentShortage ? 32 : 0));
@@ -156,8 +163,10 @@ namespace CivicObserver
         private string NeighborCue()
         {
             if (Neighbors != Ballot.Reserve && Neighbors != Ballot.Restock) return "";
-            return "Other households in my building recommend " +
+            return (Neighborhood ? "The paid neighborhood survey recommends " :
+                "Other households in my building recommend ") +
                 (Neighbors == Ballot.Reserve ? "keeping a cash reserve" : "restocking supplies") +
+                (Neighborhood ? ". My trust in the surveyor is " + AdvisoryTrust + " (-5 to +5)" : "") +
                 ". This is advice only. I can disagree.\n";
         }
 

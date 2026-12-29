@@ -1,15 +1,21 @@
 # Civic Observer
 
-Civic Observer follows a pinned resident in Cities: Skylines II. Start Nemotron for that household or invite neighbors in the same building to vote and shop. Observation is the default.
+Civic Observer follows a pinned resident in Cities: Skylines II. You can let one household shop, hold an advisory vote in one building, or elect a neighborhood representative across two buildings. Observation is the default.
 
 ## Play with Nemotron
 
 1. Open **Cities II + Nemotron** on the Windows desktop. Choose **Play** if the Paradox launcher appears. Leave Steam signed in. The shortcut starts the private local model before launching the game.
 2. Load any city. Normal saves and autosaves are supported. **Code mods disable achievements.** The separate **Civic Observer Lab** save has an accessible example at **312 Ashridge Street → Martin → Todd**, to the right of the starting roundabout.
-3. Pause with the normal selection tool active. Choose a resident with a household. Use **Pin** at the upper right, then **Start household** for one family or **Start building society** for a residents’ association. Wait for the **NEMOTRON** or **SOCIETY** header before resuming. For the building, you can watch the first vote finish while paused. There can be a short delay while the panel refreshes.
+3. Pause with the normal selection tool active. Choose a resident with a household. Use **Pin** at the upper right, then **Household** for a family, **Building society** for an advisory vote, or **Neighborhood** to review and enable the fund. Wait for the **NEMOTRON** or **SOCIETY** header before resuming. For the building, you can watch the first vote finish while paused. There can be a short delay while the panel refreshes.
 4. Resume play. The model can advise each adult separately. It is normal to see **Waiting** while the household has supplies. You can look elsewhere. The pin keeps the session with the original household.
 5. **Stop** ends the session. **Release** also unpins the person. **Hide** only folds the display. A city reload clears the pin, pending decisions and last experience. Start again explicitly after loading a save.
 6. Exit Cities II to stop the shortcut’s model process. The shortcut does not run at Windows startup. The game can still be launched from Steam for observation. Without a responding local model, the game processes requests normally.
+
+## Neighborhood council
+
+**Neighborhood → Start with transfers** enables a separate mode for the pin and a nearby building. The first vote can run while paused. The elected representative sets the aid rule. Residents can take or decline a paid survey assignment. When time runs, two assessed households can each pay up to 40 in game cash, with a combined ceiling of 60 every three game hours. Normal saves can retain these payments. The other two modes have no access to this fund.
+
+**Budget** shows the two candidates, election, grant, job and checked game balances on both sides of each payment. **Explore homes** opens the household view. A and B identify the buildings. Check trust at the vote, personal plans and the net amount each home paid or received. Trust and plans last until the session ends. See [the neighborhood guide and measurements](../../docs/neighborhood.md) for the funding formula and limits. If a transfer reports an unverified rollback, reload without saving.
 
 ## Residents’ association
 
@@ -80,7 +86,7 @@ The build uses the Windows .NET Framework C# compiler and the game's own managed
 
 With the game closed, copy only that DLL into `%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\Mods\CivicObserver\`. Keep a single copy in the game profile. To disable it, close the game and move the DLL outside the Mods folder. Rebuild and repeat checks after game updates.
 
-The society build passed 171 synthetic checks with compiler warnings treated as errors. The [first in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings on the earlier build. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
+The neighborhood build passed 229 synthetic checks with compiler warnings treated as errors. Run [Tests/Run.cmd](Tests/Run.cmd) for a separate six-household test of election, allocation, payment, refusal, a move and expiry with scripted responses and in-memory accounts. The [first in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings on the earlier build. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
 
 ## Observation boundaries
 
