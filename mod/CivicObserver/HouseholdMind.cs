@@ -48,6 +48,39 @@ namespace CivicObserver
                 Health.ToString(CultureInfo.InvariantCulture); }
         }
 
+        // An advance choice is about a budget constraint, not the last digit of a balance.
+        // Use the same boundaries for inference and for invalidating a standing answer.
+        internal string BudgetCue
+        {
+            get
+            {
+                if (Cash < Rent) return "cash below rent";
+                if ((long)Cash - Shopping < Rent) return "rent covered, limited shopping buffer";
+                return "cash covers rent and prior shopping";
+            }
+        }
+
+        internal string SuppliesCue
+        {
+            get
+            {
+                if (Goods <= 0) return "empty";
+                if (10L * Goods <= DailyUse) return "at most a tenth of daily use";
+                return "above a tenth of daily use";
+            }
+        }
+
+        private string BudgetAndSupplies()
+        {
+            if (Live)
+                return string.Format(CultureInfo.InvariantCulture,
+                    "Budget: {0}. Income: {1}. Prior day shopping: {2}. Supplies: {3}. Daily use: {4}.\n",
+                    BudgetCue, Income, Shopping, SuppliesCue, DailyUse);
+            return string.Format(CultureInfo.InvariantCulture,
+                "Cash {0}, income {1}, rent {2}, prior day shopping {3}. Supplies {4}, daily use {5}.\n",
+                Cash, Income, Rent, Shopping, Goods, DailyUse);
+        }
+
         internal Choice Rule
         {
             get
@@ -89,9 +122,8 @@ namespace CivicObserver
                 "You can allow the purchase now or defer it for one buying update before retry. " +
                 "There is no quote. Waiting briefly is possible but savings are not guaranteed.\n" +
                 string.Format(CultureInfo.InvariantCulture,
-                    "My role is {0}. Health {1}/100. People {2}, children or teens {3}. " +
-                    "Cash {4}, income {5}, rent {6}, prior day shopping {7}. Supplies {8}, daily use {9}.\n",
-                    Role, HealthCue, People, Dependents, Cash, Income, Rent, Shopping, Goods, DailyUse) +
+                    "My role is {0}. Health {1}/100. People {2}, children or teens {3}. ",
+                    Role, HealthCue, People, Dependents) + BudgetAndSupplies() +
                 "My last experience: " + (Memory ?? "none observed") + ".\n" +
                 "My traits /100: patience, loss sensitivity, social priority, novelty: " + Traits.Summary + ".\n" +
                 "My personal priorities today:\n" +

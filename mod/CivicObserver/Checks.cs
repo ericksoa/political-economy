@@ -250,6 +250,21 @@ internal static class Checks
             "health threshold invalidates advance instruction");
         Check(live.Prompt() != a.Prompt(), "exact benchmark health kept separate");
         changed = Profile();
+        changed.Live = true;
+        changed.Cash += 74;
+        changed.Rent -= 1;
+        changed.Goods -= 1;
+        Check(AdvanceChoice.SameSituation(live, changed) && live.Prompt() == changed.Prompt(),
+            "same live budget and supply facts");
+        changed.Cash = 500;
+        Check(!AdvanceChoice.SameSituation(live, changed) && live.Prompt() != changed.Prompt(),
+            "new cash pressure invalidates answer even if rule stays allow");
+        changed.Cash = live.Cash;
+        changed.Goods = 0;
+        Check(!AdvanceChoice.SameSituation(live, changed), "empty is different from low");
+        changed.Goods = 999;
+        Check(!AdvanceChoice.SameSituation(live, changed), "replenishment cancels old advice");
+        changed = Profile();
         changed.Cash++;
         Check(!AdvanceChoice.Usable(20, 5, 12, r, a, changed), "changed balance");
         Check(!AdvanceChoice.Usable(20, 5, 20, r, a, a), "same tick is late");

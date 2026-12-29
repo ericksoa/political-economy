@@ -10,7 +10,7 @@ namespace CivicObserver
     {
         private Task<ModelAnswer> work;
         private Stopwatch waiting;
-        private uint requested, answered;
+        private uint requested, answered, acceptedStart;
         private HouseholdFacts input;
         internal ModelAnswer Answer { get; private set; }
         internal HouseholdFacts Input { get { return input; } }
@@ -23,7 +23,7 @@ namespace CivicObserver
 
         internal bool Ready(uint frame, HouseholdFacts current)
         {
-            return Usable(frame, requested, answered, Answer, input, current);
+            return Usable(frame, acceptedStart, answered, Answer, input, current);
         }
 
         // Different household facts can produce identical motive scores.
@@ -33,8 +33,10 @@ namespace CivicObserver
                 a.People == b.People && a.Dependents == b.Dependents && a.Role == b.Role &&
                 a.RecentStrain == b.RecentStrain && a.RecentShortage == b.RecentShortage &&
                 a.Memory == b.Memory && a.Shopping == b.Shopping && a.Live == b.Live && a.HealthCue == b.HealthCue &&
-                a.Goods == b.Goods && a.DailyUse == b.DailyUse && a.Income == b.Income &&
-                a.Cash == b.Cash && a.Rent == b.Rent;
+                a.DailyUse == b.DailyUse && a.Income == b.Income && a.Rule == b.Rule &&
+                (a.Live ? a.BudgetCue == b.BudgetCue && a.SuppliesCue == b.SuppliesCue &&
+                    a.Replenish == b.Replenish && a.Protect == b.Protect :
+                    a.Goods == b.Goods && a.Cash == b.Cash && a.Rent == b.Rent);
         }
 
         internal static bool Usable(uint frame, uint start, uint arrived, ModelAnswer result,
@@ -52,6 +54,8 @@ namespace CivicObserver
                 Invalidate();
                 return;
             }
+            bool same = SameSituation(input, facts);
+            if (!same || frame < acceptedStart || frame - acceptedStart > 10922) Answer = null;
             if (work != null)
             {
                 if (!work.IsCompleted)
@@ -71,12 +75,13 @@ namespace CivicObserver
                 else
                 {
                     LastFailure = null;
+                    acceptedStart = requested;
                     answered = frame;
                     Tokens += Answer.Input + Answer.Output;
                 }
                 work = null;
             }
-            if (SameSituation(input, facts) && frame >= requested && frame - requested < 8192) return;
+            if (same && frame >= requested && frame - requested < 8192) return;
             // Wait until a purchase is plausible. Never hold the game while waiting for a reply.
             if ((long)facts.Goods * 10 > facts.DailyUse)
             {
@@ -86,7 +91,7 @@ namespace CivicObserver
             LastFailure = null;
             input = facts;
             requested = frame;
-            Answer = null;
+            // Keep a still-current answer during a periodic refresh of the identical prompt.
             Attempts++;
             waiting = Stopwatch.StartNew();
             work = Task.Run(() => LocalModel.Ask(model, facts));

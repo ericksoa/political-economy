@@ -54,7 +54,7 @@ Each adult receives a synthetic disposition based on the game’s random value a
 - **Calls** includes new plans after household facts change. Accepted replies can expire before checkout. Tokens count accepted answers and their inputs. A rejected or late reply leaves the game in control.
 - After a purchase, allow ten game minutes for the follow-up. A new opportunity requires the previous request to have cleared. The panel continues monitoring future requests without a two-request cutoff. A changed roster, invalid identity, conflicting request or unresolved hold can stop control for safety. Check the status, release, then pin again if appropriate.
 
-Only the approved loopback endpoint at `127.0.0.1:11434` receives the numerical facts and synthetic profile. Live health uses the existing threshold of 40 rather than sending the exact value. No player credentials, household names, addresses, game IDs or tool commands are sent. An accepted answer must arrive within 20 seconds and precede the buying update. Any change to the prompt inputs or an hour of simulation time invalidates the answer. The game saves ordinary consequences. The model’s decision memory lives only in this session.
+Only the local loopback endpoint at `127.0.0.1:11434` receives the numerical facts and synthetic profile. The game sends the health band, whether cash covers rent and prior shopping, and the supply range. Current cash, rent and stock amounts stay in the panel. The prompt can also include the last outcome for that adult. No player credentials, household names, addresses, game IDs or tool commands are sent. An accepted answer must arrive within 20 seconds and precede the buying update. Any change to the prompt inputs or an hour of simulation time invalidates the answer. The game saves ordinary consequences. The model’s decision memory lives only in this session.
 
 ## Windows shortcut
 
@@ -72,7 +72,7 @@ The build uses the Windows .NET Framework C# compiler and the game's own managed
 
 With the game closed, copy only that DLL into `%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\Mods\CivicObserver\`. Keep a single copy in the game profile. To disable it, close the game and move the DLL outside the Mods folder. Rebuild and repeat checks after game updates.
 
-The Nemotron build passed 119 synthetic checks with compiler warnings treated as errors. The [first in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings on the earlier build. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
+The Nemotron build passed 123 synthetic checks with compiler warnings treated as errors. The [first in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings on the earlier build. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
 
 ## Observation boundaries
 

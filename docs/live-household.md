@@ -12,7 +12,24 @@ The resident, roster, household and route are checked before changing the pendin
 
 The owner chose Nemotron Mini for live use. It tied Qwen3 1.7B on the [last fictional screen](agency-results.md) at two sets passed out of three. Nemotron failed to distinguish the contrasting dispositions in one set. A simple rule that picked the larger of the two supplied motives passed all three. Live integration does not establish human realism or justify deploying the model for a whole population.
 
-## Direct in-game evidence
+## Current installed version
+
+We verified the revised shortcut and mod in a new load of the copied city. The live prompt uses the same bands as the observer’s budget and supply checks. It distinguishes cash below rent, cash covering rent alone, and cash covering both rent and the last day’s shopping. Supplies are empty, low or above one tenth of daily use. Health uses the same threshold of 40 as the urgency score. The model still receives income, daily use, prior shopping, role, household composition, individual traits and the adult’s last experience. The local code checks every prompt input before applying the answer. When identical facts trigger a periodic refresh, the existing answer can remain available until its own deadline.
+
+The first request in this load concerned **textiles**. The panel showed six calls and 1,647 accepted tokens across both adults by the time Todd made the request. His accepted response took 205 ms. The model chose defer while the needs-first rule would have allowed the order.
+
+| Frame | Reading in the installed version |
+| ---: | --- |
+| 28,513,152 | Todd’s advance answer was available. He cited protecting his cash cushion. |
+| 28,513,222 | Household cash, target cash, target stock and household shopping were unchanged. The temporary hold was cleared and checked. |
+| 28,513,238 | Cash fell from 2,684 to 1,441, and Pernu Apparel gained 1,243. Its stock fell by 17. Shopping increased by 1,242. |
+| 28,515,062 | Household cash was 1,515 and resources were 1,231. The target’s net change from the starting balance was +2,087, including subsequent activity. |
+
+The native household panel reported monthly resource cost 1,242. The native destination also named Pernu Apparel. This was a fresh live decision, distinct from the earlier [manually relayed decision](buy-or-defer.md) involving the same business. The game left a one-unit discrepancy between the cash and shopping changes. Neither the requested amount of 99 nor net stock movement tells us the units delivered.
+
+In the private recording `Installed`, the accepted answer is visible on zero-based frame 267 at 66.755 s. The payment rows appear on frame 270 at 67.513 s, the upper account refreshes on frame 272, and the follow-up appears on frame 341 at 85.250 s. The first request used six model calls compared with sixteen in the previous build. This was a comparison of separate sessions with different purchases.
+
+## Earlier direct integration
 
 On the 5090, the same Windows process ran Cities II 1.7.0f1, Steam build 26983845, throughout the recorded household session. We opened the private copy on Emerald Estuary, pinned Todd Martin at 312 Ashridge Street and started Nemotron once. Debbie Martin also received a plan. At 11:07 each initially chose allow. The game was then running continuously, with no operator choosing a purchase or typing an answer. The model received no names, street addresses or entity IDs. The local recorder captured only the game window.
 
@@ -45,10 +62,12 @@ In the `Evening` recording, frame 310 at 77.501 seconds first shows the differin
 
 The launcher verified the portable Ollama executable and the local model digest, bound to 127.0.0.1 and opened Steam. Launching the shortcut again while running left the existing game and listener in place. Exiting the first game closed the owned service and GPU worker while leaving Steam open. The same shortcut launched the revised session. During play, the Ollama running-model API reported 2,556,973,546 bytes of GPU allocation for Nemotron Mini with a 2,048-token context. One GPU snapshot showed 14,272 MiB used across the whole PC. This is a sample, not a peak or a frame-time benchmark.
 
-The Windows build passed 119 synthetic checks with warnings treated as errors. The installed mod SHA-256 was `E024E40B60FF5DBAB037018A72FB7721D5AEADEDF625A58AF78E8D03341AE1C7`. The shortcut target SHA-256 was `C83606519986DFA6384854EE0B9209BA0DF25AD66ABE53A9BF840BB71D424E73`. Media, save files and compiled binaries remain private and outside Git.
+The current Windows build passed **123 checks** with warnings treated as errors. The installed DLL SHA-256 is `795508A149ACBA680C17F682971E08B0F5B080D94B0194976CD0B6B88074E9A9`. The earlier 119-check build had SHA-256 `E024E40B60FF5DBAB037018A72FB7721D5AEADEDF625A58AF78E8D03341AE1C7`. The shortcut target SHA-256 is `C83606519986DFA6384854EE0B9209BA0DF25AD66ABE53A9BF840BB71D424E73`. Media, save files and compiled binaries remain private and outside Git.
 
 ## Failure and fix
 
 A first build sent exact health scores. A change from 71 to 72 invalidated an earlier reply while another was pending. The game processed a 1,297 petrochemical debit with no usable model answer. This is a game fallback. It is excluded from counts of model-controlled requests.
 
-The deployed build sends the same health boundary already used by the restocking score, below 40 versus at least 40. It still checks all inputs the model saw. A change across that boundary invalidates a response. The fictional benchmark used exact health and remains a separate result. The panel reported 63 calls in the first build before the first payment, and 16 in the revised build. These are two observations on different runs, not a controlled cost experiment. Token counts on the panel cover accepted responses, not every attempted call.
+The 119-check build sent the health boundary already used by the restocking score. The panel reported 63 calls in the first build before the first payment, and 16 in the revised build. At 04:20 in the same uninterrupted session, a separate pharmaceutical request was detected without a valid answer. Cities II handled the debit of 1,268. That second request establishes continuity of monitoring. It is not a second AI action. We did not capture enough information to attribute the missed deadline to any specific input.
+
+The final build also groups live budget and supply observations to avoid requesting a new decision for every small fluctuation. The fictional benchmark used exact values and remains a separate result. Panel token counts cover accepted responses and their inputs. They exclude rejected and discarded calls.
