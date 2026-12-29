@@ -14,6 +14,14 @@ Run the same C# prompt, output constraints and validator on AaronRTX for Qwen3 0
 
 Use the smallest passing model. If none passes, report that result and keep model actuation disabled. Do not use an agent's explanation to override the observed choice.
 
+## Second screen registered after the first failure
+
+The first presentation supplied fixed first-person trait descriptions and a list of pressures. None of the three models passed. Qwen3 0.6B timed out on three calls and returned allow on the other fifteen. The 1.7B model separated the profiles but gave the middle profile the same answer across all circumstances. Nemotron Mini always deferred. The original outputs remain part of the comparison. A failed call is missing, never a third choice for purposes of detecting variation.
+
+The revised presentation keeps the raw observations, states the same tradeoff, asks for a shorter explanation and makes two competing current motives explicit on a 0–100 scale. They are fictional, hand-weighted hypotheses. They incorporate scarcity, budget pressure, dispositions, household composition, student and worker roles, health and the last experience. The model receives both scores without a threshold or a prescribed answer. This is a change to the input, so success cannot be credited to unprompted model psychology. Compare actions to simply picking the larger score as well as the needs-first rule.
+
+Run the same eighteen comparisons plus an eighteen-case transfer set with new dispositions, four-person households, different budgets and twice the supply scale. Apply the original pass criteria to each set independently. Both must pass. The transfer set shares the test structure and is not independent evidence of external validity. Do not retry invalid answers. The first call to each model includes any load time on this already exercised machine.
+
 ## Proposed live comparison
 
 After a single opt-in on the original lab save, collect advance decisions for the pinned household's adults. The existing intervention permits only a single buying-update delay. The game selects shoppers, items and prices. Use a maximum of two distinct eligible requests. A retry cannot become the next opportunity. A missing or expired response leaves the game in control. Discard decisions on scope changes. No trial save.

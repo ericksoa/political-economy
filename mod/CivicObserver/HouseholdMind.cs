@@ -29,16 +29,6 @@ namespace CivicObserver
             get { return Patience + " / " + Loss + " / " + Social + " / " + Novelty; }
         }
 
-        internal string Motivation
-        {
-            get
-            {
-                return (Patience >= 50 ? "I can wait. " : "I dislike waiting. ") +
-                    (Loss >= 50 ? "I hate losing my cash cushion. " : "I am comfortable spending my buffer. ") +
-                    (Social >= 50 ? "Meeting shared needs comes first. " : "I value personal discretion. ") +
-                    (Novelty >= 50 ? "I want to try things now." : "I prefer to plan ahead.");
-            }
-        }
     }
 
     internal sealed class HouseholdFacts
@@ -46,6 +36,7 @@ namespace CivicObserver
         internal int People, Dependents, Cash, Income, Rent, Goods, DailyUse, Health;
         internal uint Shopping;
         internal string Role, Memory;
+        internal bool RecentStrain, RecentShortage;
         internal Disposition Traits;
 
         internal Choice Rule
@@ -57,30 +48,46 @@ namespace CivicObserver
             }
         }
 
+        // Illustrative weights only. The two motives can both be strong. Neither is a choice.
+        private static int Bound(int v) { return Math.Max(0, Math.Min(v, 100)); }
+
+        internal int Replenish
+        {
+            get
+            {
+                int scarcity = DailyUse <= 0 ? 0 : Goods <= 0 ? 55 :
+                    10L * Goods <= DailyUse ? 40 : Goods < DailyUse ? 14 : 0;
+                return Bound(scarcity + (100 - Traits.Patience + Traits.Novelty) / 4 +
+                    (Dependents > 0 ? Traits.Social / 4 : 0) + (Health < 40 ? 14 : 0) +
+                    (Role.Contains("worker") ? 6 : 0) + (RecentShortage ? 32 : 0));
+            }
+        }
+
+        internal int Protect
+        {
+            get
+            {
+                int pressure = Cash < Rent ? 55 : (long)Cash - Shopping < Rent ? 22 : 0;
+                return Bound(pressure + (Traits.Patience + Traits.Loss) / 4 +
+                    (Role.Contains("student") ? 9 : 0) + (RecentStrain ? 32 : 0));
+            }
+        }
+
         // No names, addresses, account IDs, item prices or other households enter this prompt.
         internal string Prompt()
         {
-            return "Make a personal advance decision about the next household purchase. " +
-                "Choose allow (proceed as usual) or defer (wait one buying update, then retry). " +
-                "Waiting briefly preserves cash now but cannot guarantee savings. " +
-                "No price or item is known. Do not invent either. No age stereotypes. " +
-                "Answer as this individual, using the current pressures and your own priorities. " +
-                "When needs conflict with preferences, weigh both. " +
-                "Explain the tradeoff in one short sentence, at most 120 characters.\n" +
-                "My disposition: " + Traits.Motivation + "\n" +
-                "Patience, sensitivity to cash loss, social priority, novelty (0 to 100): " + Traits.Summary + ".\n" +
+            return "Roleplay one resident deciding when to make the next purchase. " +
+                "allow means meet supply needs now. defer means protect cash briefly and retry one buying update later. " +
+                "A delay cannot guarantee savings. No item or price is known. No age stereotypes.\n" +
                 string.Format(CultureInfo.InvariantCulture,
                     "Current role: {0}. Health: {1}/100. People: {2}. Children or teens: {3}. " +
                     "Cash: {4}. Income: {5}. Rent: {6}. Prior day shopping: {7}. Supplies: {8}. Daily use: {9}.\n",
                     Role, Health, People, Dependents, Cash, Income, Rent, Shopping, Goods, DailyUse) +
-                "Current pressures: " +
-                (Goods <= 0 ? "out of supplies. " : (long)Goods * 10 <= DailyUse ? "nearly out. " :
-                    Goods >= DailyUse && DailyUse > 0 ? "plenty of supplies. " : "some supplies. ") +
-                (Cash < Rent ? "cash below rent. " : (long)Cash - Shopping < Rent ? "tight cash. " : "cash cushion. ") +
-                (Dependents > 0 ? "younger household members rely on shared supplies. " : "") +
-                (Health < 40 ? "immediate health needs matter. " : "") +
-                (Role == "student" ? "study costs may be ahead. " : Role == "worker" ? "consider work demands. " : "") +
-                "\nLast personal experience: " + (Memory ?? "none observed") + ".";
+                "Last personal experience: " + (Memory ?? "none observed") + ".\n" +
+                "Personal traits /100: patience, loss sensitivity, social priority, novelty: " + Traits.Summary + ".\n" +
+                "Your current motives after considering those circumstances: replenish supplies now " +
+                Replenish + "/100, protect cash now " + Protect + "/100. Higher means more important. " +
+                "Use your personal priorities. Pick allow or defer. Explain in under ten words.";
         }
     }
 }
