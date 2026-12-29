@@ -19,6 +19,8 @@ The debit columns show positive amounts paid. The target and stock columns refer
 
 The controls demonstrate that a zero target credit can coexist with household spending, even for the same requested amount. The different products, targets, run order, slight differences in pause and speed-switch frames and lack of a controlled random seed prevent a spending comparison. There is one run per condition. The two observed delays were both 16 frames. There is no defensible estimate of a population effect or of the model’s superiority.
 
+The [ten-minute follow-up](household-follow-up.md) checks the same recordings at 11:52. All four household balances had risen by 74 from their post-payment levels.
+
 ## The model decision
 
 With the game paused at frame **28,506,954**, Codex gave the local Mac model the current visible household facts, including the resource use reading 2,816, prior-day shopping 1,260 and no trip. The prompt described the two choices and asked it to balance current needs against conserving cash. No future price, product, destination or earlier run was supplied. The Mac made one local call to Ollama using `nemotron-mini:latest`, 4.2B Q4_K_M, digest `ed76ab18784f5a01c9ec5b3c250e964d4f9c7a983e59ba041bb995f0fe2e8fb3`, temperature zero. Ollama reported 200 input tokens, 25 output tokens and 5.154 seconds total, including 3.623 seconds to load.
