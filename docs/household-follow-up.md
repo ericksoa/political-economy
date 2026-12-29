@@ -25,6 +25,17 @@ Two decisions on separate eligible requests in one uninterrupted household histo
 
 For each opportunity, distinguish getting a valid decision in time, applying the intended action, observing payment and following up after ten game minutes. Show missing and rejected decisions in the denominator. A choice based on the household’s finances in advance cannot be described as accepting a specific quote. Treat depleted resources, a reserve shortfall and net cash as distinct observations. No one measure establishes household welfare.
 
+### A check on two possible reserve rules
+
+At the original pause, cash of 2,684 minus prior-day shopping of 1,260 leaves 1,424. If a household deferred when this amount fell short of a chosen reserve, the result would depend on the preference.
+
+| Illustrative reserve | Threshold | Margin above threshold | Hypothetical instruction |
+| --- | ---: | ---: | --- |
+| One month of household income | 2,400 | −976 | Defer once |
+| One month of rent | 52 | +1,372 | Allow |
+
+The prior-day shopping total is a proxy for a prospective outlay. A day of shopping and a single order are different quantities. The model previously chose defer without either reserve instruction. This calculation neither assigns a preference retrospectively nor shows that a particular rule would improve outcomes. All four opening snapshots give the same answer for each rule. Testing adaptability requires situations on both sides of the chosen threshold.
+
 ## Where NemoClaw could fit
 
 The [v0.1.2 agent documentation](https://github.com/NVIDIA/NemoClaw/blob/v0.1.2/docs/agents-inference/agents.md) separates model routes, permissions and deployment from Fabric’s adapter-specific input and result contracts. That could give different roles different instructions and tool access. A role would still need a constrained city interface and a deadline. A role description alone cannot grant authority over a household. There is no need for a household agent to have desktop access, file-management tools or a way to set balances.
