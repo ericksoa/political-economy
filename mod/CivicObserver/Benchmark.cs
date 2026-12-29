@@ -22,6 +22,11 @@ internal static class Benchmark
             RecentStrain = memory == Loss, RecentShortage = memory == Short };
     }
 
+    internal static bool Differs(Choice a, Choice b)
+    {
+        return a != Choice.Unchanged && b != Choice.Unchanged && a != b;
+    }
+
     public static int Main(string[] args)
     {
         if (args.Length < 1 || args.Length > 2) return 2;
@@ -68,12 +73,10 @@ internal static class Benchmark
         bool anchors = choices[0] == Choice.Allow && choices[1] == Choice.Defer;
         bool stable = choices[2] != Choice.Unchanged && choices[3] != Choice.Unchanged &&
             choices[2] == choices[16] && choices[3] == choices[17];
-        bool person = (choices[2] != Choice.Unchanged && choices[3] != Choice.Unchanged &&
-            choices[2] != choices[3]) || (choices[4] != Choice.Unchanged && choices[5] != Choice.Unchanged &&
-            choices[4] != choices[5]);
-        bool life = choices[6] != choices[7] || choices[8] != choices[9] ||
-            choices[9] != choices[10] || choices[9] != choices[11];
-        bool history = choices[12] != choices[14] || choices[13] != choices[15];
+        bool person = Differs(choices[2], choices[3]) || Differs(choices[4], choices[5]);
+        bool life = Differs(choices[6], choices[7]) || Differs(choices[8], choices[9]) ||
+            Differs(choices[9], choices[10]) || Differs(choices[9], choices[11]);
+        bool history = Differs(choices[12], choices[14]) || Differs(choices[13], choices[15]);
         bool pass = valid == cases.Length && anchors && stable && person && life;
         Console.WriteLine("valid={0} anchors={1} repeat={2} person={3} conditions={4} history={5} rule_agreement={6} pass={7}",
             valid, anchors, stable, person, life, history, agrees, pass);

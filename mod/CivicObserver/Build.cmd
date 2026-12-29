@@ -13,7 +13,7 @@ if not exist "%managed%\Game.dll" (
 pushd "%~dp0" || exit /b 1
 if not exist "out\" mkdir out
 if not exist "out\" goto failed
-"%compiler%" /noconfig /nologo /langversion:5 /warnaserror+ /target:exe /out:out\Checks.exe Observation.cs Purchase.cs Choice.cs Decision.cs Checks.cs
+"%compiler%" /noconfig /nologo /langversion:5 /warnaserror+ /r:System.dll /r:System.Core.dll /r:System.Xml.dll /r:System.Runtime.Serialization.dll /target:exe /out:out\Checks.exe Observation.cs Purchase.cs Choice.cs Decision.cs HouseholdMind.cs LocalModel.cs AdvanceChoice.cs Checks.cs
 if errorlevel 1 goto failed
 ".\out\Checks.exe"
 if errorlevel 1 goto failed

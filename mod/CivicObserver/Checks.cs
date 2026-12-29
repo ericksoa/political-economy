@@ -183,6 +183,68 @@ internal static class Checks
         Check(Decision.Flows(null) == "Waiting", "missing update separate from zero");
     }
 
+    private static HouseholdFacts Profile()
+    {
+        return new HouseholdFacts { People = 3, Dependents = 1, Income = 2400, Rent = 52,
+            Cash = 2684, Goods = 51, DailyUse = 2816, Shopping = 1260, Health = 63,
+            Role = "student", Memory = null, RecentShortage = false, RecentStrain = false,
+            Traits = Disposition.FromCitizen(172, 388) };
+    }
+
+    private static void CheckAgency()
+    {
+        var a = Profile();
+        var b = Profile();
+        Check(a.Prompt() == b.Prompt(), "same individual and facts");
+        b.Traits = Disposition.FromCitizen(171, 388);
+        Check(a.Traits.Summary != b.Traits.Summary && !AdvanceChoice.SameSituation(a, b), "different dispositions");
+        b = Profile();
+        b.Role = "worker";
+        Check(a.Traits.Summary == b.Traits.Summary && a.Protect > b.Protect &&
+            a.Replenish < b.Replenish && !AdvanceChoice.SameSituation(a, b), "changing role");
+        b = Profile();
+        b.Dependents++;
+        Check(!AdvanceChoice.SameSituation(a, b), "dependent change");
+        b = Profile();
+        b.Health = 28;
+        Check(!AdvanceChoice.SameSituation(a, b) && b.Replenish > a.Replenish, "health pressure");
+        b = Profile();
+        b.Memory = "previous delay with resources exhausted";
+        b.RecentShortage = true;
+        Check(!AdvanceChoice.SameSituation(a, b) && b.Replenish > a.Replenish, "last experience");
+        b = Profile();
+        b.RecentStrain = true;
+        Check(b.Protect > a.Protect, "recent cash strain");
+        b = Profile();
+        b.Cash = 1;
+        Check(b.Rule == Choice.Allow, "needs first when depleted");
+        b.Goods = 300;
+        Check(b.Rule == Choice.Defer, "protect rent when well supplied");
+        var r = new ModelAnswer { Action = Choice.Defer, Reason = "test", ElapsedMs = 80 };
+        Check(AdvanceChoice.Usable(20, 5, 12, r, a, Profile()), "earlier answer");
+        Check(!AdvanceChoice.Usable(20, 5, 20, r, a, a), "same tick is late");
+        Check(!AdvanceChoice.Usable(4, 5, 12, r, a, a), "rewind");
+        Check(!AdvanceChoice.Usable(10928, 5, 12, r, a, a), "expired");
+        Check(!AdvanceChoice.Usable(20, 5, 12, null, a, a), "missing response");
+        Check(!AdvanceChoice.Usable(20, 5, 12, r, a, b), "changed circumstances");
+        r.ElapsedMs = LocalModel.DeadlineMs;
+        Check(!AdvanceChoice.Usable(20, 5, 12, r, a, a), "timeout");
+        Check(!BuyingWindow.ReadyForNext(116, 100, true, 1), "retry excluded");
+        Check(!BuyingWindow.ReadyForNext(1940, 100, false, 1), "request must clear");
+        Check(BuyingWindow.ReadyForNext(1940, 100, true, 1), "after follow-up");
+        Check(!BuyingWindow.ReadyForNext(1940, 100, true, 2), "two opportunity maximum");
+        string wire = "{\"model\":\"test\",\"done\":true,\"done_reason\":\"stop\",\"response\":\"{\\\"choice\\\":\\\"allow\\\",\\\"reason\\\":\\\"Need supplies.\\\"}\"}";
+        Check(LocalModel.Parse("test", System.Text.Encoding.UTF8.GetBytes(wire)).Action == Choice.Allow, "bounded answer");
+        foreach (string bad in new[] { wire.Replace("allow", "buy"), wire.Replace("test", "wrong"),
+            wire.Replace("stop", "length"), wire.Replace("Need supplies.", " "), wire.Replace("true", "false") })
+        {
+            bool rejected = false;
+            try { LocalModel.Parse("test", System.Text.Encoding.UTF8.GetBytes(bad)); }
+            catch (System.IO.InvalidDataException) { rejected = true; }
+            Check(rejected, "reject outside response contract");
+        }
+    }
+
     public static void Main()
     {
         Check(Observation.Amount(null) == "Unknown", "missing amount");
@@ -256,6 +318,7 @@ internal static class Checks
         Check(watch.LastChange.Contains("reacquired after gap"), "do not invent transition through a gap");
         CheckPurchases();
         CheckDecision();
+        CheckAgency();
         Console.WriteLine("Passed {0} observation checks.", tested);
     }
 }
