@@ -1,7 +1,5 @@
 namespace CivicObserver
 {
-    internal enum Choice { Unchanged, Allow, Defer }
-
     // Retain the two specific updates even when the normal purchase display has no new result.
     internal sealed class Decision
     {
