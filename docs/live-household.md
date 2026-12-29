@@ -29,6 +29,27 @@ The native household panel reported monthly resource cost 1,242. The native dest
 
 In the private recording `Installed`, the accepted answer is visible on zero-based frame 267 at 66.755 s. The payment rows appear on frame 270 at 67.513 s, the upper account refreshes on frame 272, and the follow-up appears on frame 341 at 85.250 s. The first request used six model calls compared with sixteen in the previous build. This was a comparison of separate sessions with different purchases.
 
+### A new order the next morning
+
+The pinned resident remained Todd Martin `#351756.1` in household `#383474.1` as the city advanced from September into October. There was no reload, new opt-in or operator choice between the two purchases. The model went idle with adequate supplies. When resources fell again, new plans were requested automatically. At 20:30 the earlier experience was still associated with Todd. His new response took 2,176 ms including the model reload.
+
+At **04:20** the game generated a new request for pharmaceuticals, amount 57, naming Pharmacy `#380435.1`. Nemotron had given Todd a defer instruction, accepted at frame 28,690,452 in 234 ms. The needs-first comparison said allow. The model’s explanation was “I want to protect my cash cushion and prioritize my spending.”
+
+| Frame | Household cash change | Target cash change | Target stock change | Shopping change |
+| ---: | ---: | ---: | ---: | ---: |
+| 28,694,998 | 0 | 0 | 0 | 0 |
+| 28,695,014 | −1,267 | +1,267 | −12 | +1,267 |
+
+The pending flag was cleared and verified. Cash went from 2,973 to 1,706. The ten-minute follow-up at frame 28,696,838 showed 1,706 in cash and 1,244 in resources. The pharmacy’s cumulative change was +5,513, illustrating why we measure credits during the buying update separately. The native household panel reported a monthly resource cost of 1,267. The destination panel showed the pharmacy and its pharmaceutical inventory.
+
+The `Next` recording shows the first row on frame 99 at 24.757 s, the second on frame 100 at 25.004 s and the follow-up on frame 171 at 42.755 s. By the second payment the panel showed **two requests, two accepted model decisions, 40 calls, zero rejected replies and 11,368 tokens**. Those calls include new plans for both adults, not just the two replies used at checkout. The video clock and the simulation clock measure different intervals. Both payments were delayed one buying update. Neither result establishes a savings or welfare benefit.
+
+### Saving and reset checks
+
+We disabled autosave temporarily during extended observation to preserve the existing autosave slots. We then restored five minutes and two slots. A fresh load cleared the pin and old decisions. With autosave enabled, the ordinary Nemotron button remained available, both adults got new answers, and **Release** ended control. **Stop** was also tested separately. An overlay click can select an object underneath, so use the normal selection tool.
+
+Live validation used the separate city copy. We did not overwrite another city, create a new save or test serialization by saving over the live session. The game controls save content. After exit, both original saves and the city copy, including their three companion files, still matched their backups. The shortcut closed the model service and its GPU worker. All one-time recording tasks and remote capture helpers were removed.
+
 ## Earlier direct integration
 
 On the 5090, the same Windows process ran Cities II 1.7.0f1, Steam build 26983845, throughout the recorded household session. We opened the private copy on Emerald Estuary, pinned Todd Martin at 312 Ashridge Street and started Nemotron once. Debbie Martin also received a plan. At 11:07 each initially chose allow. The game was then running continuously, with no operator choosing a purchase or typing an answer. The model received no names, street addresses or entity IDs. The local recorder captured only the game window.
