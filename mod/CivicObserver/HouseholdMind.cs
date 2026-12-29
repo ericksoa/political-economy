@@ -76,18 +76,24 @@ namespace CivicObserver
         // No names, addresses, account IDs, item prices or other households enter this prompt.
         internal string Prompt()
         {
-            return "Roleplay one resident deciding when to make the next purchase. " +
-                "allow means meet supply needs now. defer means protect cash briefly and retry one buying update later. " +
-                "A delay cannot guarantee savings. No item or price is known. No age stereotypes.\n" +
+            return "You are one individual deciding what to do about your next household purchase. " +
+                "You can allow the purchase now or defer it for one buying update before retry. " +
+                "There is no quote. Waiting briefly is possible but savings are not guaranteed.\n" +
                 string.Format(CultureInfo.InvariantCulture,
-                    "Current role: {0}. Health: {1}/100. People: {2}. Children or teens: {3}. " +
-                    "Cash: {4}. Income: {5}. Rent: {6}. Prior day shopping: {7}. Supplies: {8}. Daily use: {9}.\n",
+                    "My role is {0}. Health {1}/100. People {2}, children or teens {3}. " +
+                    "Cash {4}, income {5}, rent {6}, prior day shopping {7}. Supplies {8}, daily use {9}.\n",
                     Role, Health, People, Dependents, Cash, Income, Rent, Shopping, Goods, DailyUse) +
-                "Last personal experience: " + (Memory ?? "none observed") + ".\n" +
-                "Personal traits /100: patience, loss sensitivity, social priority, novelty: " + Traits.Summary + ".\n" +
-                "Your current motives after considering those circumstances: replenish supplies now " +
-                Replenish + "/100, protect cash now " + Protect + "/100. Higher means more important. " +
-                "Use your personal priorities. Pick allow or defer. Explain in under ten words.";
+                "My last experience: " + (Memory ?? "none observed") + ".\n" +
+                "My traits /100: patience, loss sensitivity, social priority, novelty: " + Traits.Summary + ".\n" +
+                "My personal priorities today:\n" +
+                (Replenish >= 60 ? "I urgently need supplies now. A shortage would really hurt." :
+                 Replenish <= 30 ? "I feel no rush to replenish. I am comfortable waiting." :
+                 "Restocking soon would be useful.") + " Restocking matters " + Replenish + "/100.\n" +
+                (Protect >= 60 ? "I am very worried about losing cash. Preserving my balance is vital." :
+                 Protect <= 30 ? "I am comfortable spending now. A temporary dip in cash is fine." :
+                 "I want a reasonable cash cushion.") + " Protecting cash matters " + Protect + "/100.\n" +
+                "Speak for yourself. Give your main reason in 5 to 10 words. " +
+                "Then choose the action that fits you: allow (buy now) or defer (wait).";
         }
     }
 }

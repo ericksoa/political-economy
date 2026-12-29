@@ -22,6 +22,12 @@ The revised presentation keeps the raw observations, states the same tradeoff, a
 
 Run the same eighteen comparisons plus an eighteen-case transfer set with new dispositions, four-person households, different budgets and twice the supply scale. Apply the original pass criteria to each set independently. Both must pass. The transfer set shares the test structure and is not independent evidence of external validity. Do not retry invalid answers. The first call to each model includes any load time on this already exercised machine.
 
+## Last diagnostic registered after the second failure
+
+All 36 calls per model in the second screen produced valid syntax, but the two Qwen models always allowed and Nemotron always deferred. A numeric priority alone failed. The last presentation uses the same two scores, describes each separately in the first person, and places the short reason before the binary choice in the requested JSON. This changes two things at once and cannot isolate their individual effects. The model is never told which option to pick.
+
+Keep the same pass criteria on both sets and add a third set with different traits, resources and household size. No rescoring earlier outputs, no correcting answers and no more presentations in this comparison. A failed model cannot control the city. Test the new transport without writes if none qualifies.
+
 ## Proposed live comparison
 
 After a single opt-in on the original lab save, collect advance decisions for the pinned household's adults. The existing intervention permits only a single buying-update delay. The game selects shoppers, items and prices. Use a maximum of two distinct eligible requests. A retry cannot become the next opportunity. A missing or expired response leaves the game in control. Discard decisions on scope changes. No trial save.

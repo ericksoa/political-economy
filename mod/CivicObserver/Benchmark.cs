@@ -7,16 +7,17 @@ internal static class Benchmark
     private static Disposition Eager = new Disposition(5, 8, 87, 92);
     private static Disposition Middle = new Disposition(56, 58, 58, 43);
     private static bool transfer;
+    private static bool fresh;
     private const string Loss = "allowed, rent buffer then exhausted";
     private const string Short = "deferred, went without needed supplies";
 
     private static HouseholdFacts Case(Disposition traits, int cash = 940, int goods = 420, string role = "worker",
         int kids = 0, int health = 79, string memory = null)
     {
-        return new HouseholdFacts { People = transfer ? 4 : 3, Dependents = kids,
-            Income = transfer ? 2200 : 1800, Rent = transfer ? 720 : 600,
-            Shopping = transfer ? 550u : 440u, Cash = transfer ? (cash * 5) / 4 : cash,
-            Goods = transfer ? goods * 2 : goods, DailyUse = transfer ? 2000 : 1000,
+        return new HouseholdFacts { People = fresh ? 5 : transfer ? 4 : 3, Dependents = kids,
+            Income = fresh ? 3400 : transfer ? 2200 : 1800, Rent = fresh ? 1120 : transfer ? 720 : 600,
+            Shopping = fresh ? 980u : transfer ? 550u : 440u, Cash = fresh ? cash * 2 : transfer ? (cash * 5) / 4 : cash,
+            Goods = fresh ? goods * 3 : transfer ? goods * 2 : goods, DailyUse = fresh ? 3000 : transfer ? 2000 : 1000,
             Health = health, Role = role, Traits = traits, Memory = memory,
             RecentStrain = memory == Loss, RecentShortage = memory == Short };
     }
@@ -25,6 +26,13 @@ internal static class Benchmark
     {
         if (args.Length < 1 || args.Length > 2) return 2;
         transfer = args.Length == 2 && args[1] == "transfer";
+        fresh = args.Length == 2 && args[1] == "fresh";
+        if (fresh)
+        {
+            Guarded = new Disposition(88, 76, 55, 21);
+            Eager = new Disposition(15, 28, 76, 83);
+            Middle = new Disposition(61, 54, 51, 50);
+        }
         if (transfer)
         {
             Guarded = new Disposition(78, 85, 45, 29);

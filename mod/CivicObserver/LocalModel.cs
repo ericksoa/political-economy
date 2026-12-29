@@ -22,9 +22,9 @@ namespace CivicObserver
     {
         internal const int DeadlineMs = 20000;
         private const string Endpoint = "http://127.0.0.1:11434/api/generate";
-        private const string Schema = "{\"type\":\"object\",\"properties\":{\"choice\":{\"type\":\"string\"," +
-            "\"enum\":[\"allow\",\"defer\"]},\"reason\":{\"type\":\"string\",\"maxLength\":120}}," +
-            "\"required\":[\"choice\",\"reason\"],\"additionalProperties\":false}";
+        private const string Schema = "{\"type\":\"object\",\"properties\":{\"reason\":{\"type\":\"string\",\"maxLength\":120}," +
+            "\"choice\":{\"type\":\"string\",\"enum\":[\"allow\",\"defer\"]}}," +
+            "\"required\":[\"reason\",\"choice\"],\"additionalProperties\":false}";
 
         [DataContract]
         private sealed class Reply
