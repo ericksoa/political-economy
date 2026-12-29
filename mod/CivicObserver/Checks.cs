@@ -195,6 +195,14 @@ internal static class Checks
     {
         var a = Profile();
         var b = Profile();
+        var disabled = new AdvanceChoice();
+        disabled.Refresh(27, a, string.Empty);
+        Check(!disabled.Ready(28, a) && !disabled.Waiting && disabled.Attempts == 0,
+            "no qualified model cannot generate or arm a decision");
+        var stocked = Profile();
+        stocked.Goods = stocked.DailyUse;
+        disabled.Refresh(28, stocked, "qwen3:1.7b");
+        Check(!disabled.Waiting && disabled.Attempts == 0, "adequate supplies skip inference");
         Check(a.Prompt() == b.Prompt(), "same individual and facts");
         b.Traits = Disposition.FromCitizen(171, 388);
         Check(a.Traits.Summary != b.Traits.Summary && !AdvanceChoice.SameSituation(a, b), "different dispositions");

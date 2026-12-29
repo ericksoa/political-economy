@@ -20,6 +20,11 @@ namespace CivicObserver
         internal int Tokens { get; private set; }
         internal bool Waiting { get { return work != null; } }
 
+        internal bool Ready(uint frame, HouseholdFacts current)
+        {
+            return Usable(frame, requested, answered, Answer, input, current);
+        }
+
         // Material changes end a standing instruction. Tiny fluctuations in a continuous
         // balance do not send a new prompt on every simulation tick.
         internal static bool SameSituation(HouseholdFacts a, HouseholdFacts b)
@@ -42,6 +47,11 @@ namespace CivicObserver
 
         internal void Refresh(uint frame, HouseholdFacts facts, string model)
         {
+            if (string.IsNullOrEmpty(model) || facts == null)
+            {
+                Invalidate();
+                return;
+            }
             if (work != null)
             {
                 if (!work.IsCompleted) return;

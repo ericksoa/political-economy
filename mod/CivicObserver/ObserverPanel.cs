@@ -145,17 +145,54 @@ namespace CivicObserver
             Row(388, "Role", s.Occupation);
             Row(409, "Site", s.Workplace);
             Row(430, "Payroll / profit", Observation.Amount(s.EmployerPayroll) + "   /   " + Observation.Amount(s.EmployerProfit));
-            Section(457, "LAST OBSERVED CHANGES");
-            GUI.Label(new Rect(16, 482, Width - 32, 21), Data.LastChange ?? "No change in location, trip, household ID or work/school", value);
-            GUI.Label(new Rect(16, 504, Width - 32, 21), Data.LastBalance ?? "No balance change observed", value);
+            var session = Purchases.Lab.Session;
+            if (session == null)
+            {
+                Section(457, "LAST OBSERVED CHANGES");
+                GUI.Label(new Rect(16, 482, Width - 32, 21), Data.LastChange ?? "No change in location, trip, household ID or work/school", value);
+                GUI.Label(new Rect(16, 504, Width - 32, 21), Data.LastBalance ?? "No balance change observed", value);
+            }
+            else DrawSession(session);
             DrawPurchase(s);
             DrawDecision();
+        }
+
+        private void DrawSession(HouseholdSession session)
+        {
+            Section(457, "LAB    /    " + session.Model + "    /    " + session.Opportunities + " of 2");
+            if (Click(330, 78, "End", 458)) session.Stop("Ended by user");
+            GUI.Label(new Rect(16, 484, Width - 32, 21), session.Action ?? "Waiting for first request", value);
+            GUI.Label(new Rect(16, 505, Width - 32, 21), session.FollowUp ?? session.Status, small);
+        }
+
+        private void DrawPlans(HouseholdSession session)
+        {
+            Section(822, "ADULT PLANS   /   MODEL  vs  NEEDS FIRST");
+            int y = 847;
+            foreach (var adult in session.Adults)
+            {
+                var plan = adult.Plan;
+                string choice = plan.Answer != null ? plan.Answer.Action + " / " + plan.Input.Rule :
+                    plan.Waiting ? "asking" : "waiting";
+                GUI.Label(new Rect(16, y, Width - 32, 21), adult.Label + "  " + choice + "   Calls " +
+                    plan.Attempts + "  Rejected " + plan.Rejected, value);
+                GUI.Label(new Rect(16, y + 21, Width - 32, 20), plan.Input == null ? adult.Last ?? "No prior decision" :
+                    "Traits " + plan.Input.Traits.Summary + "     Needs " + plan.Input.Replenish +
+                    "  Cash " + plan.Input.Protect, small);
+                y += 44;
+            }
+            GUI.Label(new Rect(16, 935, Width - 32, 20), session.Status, small);
         }
 
         private void DrawDecision()
         {
             var lab = Purchases.Lab;
             var trial = lab.Trial;
+            if (lab.Session != null && !trial.Started && trial.Stop == null)
+            {
+                DrawPlans(lab.Session);
+                return;
+            }
             Section(822, "LAB   /   ONE BUYING UPDATE");
             GUI.Label(new Rect(16, 845, Width - 32, 22),
                 trial.Mode + "   |   " + (trial.Stop ?? trial.Status ?? lab.Gate), value);
@@ -174,8 +211,10 @@ namespace CivicObserver
                 if (Click(16, 124, "Allow next", 877)) lab.Arm(Choice.Allow);
                 if (Click(151, 124, "Defer once", 877)) lab.Arm(Choice.Defer);
                 if (Click(286, 124, "Cancel", 877)) lab.Arm(Choice.Unchanged);
-                GUI.Label(new Rect(16, 917, Width - 32, 20),
-                    "Deferral holds the next ready route for 16 frames.", small);
+                if (string.IsNullOrEmpty(LabChoice.QualifiedModel))
+                    GUI.Label(new Rect(16, 917, Width - 32, 20), "Household AI off / no qualified model", small);
+                else if (trial.Mode == Choice.Unchanged && Click(16, 394, "Start two-request session", 917))
+                    lab.StartSession();
             }
         }
 
@@ -187,6 +226,20 @@ namespace CivicObserver
             var p = Purchases.Latest;
             if (p == null || p.Payer != sample.HouseholdId)
             {
+                if (Purchases.Lab.Session != null)
+                {
+                    int top = 580;
+                    foreach (var adult in Purchases.Lab.Session.Adults)
+                    {
+                        var answer = adult.Plan.Answer;
+                        if (answer == null) continue;
+                        GUI.Label(new Rect(16, top, Width - 32, 20), adult.Label + "   " +
+                            answer.ElapsedMs + " ms   frame " + adult.Plan.AnswerFrame, accent);
+                        GUI.Label(new Rect(16, top + 21, Width - 32, 21), answer.Reason, small);
+                        top += 55;
+                    }
+                    return;
+                }
                 GUI.Label(new Rect(16, 581, Width - 32, 20), "No purchase evidence captured yet", value);
                 GUI.Label(new Rect(16, 607, Width - 32, 20),
                     "A balance change alone cannot identify a purchase.", small);

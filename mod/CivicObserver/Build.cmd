@@ -23,6 +23,8 @@ rem The legacy compiler must use the game's core libraries instead of Windows ms
   /reference:"%managed%\netstandard.dll" ^
   /reference:"%managed%\System.dll" ^
   /reference:"%managed%\System.Core.dll" ^
+  /reference:"%managed%\System.Runtime.Serialization.dll" ^
+  /reference:"%managed%\System.Xml.dll" ^
   /reference:"%managed%\System.Runtime.dll" ^
   /reference:"%managed%\Game.dll" ^
   /reference:"%managed%\Colossal.Core.dll" ^
@@ -40,7 +42,8 @@ rem The legacy compiler must use the game's core libraries instead of Windows ms
   /reference:"%managed%\Unity.Burst.dll" ^
   /reference:"%managed%\UnityEngine.IMGUIModule.dll" ^
   /reference:"%managed%\UnityEngine.TextRenderingModule.dll" ^
-  Mod.cs Observation.cs Purchase.cs Choice.cs Decision.cs LabChoice.cs PurchaseProbe.cs ComponentReads.cs ResidentReader.cs ObserverPanel.cs
+  Mod.cs Observation.cs Purchase.cs Choice.cs Decision.cs LabChoice.cs PurchaseProbe.cs ComponentReads.cs ResidentReader.cs ObserverPanel.cs ^
+  HouseholdMind.cs LocalModel.cs AdvanceChoice.cs HouseholdSession.cs
 if errorlevel 1 goto failed
 echo Built out\CivicObserver.dll
 popd

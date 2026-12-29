@@ -10,7 +10,7 @@ Start the game with local code mods enabled. The game warns that mods disable ac
 - Drag the title to move the panel. **Hide** collapses the details and **Show** restores them.
 - Use the normal selection tool. A click on the overlay can also select a map object underneath. Check the native selection after release, especially if the strip collapses. Keep construction and demolition tools inactive while using the panel.
 - The resident and movement rows sample at roughly half-second intervals during game UI updates. They show a recent location, purpose, household or work change separately from a money change. Brief events may be missed. The position is that of the available actor, vehicle or building.
-- A city transition or invalid resident clears tracking. A name lookup can fall back to the game entity index and version. **Unknown** means the field was unavailable. **Unavailable** indicates the reader could not safely complete the sample. The mod has no file logger, storage or network connection.
+- A city transition or invalid resident clears tracking. A name lookup can fall back to the game entity index and version. **Unknown** means the field was unavailable. **Unavailable** indicates the reader could not safely complete the sample. The mod has no file logger or permanent resident storage.
 
 ## Reading household purchases
 
@@ -33,7 +33,17 @@ The [buy-or-defer experiment](../../docs/buy-or-defer.md) is limited to the orig
 - **Defer once** sets the pending flag on a single ready route before the buying update. It clears only that flag afterward, checks the result and lets the game decide whether to retry. It does not alter accounts, inventory, prices or spending totals.
 - **Cancel** returns to observation before the decision triggers. Unpinning or loading a city discards the decision. Use a fresh load for each comparison.
 
-The lab lines retain the first eligible buying update and the next update, 16 simulation frames later. Each row shows the changes in household cash, target cash, stock and shopping. A question mark means the field was unavailable, for example when no target remained on the second update. Check the release confirmation and both rows before interpreting a delay. If release is unverified, discard the run and reload the original lab. A model answer in the private trial is relayed through the same buttons while paused. The mod has no model connection.
+The lab lines retain the first eligible buying update and the next update, 16 simulation frames later. Each row shows the changes in household cash, target cash, stock and shopping. A question mark means the field was unavailable, for example when no target remained on the second update. Check the release confirmation and both rows before interpreting a delay. If release is unverified, discard the run and reload the original lab. In the first private trial Codex relayed the model answer through the buttons while paused.
+
+## Household autonomy prototype
+
+**Current status.** The [model comparison](../../docs/agency-results.md) yielded no eligible model. The compiled prototype leaves the automatic control disabled. The prior one-shot version remains installed on the game PC. The following describes the code path awaiting live validation.
+
+The session requires a single paused opt-in in the lab. A synthetic disposition is derived from each adult’s in-game random value and birth day. Each has separate patience, loss sensitivity, social concern and novelty scores. Resource pressure, income, rent, student and worker records, younger household members, health and the most recent outcome affect two current motives. These are fictional proxies. See the [life-course note](../../docs/life-course.md).
+
+When supplies are low, the client can send the numeric facts and synthetic description asynchronously to Ollama at `127.0.0.1:11434`. The client disables proxies and redirects, bounds the response and accepts a short reason with only allow or defer. No name, game ID, address, model tool or command is sent. An empty model selection prevents a request. The server must be independently started for any future approved trial.
+
+An answer must arrive within 20 seconds and be observed before the buying update. It expires after one game hour or a material change in circumstances. Only an adult’s own answer can apply to that adult’s request. The game retains control without a usable answer. A roster change or reload ends the session. The prototype tracks the original and retry updates separately. A second opportunity requires that the prior request has disappeared and the ten-minute follow-up has passed. At that follow-up, the counterparty’s net balance may include unrelated flows. No more than two opportunities are permitted.
 
 ## Build and local installation
 
@@ -47,7 +57,7 @@ The build uses the Windows .NET Framework C# compiler and the game's own managed
 
 With the game closed, copy only that DLL into `%USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\Mods\CivicObserver\`. Keep a single copy in the game profile. To disable it, close the game and move the DLL outside the Mods folder. Rebuild and repeat checks after game updates.
 
-The lab build passed 81 synthetic checks with compiler warnings treated as errors. The [first in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings on the earlier build. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
+The household prototype build passed 109 synthetic checks with compiler warnings treated as errors. The [first in-game trial](../../docs/resident-trial.md) covers pinning, a reload, a vehicle transfer, household and firm values, and repeated timings on the earlier build. [Issue 8](https://github.com/ericksoa/political-economy/issues/8) tracks the remaining worker commute test.
 
 ## Observation boundaries
 
@@ -71,4 +81,4 @@ Use an ordinary personal play session and a separate copy of a city. Leave the o
 4. Pause, resume, return to the menu and load the same city again. The previous selection must clear. Re-select by visible evidence. If the person cannot be identified reliably, record that limitation.
 5. Compare the same in-game interval with and without the panel. Distinguish normal variation in routes or timing from any change in simulation throughput. Do not claim stability from one trip.
 
-The mod does not send inputs, move the camera, write saves, export resident records or connect to a service. For this private trial the owner separately authorized remote computer use and local recording. The recordings, game files and save stay outside this repository. See [the proposed intervention test](../../docs/city-and-scale.md#first-pc-trial-card) and [usage boundaries](../../docs/clearance.md).
+The mod does not send player inputs, move the camera or write saves. The optional loopback client is limited to the household session described above. For this private trial the owner separately authorized remote computer use and local recording. The recordings, game files and save stay outside this repository. See [the proposed intervention test](../../docs/city-and-scale.md#first-pc-trial-card) and [usage boundaries](../../docs/clearance.md).

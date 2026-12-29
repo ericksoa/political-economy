@@ -152,7 +152,7 @@ namespace CivicObserver
                 sellerLabel = reader.Counterparty(seller);
             }
             pending.Before = ReadAccounts(manager, reader);
-            if (pinned) Lab.Before(world, person, family, members, holder, seller, resource, frame, pending);
+            if (pinned) Lab.Before(world, reader, person, family, members, holder, seller, resource, frame, pending);
         }
 
         private bool SameEvidence(EntityManager manager, Entity subject, Purchase result)

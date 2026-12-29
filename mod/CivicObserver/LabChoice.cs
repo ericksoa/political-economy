@@ -16,7 +16,7 @@ namespace CivicObserver
             Colossal.Hash128.Parse("68e9384488d84fceb56a4216a2cad360");
         private static readonly Colossal.Hash128 LabMetadata =
             Colossal.Hash128.Parse("ece1c3a8afaa494cb04d1ea8ebbb1386");
-        private Entity person, payer, target;
+        private Entity person, actor, payer, target;
         private Entity[] roster;
         private Resource product;
         private int quantity;
@@ -26,8 +26,12 @@ namespace CivicObserver
         private uint observedFrame;
         private bool holding, ready, matched, restored;
         internal Decision Trial = new Decision();
+        internal HouseholdSession Session { get; private set; }
+        // None of the three tested models passed every registered screen.
+        internal static readonly string QualifiedModel = string.Empty;
+        private bool requested;
         internal string Gate { get; private set; }
-        internal bool Buttons { get { return ready && Trial.CanArm; } }
+        internal bool Buttons { get { return ready && Session == null && Trial.CanArm; } }
 
         private static string Locked(World world)
         {
@@ -55,11 +59,31 @@ namespace CivicObserver
             if (reason != null)
             {
                 Gate = reason;
+                requested = false;
+                if (Session != null) Session.Stop(reason);
                 if (Trial.Mode != Choice.Unchanged) Trial.Abort(reason);
                 return;
             }
             simulation = clock;
             bool paused = clock.selectedSpeed == 0;
+            if (Session != null)
+            {
+                if (Trial.Stop != null) Session.Stop(Trial.Stop);
+                Session.Refresh(world.EntityManager, reader, clock.frameIndex);
+                return;
+            }
+            if (requested)
+            {
+                requested = false;
+                if (paused && observedFrame == clock.frameIndex && Trial.CanArm &&
+                    Trial.Mode == Choice.Unchanged && reader.Family(selected) == payer)
+                {
+                    Session = HouseholdSession.Create(world.EntityManager, reader, payer, roster,
+                        QualifiedModel, observedFrame);
+                    if (Session != null) Session.Refresh(world.EntityManager, reader, observedFrame);
+                }
+                return;
+            }
             if (person == Entity.Null || (paused && Trial.CanArm && Trial.Mode == Choice.Unchanged))
             {
                 var family = reader.Family(selected);
@@ -83,11 +107,21 @@ namespace CivicObserver
                 simulation.frameIndex == observedFrame) Trial.Arm(mode);
         }
 
+        internal void StartSession()
+        {
+            if (Buttons && Trial.Mode == Choice.Unchanged && simulation != null &&
+                simulation.selectedSpeed == 0 && simulation.frameIndex == observedFrame &&
+                !string.IsNullOrEmpty(QualifiedModel)) requested = true;
+        }
+
         internal void Reset()
         {
             if (holding) return;
+            if (Session != null) Session.Stop("Reset");
+            Session = null;
+            requested = false;
             Trial = new Decision();
-            person = payer = target = Entity.Null;
+            person = actor = payer = target = Entity.Null;
             roster = null;
             simulation = null;
             matched = restored = ready = false;
@@ -96,10 +130,10 @@ namespace CivicObserver
 
         private bool SameRequest(EntityManager em)
         {
-            if (!em.Exists(person) || !em.HasComponent<ResourceBuyer>(person) ||
-                !em.HasComponent<PathInformation>(person)) return false;
-            var request = ComponentReads.Read<ResourceBuyer>(em, person);
-            var path = ComponentReads.Read<PathInformation>(em, person);
+            if (!em.Exists(actor) || !em.HasComponent<ResourceBuyer>(actor) ||
+                !em.HasComponent<PathInformation>(actor)) return false;
+            var request = ComponentReads.Read<ResourceBuyer>(em, actor);
+            var path = ComponentReads.Read<PathInformation>(em, actor);
             return request.m_Payer == payer && request.m_ResourceNeeded == product &&
                 request.m_AmountNeeded == quantity && request.m_Flags == requestAtStart.m_Flags &&
                 request.m_Location.Equals(requestAtStart.m_Location) &&
@@ -107,19 +141,31 @@ namespace CivicObserver
                 (path.m_State & (PathFlags.Scheduled | PathFlags.Failed | PathFlags.Obsolete)) == 0;
         }
 
-        internal void Before(World world, Entity selected, Entity family, Entity[] members, Entity holder,
+        internal void Before(World world, ResidentReader reader, Entity selected, Entity family, Entity[] members, Entity holder,
             Entity seller, Resource resource, uint frame, Purchase p)
         {
-            if (person == Entity.Null || Trial.Stop != null || Trial.Next != null) return;
+            if (person == Entity.Null || Trial.Stop != null) return;
             if (frame < observedFrame || selected != person || family != payer || !Purchase.SameRoster(roster, members))
             {
                 Trial.Abort("Resident or household changed");
+                if (Session != null) Session.Stop(Trial.Stop);
                 return;
             }
             var em = world.EntityManager;
+            if (Session != null)
+            {
+                if (Session.Finished) return;
+                if (Session.Observe(em, reader, frame, Trial))
+                {
+                    Trial = new Decision();
+                    matched = restored = false;
+                }
+                if (Session.Finished) return;
+            }
+            if (Trial.Next != null) return;
             if (Trial.Started)
             {
-                matched = holder == person && seller == target && !p.Bought && SameRequest(em);
+                matched = holder == actor && seller == target && !p.Bought && SameRequest(em);
                 return;
             }
             if (p.Competing || p.Incomplete)
@@ -127,25 +173,28 @@ namespace CivicObserver
                 Trial.Abort("Incomplete or competing request");
                 return;
             }
-            if (!Decision.Eligible(p, holder == person, seller != Entity.Null)) return;
+            bool eligible = Session == null ? holder == person : Session.Includes(holder);
+            if (!Decision.Eligible(p, eligible, seller != Entity.Null)) return;
             string reason = Locked(world);
             if (reason != null) { Trial.Abort(reason); return; }
+            actor = holder;
             target = seller;
             product = resource;
             quantity = p.Quantity;
-            requestAtStart = ComponentReads.Read<ResourceBuyer>(em, person);
-            original = ComponentReads.Read<PathInformation>(em, person);
+            requestAtStart = ComponentReads.Read<ResourceBuyer>(em, actor);
+            original = ComponentReads.Read<PathInformation>(em, actor);
             if ((original.m_State & (PathFlags.Pending | PathFlags.Failed | PathFlags.Obsolete | PathFlags.Scheduled)) != 0)
                 return;
             if (!SameRequest(em)) { Trial.Abort("Request changed"); return; }
+            if (Session != null) Trial.Arm(Session.Take(em, reader, frame, actor, seller));
             Trial.Begin(frame);
             ready = false;
             if (Trial.Mode != Choice.Defer) return;
             var temporary = original;
             temporary.m_State |= PathFlags.Pending;
             holding = true;
-            ComponentReads.WriteRoute(em, person, temporary);
-            if ((ComponentReads.Read<PathInformation>(em, person).m_State & PathFlags.Pending) == 0)
+            ComponentReads.WriteRoute(em, actor, temporary);
+            if ((ComponentReads.Read<PathInformation>(em, actor).m_State & PathFlags.Pending) == 0)
                 Trial.Abort("Hold was not applied");
         }
 
@@ -162,13 +211,13 @@ namespace CivicObserver
 
         private void RestoreRoute(EntityManager em)
         {
-            if (!em.Exists(person) || !em.HasComponent<PathInformation>(person))
+            if (!em.Exists(actor) || !em.HasComponent<PathInformation>(actor))
             {
                 holding = false;
                 Trial.Abort("Original route gone");
                 return;
             }
-            var now = ComponentReads.Read<PathInformation>(em, person);
+            var now = ComponentReads.Read<PathInformation>(em, actor);
             if (now.m_Destination != target || now.m_Origin != original.m_Origin ||
                 (now.m_State & PathFlags.Pending) == 0 || !SameRequest(em))
             {
@@ -177,8 +226,8 @@ namespace CivicObserver
                 return;
             }
             now.m_State &= ~PathFlags.Pending;
-            ComponentReads.WriteRoute(em, person, now);
-            restored = (ComponentReads.Read<PathInformation>(em, person).m_State & PathFlags.Pending) == 0;
+            ComponentReads.WriteRoute(em, actor, now);
+            restored = (ComponentReads.Read<PathInformation>(em, actor).m_State & PathFlags.Pending) == 0;
             holding = !restored;
             if (!restored) Trial.Abort("Route release failed");
         }

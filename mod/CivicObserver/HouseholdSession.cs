@@ -1,0 +1,184 @@
+using System;
+using Game.Citizens;
+using Game.Companies;
+using Game.Economy;
+using Game.Simulation;
+using Unity.Entities;
+using Lease = Game.Buildings.PropertyRenter;
+
+namespace CivicObserver
+{
+    // The game thread owns each session. No global resident cache and no state across loads.
+    internal sealed class HouseholdSession
+    {
+        internal sealed class Adult
+        {
+            internal Entity Person;
+            internal string Label, Last;
+            internal bool Strain, Shortage;
+            internal readonly AdvanceChoice Plan = new AdvanceChoice();
+        }
+
+        internal readonly string Model;
+        internal readonly Adult[] Adults;
+        internal int Opportunities { get; private set; }
+        internal int Applied { get; private set; }
+        internal string Action { get; private set; }
+        internal string Reason { get; private set; }
+        internal string FollowUp { get; private set; }
+        internal string Status { get; private set; }
+        internal bool Finished { get; private set; }
+        private readonly Entity household;
+        private readonly Entity[] roster;
+        private Adult shopper;
+        private Entity destination;
+        private uint lastFrame;
+        private bool cleared;
+
+        private HouseholdSession(string model, Entity family, Entity[] members, Adult[] adults, uint index)
+        {
+            Model = model;
+            household = family;
+            roster = members;
+            Adults = adults;
+            lastFrame = index;
+            Status = "Waiting for household needs";
+        }
+
+        internal static HouseholdSession Create(EntityManager manager, ResidentReader reader, Entity family,
+            Entity[] members, string approvedModel, uint index)
+        {
+            if (string.IsNullOrEmpty(approvedModel) || members == null || members.Length == 0) return null;
+            var adults = new System.Collections.Generic.List<Adult>();
+            foreach (var e in members)
+            {
+                if (reader.Family(e) != family) return null;
+                var citizen = ComponentReads.Read<Citizen>(manager, e);
+                if (Grown(citizen)) adults.Add(new Adult { Person = e, Label = reader.Label(e) });
+            }
+            if (adults.Count == 0 || adults.Count > 2) return null;
+            return new HouseholdSession(approvedModel, family, (Entity[])members.Clone(), adults.ToArray(), index);
+        }
+
+        private static bool Grown(Citizen c)
+        {
+            return c.GetAge() == CitizenAge.Adult || c.GetAge() == CitizenAge.Elderly;
+        }
+
+        internal void Stop(string why)
+        {
+            if (Finished) return;
+            Finished = true;
+            Status = why;
+            foreach (var adult in Adults) adult.Plan.Invalidate();
+        }
+
+        private HouseholdFacts Facts(EntityManager em, ResidentReader reader, Adult adult)
+        {
+            if (!reader.Valid(household) || !em.HasComponent<Household>(household) ||
+                !em.HasBuffer<Resources>(household) || !em.HasComponent<Lease>(household)) return null;
+            int young = 0;
+            foreach (var member in roster)
+            {
+                if (reader.Family(member) != household) return null;
+                if (!Grown(ComponentReads.Read<Citizen>(em, member))) young++;
+            }
+            var person = adult.Person;
+            var citizen = ComponentReads.Read<Citizen>(em, person);
+            if (!Grown(citizen) || young + Adults.Length != roster.Length) return null;
+            bool worker = em.HasComponent<Worker>(person), student = em.HasComponent<Student>(person);
+            var h = ComponentReads.Read<Household>(em, household);
+            var lease = ComponentReads.Read<Lease>(em, household);
+            if (!reader.Valid(lease.m_Property)) return null;
+            return new HouseholdFacts {
+                People = roster.Length, Dependents = young, Health = citizen.m_Health,
+                Role = worker ? (student ? "student and worker" : "worker") : student ? "student" : "unobserved",
+                Cash = ComponentReads.Money(em, household), Income = h.m_Income, Rent = lease.m_Rent,
+                Shopping = h.m_ShoppedValueLastDay, Goods = h.m_Resources, DailyUse = h.m_ConsumptionPerDay,
+                Traits = Disposition.FromCitizen(citizen.m_PseudoRandom, citizen.m_BirthDay),
+                Memory = adult.Last, RecentStrain = adult.Strain, RecentShortage = adult.Shortage
+            };
+        }
+
+        internal void Refresh(EntityManager em, ResidentReader reader, uint frame)
+        {
+            if (Finished || shopper != null) return;
+            if (!em.HasBuffer<HouseholdCitizen>(household) ||
+                !Purchase.SameRoster(roster, ComponentReads.People(em, household)))
+            {
+                Stop("Roster changed");
+                return;
+            }
+            foreach (var adult in Adults)
+            {
+                var facts = Facts(em, reader, adult);
+                if (facts == null) { Stop("Household facts unavailable"); return; }
+                adult.Plan.Refresh(frame, facts, Model);
+            }
+        }
+
+        internal bool Includes(Entity member)
+        {
+            foreach (var adult in Adults) if (adult.Person == member) return true;
+            return false;
+        }
+
+        internal Choice Take(EntityManager em, ResidentReader reader, uint frame, Entity member, Entity seller)
+        {
+            if (Finished || shopper != null || Opportunities >= 2) return Choice.Unchanged;
+            foreach (var adult in Adults) if (adult.Person == member) shopper = adult;
+            if (shopper == null) return Choice.Unchanged;
+            Opportunities++;
+            cleared = false;
+            destination = seller;
+            FollowUp = null;
+            var snapshot = Facts(em, reader, shopper);
+            var plan = shopper.Plan;
+            Choice choice = Choice.Unchanged;
+            if (snapshot != null && plan.Ready(frame, snapshot))
+            {
+                choice = plan.Answer.Action;
+                Applied++;
+                Reason = plan.Answer.Reason;
+                Action = shopper.Label + "  " + choice + " / rule " + plan.Input.Rule;
+                Status = "Answered at frame " + plan.AnswerFrame;
+            }
+            else
+            {
+                Action = shopper.Label + " / game decides";
+                Reason = "No valid advance answer in time";
+                Status = "No model action";
+            }
+            foreach (var adult in Adults) adult.Plan.Invalidate();
+            return choice;
+        }
+
+        // Keep the existing request and retry as one opportunity. Track later net balances
+        // separately from the credit around the buying update.
+        internal bool Observe(EntityManager em, ResidentReader reader, uint frame, Decision trial)
+        {
+            if (Finished || shopper == null) return false;
+            if (frame < lastFrame || trial.Stop != null) { Stop(trial.Stop ?? "Clock reset"); return false; }
+            lastFrame = frame;
+            if (!em.HasComponent<ResourceBuyer>(shopper.Person)) cleared = true;
+            if (trial.Next == null || frame < trial.Frame + Decision.Interval + BuyingWindow.FollowUp) return false;
+            if (FollowUp == null)
+            {
+                var h = Facts(em, reader, shopper);
+                if (h == null) { Stop("Missing follow-up"); return false; }
+                int? companyCash = reader.Valid(destination) && em.HasBuffer<Resources>(destination)
+                    ? (int?)ComponentReads.Money(em, destination) : null;
+                long? net = Purchase.Change(trial.First.Before.Seller, companyCash);
+                FollowUp = "F " + frame + "  cash " + h.Cash + "  resources " + h.Goods + "  target net " + Purchase.Signed(net);
+                shopper.Last = trial.Mode + ", cash " + h.Cash + ", resources " + h.Goods + " ten game minutes later";
+                shopper.Strain = h.Cash < h.Rent;
+                shopper.Shortage = h.Goods <= 0;
+                if (Opportunities >= 2) { Stop("Two separate requests observed"); return false; }
+            }
+            if (!BuyingWindow.ReadyForNext(frame, trial.Frame, cleared, Opportunities)) return false;
+            shopper = null;
+            Status = "First complete / awaiting next request";
+            return true;
+        }
+    }
+}
