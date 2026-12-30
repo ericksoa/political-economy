@@ -1,0 +1,13 @@
+frame,event,home,order,kind,units,credits,loss,shortfall
+28529238,A.reserve,0,A,Reserve,3,6,0,0
+28529238,A.dispatch,0,A,Dispatch,3,0,0,0
+28540161,meal.0.1,0,,Eat,0,0,0,1
+28550517,A.deliver,0,A,Deliver,3,6,0,0
+28550918,B.reserve,1,B,Reserve,3,6,0,0
+28550918,B.dispatch,1,B,Dispatch,3,0,0,0
+28551084,meal.0.2,0,,Eat,1,0,0,0
+28552997,B.deliver,1,B,Deliver,3,6,0,0
+28561841,meal.1.1,1,,Eat,1,0,0,0
+28562006,meal.0.3,0,,Eat,1,0,0,0
+28572764,meal.1.2,1,,Eat,1,0,0,0
+28583686,meal.1.3,1,,Eat,1,0,0,0

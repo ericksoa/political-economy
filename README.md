@@ -17,6 +17,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### What happens when a shopper’s route fails after checkout?
+
+In a [live comparison at one food store](docs/studies/2026-12-30-food-results.md), Benjamin reached the shop after 117 game minutes. Denton’s path failed after one route restriction. Cities II kept drawing down both households’ shared resources. No matching cash reversal appeared in three game hours.
+
+The new [Food ledger](mod/CivicObserver/README.md#food-ledger) tracks fictional rations and payments independently. Benjamin’s household missed the first meal before the model credited its pantry. Denton’s household got its six credits back and missed all three meals. The model balanced eight rations and 24 credits at every step. Neither physical delivery nor an in-game refund was verified.
+
+Run `python3 -B research/verify_food.py --test` to compare a refund, a visit and an unresolved order with the same timing. No game or model service is needed.
+
 ### Can a household keep using supplies after a failed trip?
 
 [Two same-store comparisons](docs/studies/2026-12-30-supplies-results.md) showed that Cities II kept drawing down a household's shared resources after a path failure. At Woven Wool two one-person households each paid 223 and received 222 in resources. Rose reached the store. Sterling’s path failed. Three game hours after checkout, their balances were 156 and 157.

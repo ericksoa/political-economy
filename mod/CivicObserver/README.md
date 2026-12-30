@@ -64,11 +64,26 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Food ledger
+
+**For the disposable lab only.** Start with the [Access lab precautions](#access-lab). While paused, choose **Access lab → Food ledger** and resume. As in [Supplies](#household-supplies), this can change one route search. No model runs. The [food ledger](FoodLedger.cs) itself has no game references. Its cash, stock and receipts exist in memory until the experiment ends. Exit without saving and restore autosave.
+
+1. Wait for a second household to check out at the same store for the same food product after the first shopper visits. A match can take up to six game hours or never happen. The first order is reconstructed from the earlier observations.
+2. Use **Visit**, **Deny** and **Compare** for game evidence. Check that the restriction was applied exactly once and look for a subsequent path failure. The assignment alone proves neither outcome.
+3. Use **Food** for [modeled receipts](FoodShadow.cs). Each household starts with twelve credits and orders three rations for six credits. Payment is held until a visit counts as a modeled handoff. A verified restricted failure sends all three back to stock, then refunds that order's payer. An unresolved order retains its escrow. A shortfall of one means the model attempted to consume a ration from an empty pantry.
+4. After three game hours from each checkout, check for gaps, interruptions and both closing readings. **Balanced** covers the eight fictional rations and 24 credits only. Game money and pooled resources cannot establish delivery, consumption or a refund. See the [pilot rules](../../docs/studies/2026-12-30-food-ledger.md) and [measured comparison](../../docs/studies/2026-12-30-food-results.md).
+
+To reproduce just the journal on Windows without game assemblies, run [Tests/Food.cmd](Tests/Food.cmd) from this directory. Pass the first checkout, visit, second checkout and second event frames followed by `visit`, `failure` or `unknown`. This fictional example tests a meal on the visit frame.
+
+```bat
+Tests\Food.cmd 100 11023 12000 12002 failure
+```
+
 ## Household supplies
 
 **Only available in Civic Observer Lab with autosave off.** This opt-in experiment can restrict one shopper's route after checkout. Use the verified development build with the [save precautions below](#access-lab). No model is needed.
 
-1. Load the original lab file and pause. Pin Todd in the Martin family at 312 Ashridge Street. Choose **Access lab → Supplies / one denial after a visit** and resume. The pin anchors the neighborhood search. The shoppers may be other people.
+1. Load the original lab file and pause. Pin Todd in the Martin family at 312 Ashridge Street. Choose **Access lab → Supplies** and resume. The pin anchors the neighborhood search. The shoppers may be other people.
 2. [SupplyStudy](SupplyStudy.cs) screens up to 384 nearby leased homes for six game hours. It waits for a verified visit and a later eligible purchase of the same product at the same company and building by a different household. It selects the first qualifying pair in observation order. Only the second trip can receive the one-search access restriction. A missing pair, route miss or interruption is possible.
 3. **Visit** and **Deny** show the two orders, route evidence and first three observed decreases during household processing after the visit or failure. Deny is the assigned condition. Check for a verified loss of endpoints and the game's subsequent failure signal before interpreting it as a failed trip.
 4. **Compare** shows resource levels approximately 30, 60, 120 and 180 game minutes from each household's own checkout. The separate mark is the observed visit or path failure. A question mark means unavailable. [SupplyLedger](SupplyLedger.cs) checks for increases, gaps, large falls and decreases outside the household update. A rate fit means the decrease multiplied by 256 equals the daily value just after processing. A household resource balance cannot establish delivery of a specific product.
