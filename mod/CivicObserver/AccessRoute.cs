@@ -55,14 +55,18 @@ namespace CivicObserver
             {
                 var candidate = (PathTarget)destinations.GetType().GetProperty("Item")
                     .GetValue(destinations, new object[] { i });
-                Entity e = candidate.m_Entity;
+                // The logical destination is m_Target. m_Entity can be a
+                // different network element for every way into this site.
+                Entity e = candidate.m_Target;
                 if (e == Entity.Null || (e != target && e != site))
                 {
-                    diagnostic = e == Entity.Null ? "Missing endpoint" :
-                        "Other endpoint " + ResidentReader.Id(e) + " / ends " + ends;
+                    diagnostic = "Ends " + ends + " / target " + (e == Entity.Null ? "none" : ResidentReader.Id(e)) +
+                        " / node " + (candidate.m_Entity == Entity.Null ? "none" : ResidentReader.Id(candidate.m_Entity));
                     return false;
                 }
             }
+
+            diagnostic = "CurrentLocation / all " + ends + " ends match the seller or site";
 
             // In this build Clear changes only the length in the copied list
             // header. No element, allocator, graph edge, result or flag is edited.

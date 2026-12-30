@@ -42,7 +42,13 @@ namespace Unity.Entities
             if (!readOnly) throw new Exception("Writable buffer requested");
             return new Buffer<T>(GetComponentData<T[]>(e));
         }
-        public void SetComponentData<T>(Entity e, T value) { throw new Exception("Component write"); }
+        internal bool AllowReplan;
+        public void SetComponentData<T>(Entity e, T value)
+        {
+            if (!AllowReplan || typeof(T) != typeof(PathOwner) ||
+                ((PathOwner)(object)value).m_State != PathFlags.Obsolete) throw new Exception("Component write");
+            e.Put(value);
+        }
     }
     public sealed class World
     {

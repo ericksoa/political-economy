@@ -26,7 +26,8 @@ namespace CivicObserver
         internal string Visit = "No matching visit observed", End = "Waiting for checkout";
         internal int AppliedCount, EligibleCount, Dropped;
         internal bool Done;
-        private readonly bool deny;
+        private readonly bool deny, refresh;
+        private bool refreshed;
         private readonly uint start;
         private Entity actor, family, target, site, avatar;
         private Entity[] members;
@@ -40,11 +41,12 @@ namespace CivicObserver
         private PathFlags lastState;
         private bool stateKnown;
 
-        internal AccessTrial(bool treatment, uint frame)
+        internal AccessTrial(bool treatment, uint frame, bool allowRefresh = false)
         {
             start = frame;
             deny = treatment;
-            Mode = deny ? "Deny route ends" : "Unchanged";
+            refresh = allowRefresh;
+            Mode = deny ? "Deny route ends" : refresh ? "Route control" : "Unchanged";
         }
 
         internal string Coverage
@@ -257,6 +259,35 @@ namespace CivicObserver
                 if (!ended) End = "Cutoff at " + frame;
                 Add(frame, phase, "Cash window closed");
             }
+        }
+
+        internal void RefreshRoute(EntityManager em, ResidentReader reader, uint frame, bool lab)
+        {
+            if (!lab || !refresh || !Seeking || refreshed || frame < paid ||
+                frame - paid < 2048 || frame - paid >= 18432 || !gone || !seenTrip ||
+                !Identity(em, reader) || !Shopping(em) || em.HasComponent<OnlineShopping>(actor) ||
+                (em.HasComponent<Arrived>(actor) && ComponentReads.Enabled<Arrived>(em, actor))) return;
+            foreach (var member in members)
+                if (em.HasComponent<ResourceBuyer>(member)) return;
+            var e = Traveler(em, reader);
+            if (e == Entity.Null || e != avatar || !em.HasComponent<PathOwner>(e) ||
+                !em.HasComponent<Target>(e) || em.HasComponent<Game.Creatures.CurrentVehicle>(e)) return;
+            var to = ComponentReads.Read<Target>(em, e).m_Target;
+            if (to != target && to != site) return;
+            if (em.HasComponent<CurrentBuilding>(actor))
+            {
+                Entity b = ComponentReads.Read<CurrentBuilding>(em, actor).m_CurrentBuilding;
+                if (b == target || b == site) return;
+            }
+            var owner = ComponentReads.Read<PathOwner>(em, e);
+            if (owner.m_State != 0) return;
+            refreshed = true;
+            ComponentReads.Recalculate(em, e, owner);
+            var check = ComponentReads.Read<PathOwner>(em, e);
+            if (check.m_State != PathFlags.Obsolete)
+                throw new InvalidOperationException("Route refresh not confirmed");
+            Add(frame, "Gate", "Refresh requested / obsolete read back");
+            Readback = "Refreshed at " + frame + " / awaiting query";
         }
 
         internal bool NeedsSetup(EntityManager em, ResidentReader reader)

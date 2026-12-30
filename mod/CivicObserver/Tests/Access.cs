@@ -100,11 +100,11 @@ namespace CivicObserver
                           new Resources { m_Resource = Resource.Food, m_Amount = food } });
         }
 
-        private AccessChecks(bool deny = true)
+        private AccessChecks(bool deny = true, bool refresh = false)
         {
             reader = new ResidentReader(em, null);
             this.deny = deny;
-            trial = new AccessTrial(deny, 0);
+            trial = new AccessTrial(deny, 0, refresh);
             home.Put(new Household { m_Resources = 2, m_ShoppedValuePerDay = 10 });
             home.Put(new[] { new HouseholdCitizen { m_Citizen = person } });
             person.Put(new Citizen());
@@ -144,7 +144,7 @@ namespace CivicObserver
 
         private FakeTargets Targets(params Entity[] places)
         {
-            return new FakeTargets(Array.ConvertAll(places, p => new PathTarget { m_Entity = p, m_Target = lane }));
+            return new FakeTargets(Array.ConvertAll(places, p => new PathTarget { m_Target = p, m_Entity = lane }));
         }
 
         private FakeNativeReference Enqueue(Entity owner)
@@ -194,7 +194,7 @@ namespace CivicObserver
             Check(trial.EligibleCount == 1 && trial.AppliedCount == (deny ? 1 : 0), "Wrong access counts");
             Check(unrelated.Writes == 0 && unrelated.Value.m_EndTargets.Length == 1, "Another traveler changed");
             Check(query.Writes == (deny ? 1 : 0) && query.Value.m_EndTargets.Length == (deny ? 0 : 1) &&
-                query.Value.m_StartTargets.Length == 1 && query.Value.m_StartTargets[0].m_Entity == home &&
+                query.Value.m_StartTargets.Length == 1 && query.Value.m_StartTargets[0].m_Target == home &&
                 query.Value.m_State == PathfindActionState.Pending && copy.m_EndTargets.Length == 1,
                 "Unexpected change to the pending query");
             Actions.m_Items.Clear();
@@ -229,8 +229,30 @@ namespace CivicObserver
             panel.CheckAccessPage(0, 55);
         }
 
+        private void Replan()
+        {
+            Depart();
+            avatar.Put(new PathOwner());
+            em.AllowReplan = true;
+            trial.Sample(em, reader, 2064, "Sim");
+            trial.RefreshRoute(em, reader, 2064, false);
+            trial.RefreshRoute(em, reader, 2063, true);
+            Check(em.GetComponentData<PathOwner>(avatar).m_State == 0, "Unchecked refresh");
+            trial.RefreshRoute(em, reader, 2064, true);
+            Check(em.GetComponentData<PathOwner>(avatar).m_State == PathFlags.Obsolete, "No replan");
+            avatar.Put(new PathOwner());
+            trial.RefreshRoute(em, reader, 2065, true);
+            Check(em.GetComponentData<PathOwner>(avatar).m_State == 0, "Refreshed twice");
+            avatar.Put(new PathOwner { m_State = PathFlags.Pending });
+            var q = Enqueue(avatar);
+            Route(2065);
+            Check(q.Writes == (deny ? 1 : 0) && trial.EligibleCount == 1, "Replanned route mismatch");
+        }
+
         private static void Main()
         {
+            new AccessChecks(false, true).Replan();
+            new AccessChecks(true, true).Replan();
             new AccessChecks(false).Run();
             new AccessChecks().Run();
             Reject("closed gate", lab: false);

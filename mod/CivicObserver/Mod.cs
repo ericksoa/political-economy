@@ -83,6 +83,7 @@ namespace CivicObserver
                 var setup = world.GetExistingSystemManaged<PathfindSetupSystem>();
                 var queue = world.GetExistingSystemManaged<Game.Pathfind.PathfindQueueSystem>();
                 if (sim == null || setup == null || queue == null || sim.selectedSpeed == 0) return;
+                trace.Access.RefreshRoute(s.EntityManager, s.reader, sim.frameIndex, LabChoice.ManualLab(world));
                 if (!trace.Access.NeedsSetup(s.EntityManager, s.reader)) return;
                 setup.CompleteSetup();
                 trace.Access.Route(s.EntityManager, s.reader, sim.frameIndex, queue, LabChoice.ManualLab(world));
@@ -376,7 +377,7 @@ namespace CivicObserver
                         purchases.Clear(null);
                         if (access != 0)
                         {
-                            audit.Access = new AccessTrial(access == 2, frame);
+                            audit.Access = new AccessTrial(access == 2, frame, access != 1);
                             audit.Status = "Paused / resume to watch first eligible local order";
                         }
                         panel.Trace = audit;

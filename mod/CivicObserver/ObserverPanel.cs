@@ -652,16 +652,17 @@ namespace CivicObserver
             Section(540, "ACCESS EXPERIMENT   /   DISPOSABLE LAB ONLY");
             GUI.Label(new Rect(16, 575, 398, 35), "One paid shopping trip", title);
             GUI.Label(new Rect(16, 620, 398, 198),
-                "Watch the first matched local debit and queued shopping trip in the two buildings. The control leaves the route unchanged.\n\n" +
-                "Deny once removes the destinations from one pending route search for that shopper. The game may retry. No road, cash or stock edits.\n\n" +
+                "Watch the first matched local debit and queued shopping trip in the two buildings. Unchanged observes the game.\n\n" +
+                "Route control and Deny once can refresh one cached route. Only Deny once removes the ends of one search for that shopper. The game may retry.\n\n" +
                 "Follow for three game hours. Keep autosave off and exit without saving. Stop prevents any new action.", prose);
-            if (Click(16, 98, "Back", 851)) { accessMenu = false; return; }
-            bool control = Click(122, 141, "Unchanged", 851);
-            if (Click(271, 142, "Deny once", 851) || control)
+            if (Click(16, 98, "Back", 900)) { accessMenu = false; return; }
+            bool control = Click(16, 119, "Unchanged", 851);
+            bool refresh = Click(142, 137, "Route control", 851);
+            if (Click(286, 128, "Deny once", 851) || control || refresh)
             {
                 ClearRequest();
                 RequestFrame = SampleFrame;
-                AccessMode = control ? 1 : 2;
+                AccessMode = control ? 1 : refresh ? 3 : 2;
                 StartTrace = true;
             }
         }

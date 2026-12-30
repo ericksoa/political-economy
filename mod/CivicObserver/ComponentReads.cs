@@ -52,7 +52,7 @@ namespace CivicObserver
         }
 
         // The legacy compiler needs a closed generic method. Keep writes specific to routes.
-        private static class RouteWrite
+        private static class RouteWrite<T> where T : struct
         {
             internal static readonly MethodInfo Set = Resolve();
             private static MethodInfo Resolve()
@@ -64,7 +64,7 @@ namespace CivicObserver
                     var args = m.GetParameters();
                     if (args.Length == 2 && args[0].ParameterType == typeof(Entity) &&
                         args[1].ParameterType == m.GetGenericArguments()[0])
-                        return m.MakeGenericMethod(typeof(Game.Pathfind.PathInformation));
+                        return m.MakeGenericMethod(typeof(T));
                 }
                 throw new MissingMethodException("EntityManager.SetComponentData");
             }
@@ -72,7 +72,15 @@ namespace CivicObserver
 
         internal static void WriteRoute(EntityManager manager, Entity person, Game.Pathfind.PathInformation path)
         {
-            RouteWrite.Set.Invoke(manager, new object[] { person, path });
+            RouteWrite<Game.Pathfind.PathInformation>.Set.Invoke(manager, new object[] { person, path });
+        }
+
+        // The lab can ask the game to recalculate an existing route once.
+        // It never supplies a failure result or removes the route buffer.
+        internal static void Recalculate(EntityManager em, Entity traveler, Game.Pathfind.PathOwner owner)
+        {
+            owner.m_State |= Game.Pathfind.PathFlags.Obsolete;
+            RouteWrite<Game.Pathfind.PathOwner>.Set.Invoke(em, new object[] { traveler, owner });
         }
 
         private static object ReadOnlyBuffer<T>(EntityManager manager, Entity entity) where T : struct
