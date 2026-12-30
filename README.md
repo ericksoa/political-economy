@@ -19,6 +19,8 @@ The Windows mod runs alongside the game with local inference. The largest live n
 
 ### Who got paid?
 
+In [two new order timelines](docs/studies/2026-12-30-order-results.md), the household debit and an equal business credit appeared when the shopping trip entered the queue. In one run, Todd reached the business’s building about **84 game minutes later**. Neither run yielded a direct receipt. To follow the sequence yourself, pause, pin a resident and select [Follow order](mod/CivicObserver/README.md#follow-order) before resuming. This read-only mode needs no model.
+
 Todd made two telecom requests during the same [six-hour game run](docs/studies/2026-12-30-receipt-results.md). At 11:42 his household lost 600. The destination was an outside connection with a stock entry of zero and **no cash entry**. At 17:02 the household lost 550 and a local business gained 550. We can distinguish a missing balance from a measured zero. Neither request supplied a direct receipt.
 
 The [read-only payment trace](mod/CivicObserver/README.md#trace-payments) followed 20 households on each of two loads with AI off. Sixteen requests showed equal cash movements at local sites. Five had outside destinations with unreadable credits. We still cannot identify local spending under the [study rules](docs/studies/2026-12-30-receipts.md). Open the [earlier four-checkout replay](receipt-replay.html) locally to see why we changed the measurement.

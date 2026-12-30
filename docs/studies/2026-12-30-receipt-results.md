@@ -107,6 +107,8 @@ Run B’s last request occurred at frame 28,571,606. The remaining follow-up end
 
 ## Research decision
 
+**Follow-up.** The [later order study](2026-12-30-order-results.md) captured request removal, travel and one visit at the leased destination. The two new loads yielded no direct purchase record. The original findings below remain unchanged.
+
 | Claim | Evidence |
 | --- | --- |
 | A household balance fell and a local destination’s balance rose by the same amount | Paired game readings for 16 requests across the two loads. |
