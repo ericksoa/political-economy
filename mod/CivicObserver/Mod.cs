@@ -19,6 +19,8 @@ namespace CivicObserver
             updates.UpdateAt<OrderTick>(SystemUpdatePhase.GameSimulation);
             updates.UpdateAt<OrderPost>(SystemUpdatePhase.PostSimulation);
             updates.UpdateAfter<AccessRouting, PathfindSetupSystem>(SystemUpdatePhase.MainLoop);
+            updates.UpdateBefore<BeforeHouseholdUse, HouseholdBehaviorSystem>(SystemUpdatePhase.GameSimulation);
+            updates.UpdateAfter<AfterHouseholdUse, HouseholdBehaviorSystem>(SystemUpdatePhase.GameSimulation);
             ResidentSystem.Active = true;
         }
 
@@ -41,6 +43,18 @@ namespace CivicObserver
     {
         public override int GetUpdateInterval(SystemUpdatePhase phase) { return 1; }
         protected override void OnUpdate() { ResidentSystem.OrderSample(World, "Post"); }
+    }
+
+    public partial class BeforeHouseholdUse : GameSystemBase
+    {
+        public override int GetUpdateInterval(SystemUpdatePhase phase) { return 64; }
+        protected override void OnUpdate() { ResidentSystem.HouseholdStep(World, true); }
+    }
+
+    public partial class AfterHouseholdUse : GameSystemBase
+    {
+        public override int GetUpdateInterval(SystemUpdatePhase phase) { return 64; }
+        protected override void OnUpdate() { ResidentSystem.HouseholdStep(World, false); }
     }
 
     public partial class AccessRouting : GameSystemBase
@@ -70,12 +84,32 @@ namespace CivicObserver
             current = null;
         }
 
+        internal static void HouseholdStep(World world, bool before)
+        {
+            var s = current;
+            if (!Active || s == null || s.World != world || !s.ready || !s.watch.Pinned || s.reader == null) return;
+            var trace = s.audit;
+            if (trace == null || trace.Supply == null || trace.Complete || trace.Stopping) return;
+            try
+            {
+                var sim = world.GetExistingSystemManaged<SimulationSystem>();
+                if (sim != null) trace.Supply.Behavior(s.EntityManager, s.reader, sim.frameIndex, before);
+            }
+            catch (System.Exception ex)
+            {
+                trace.Status = "Interrupted / household / " + ex.GetBaseException().GetType().Name;
+                trace.Complete = true;
+            }
+        }
+
         internal static void CheckAccess(World world)
         {
             var s = current;
             if (!Active || s == null || s.World != world || !s.ready || !s.watch.Pinned || s.reader == null) return;
             var trace = s.audit;
-            if (trace == null || trace.Access == null || trace.Complete || trace.Stopping || !trace.Access.Seeking) return;
+            if (trace == null || trace.Complete || trace.Stopping) return;
+            var gate = trace.Supply == null ? trace.Access : trace.Supply.Gate;
+            if (gate == null || !gate.Seeking) return;
             try
             {
                 if (!LabChoice.ManualLab(world)) { trace.Complete = true; trace.Status = "Lab gate closed"; return; }
@@ -83,10 +117,10 @@ namespace CivicObserver
                 var setup = world.GetExistingSystemManaged<PathfindSetupSystem>();
                 var queue = world.GetExistingSystemManaged<Game.Pathfind.PathfindQueueSystem>();
                 if (sim == null || setup == null || queue == null || sim.selectedSpeed == 0) return;
-                trace.Access.RefreshRoute(s.EntityManager, s.reader, sim.frameIndex, LabChoice.ManualLab(world));
-                if (!trace.Access.NeedsSetup(s.EntityManager, s.reader)) return;
+                gate.RefreshRoute(s.EntityManager, s.reader, sim.frameIndex, LabChoice.ManualLab(world));
+                if (!gate.NeedsSetup(s.EntityManager, s.reader)) return;
                 setup.CompleteSetup();
-                trace.Access.Route(s.EntityManager, s.reader, sim.frameIndex, queue, LabChoice.ManualLab(world));
+                gate.Route(s.EntityManager, s.reader, sim.frameIndex, queue, LabChoice.ManualLab(world));
             }
             catch (System.Exception ex)
             {
@@ -101,12 +135,12 @@ namespace CivicObserver
             if (!Active || system == null || system.World != world || !system.ready ||
                 !system.watch.Pinned || system.reader == null) return;
             var trace = system.audit;
-            if (trace == null || (trace.Order == null && trace.Refunds == null && trace.Access == null) || trace.Stopping || trace.Complete) return;
+            if (trace == null || (trace.Order == null && trace.Refunds == null && trace.Access == null && trace.Supply == null) || trace.Stopping || trace.Complete) return;
             try
             {
                 var simulation = world.GetExistingSystemManaged<SimulationSystem>();
                 if (simulation == null) return;
-                if ((trace.Refunds != null || trace.Access != null) && phase == "Sim")
+                if ((trace.Refunds != null || trace.Access != null || trace.Supply != null) && phase == "Sim")
                     trace.SimStep(system.EntityManager, system.reader, simulation.frameIndex);
                 if (trace.Order != null)
                     trace.Order.Sample(system.EntityManager, system.reader, simulation.frameIndex, phase);
@@ -369,13 +403,13 @@ namespace CivicObserver
                     lab.Trial.Mode == Choice.Unchanged && !lab.Trial.Started)
                 {
                     if (access != 0 && (!lab.Manual || !LabChoice.ManualLab(World) || followOrder || refunds)) return;
-                    audit = ReceiptAudit.Begin(EntityManager, reader, person, frame, followOrder, refunds);
+                    audit = ReceiptAudit.Begin(EntityManager, reader, person, frame, followOrder, refunds, access == 4);
                     if (audit == null) panel.BuildingNote = "No stable household and lease for this pin.";
                     else
                     {
                         lab.Reset();
                         purchases.Clear(null);
-                        if (access != 0)
+                        if (access != 0 && access != 4)
                         {
                             audit.Access = new AccessTrial(access == 2, frame, access != 1);
                             audit.Status = "Paused / resume to watch first eligible local order";

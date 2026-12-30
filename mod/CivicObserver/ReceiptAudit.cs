@@ -53,6 +53,7 @@ namespace CivicObserver
             internal Purchase Sample;
             internal Snapshot Before;
             internal Entry Cash;
+            internal int? ItemBefore;
         }
 
         internal readonly List<Row> Rows = new List<Row>();
@@ -66,6 +67,7 @@ namespace CivicObserver
         internal uint Started { get { return clock.Start; } }
         internal uint Frame { get { return clock.Frame; } }
         internal bool Complete, Stopping;
+        internal SupplyStudy Supply;
         internal AccessTrial Access;
         internal OrderTrail Order;
         internal RefundAudit Refunds;
@@ -78,7 +80,7 @@ namespace CivicObserver
                 em.HasComponent<Household>(family) && em.HasBuffer<HouseholdCitizen>(family);
         }
 
-        internal static ReceiptAudit Begin(EntityManager em, ResidentReader reader, Entity pin, uint frame, bool followOrder = false, bool refunds = false)
+        internal static ReceiptAudit Begin(EntityManager em, ResidentReader reader, Entity pin, uint frame, bool followOrder = false, bool refunds = false, bool supplies = false)
         {
             Entity origin = reader.Family(pin);
             if (origin == Entity.Null || !em.HasComponent<Lease>(origin)) return null;
@@ -86,7 +88,7 @@ namespace CivicObserver
             if (!Linked(em, reader, origin, building) || !em.HasBuffer<Renter>(building)) return null;
             var audit = new ReceiptAudit { clock = new ReceiptClock(frame), Status = "Paused / resume to observe six game hours" };
             var records = new Membership<Entity>();
-            var sites = NearbyHomes.Find(em, reader, building);
+            var sites = supplies ? NearbyHomes.RentalBuildings(em, reader, building, true) : NearbyHomes.Find(em, reader, building);
             sites.Insert(0, building);
             foreach (var site in sites)
             {
@@ -108,13 +110,19 @@ namespace CivicObserver
                     var anchor = family == origin ? pin : people[0];
                     if (Array.IndexOf(people, anchor) < 0) return null;
                     audit.homes.Add(new Home { Anchor = anchor, Family = family, Roster = people, Building = site });
-                    if (++added == 12) break;
+                    added++;
+                    if (supplies ? audit.Homes >= SupplyStudy.Limit : added == 12) break;
                 }
                 if (site == building && (audit.Homes == 0 || audit.homes[0].Family != origin)) return null;
-                if (site != building && added > 0) break;
+                if (supplies ? audit.Homes >= SupplyStudy.Limit : site != building && added > 0) break;
             }
             audit.Active = audit.Homes;
-            if (refunds)
+            if (supplies)
+            {
+                audit.Supply = new SupplyStudy(audit.Homes);
+                audit.Status = "Paused / resume to match the same shop and item";
+            }
+            else if (refunds)
             {
                 audit.Refunds = new RefundAudit();
                 foreach (var h in audit.homes) audit.Refunds.Enroll(h.Family, h.Roster);
@@ -318,6 +326,11 @@ namespace CivicObserver
                 Price = PriceNote(world, em, item),
                 Follow = target == Entity.Null ? "No valid destination" : "Tracking original target"
             };
+            if (Supply != null)
+            {
+                Supply.Pair(em, reader, r, after, h.Family, h.Roster, p.Before.Resources, h.ItemBefore);
+                return;
+            }
             if (Access != null)
             {
                 Access.Pair(em, reader, r, after, h.Family, h.Roster);
@@ -354,8 +367,21 @@ namespace CivicObserver
             Rows.Add(r);
         }
 
+        // Check members before allocating a full purchasing probe for a
+        // larger passive cohort. All active purchasers still enter MarkShared.
+        private static bool HasOrder(EntityManager em, ResidentReader reader, Home h)
+        {
+            if (!reader.Valid(h.Family)) return false;
+            if (em.HasComponent<ResourceBuyer>(h.Family) || em.HasComponent<ResourceBought>(h.Family)) return true;
+            foreach (var p in h.Roster)
+                if (reader.Valid(p) && (em.HasComponent<ResourceBuyer>(p) || em.HasComponent<ResourceBought>(p))) return true;
+            return false;
+        }
+
         internal void SimStep(EntityManager em, ResidentReader reader, uint frame)
         {
+            if (Supply != null && !Complete && !Stopping)
+                Supply.Sample(em, reader, frame, "Sim");
             if (Access != null && !Complete && !Stopping)
                 Access.Sample(em, reader, frame, "Sim");
             if (Refunds != null && !Complete && !Stopping)
@@ -373,6 +399,16 @@ namespace CivicObserver
                 return;
             }
             var em = world.EntityManager;
+            if (Supply != null)
+            {
+                Supply.Sample(em, reader, frame, before ? "Pre" : "After");
+                if (Supply.Treatment != null || Supply.Done)
+                {
+                    Complete = Supply.Done;
+                    Status = Complete ? "Finished / check both windows and gaps" : "Matched / watching both household balances";
+                    return;
+                }
+            }
             if (Access != null) Access.Sample(em, reader, frame, before ? "Pre" : "After");
             if (Order != null) Order.Sample(em, reader, frame, before ? "Pre" : "After");
             if (Refunds != null) Refunds.Sample(em, reader, frame, before ? "Pre" : "After", collecting);
@@ -382,6 +418,7 @@ namespace CivicObserver
                 foreach (var h in homes)
                 {
                     if (h.Lost) continue;
+                    if (Supply != null && !HasOrder(em, reader, h)) continue;
                     if (!Stable(em, reader, h)) { Retire(h); continue; }
                     if (!collecting && Refunds == null) continue;
                     h.Probe.Before(world, em, reader, h.Anchor, frame, false);
@@ -391,6 +428,7 @@ namespace CivicObserver
                     if (h.Sample.Holder != null)
                     {
                         h.Before = Read(em, reader, h.Probe.Destination, h.Probe.Item);
+                        if (Supply != null) h.ItemBefore = ComponentReads.ObservedAmount(em, h.Family, h.Probe.Item);
                     }
                     batch.Add(h.Sample);
                 }
@@ -402,7 +440,7 @@ namespace CivicObserver
             for (int i = 0; i < homes.Count; ++i)
             {
                 var h = homes[i];
-                if (h.Lost) continue;
+                if (h.Lost || (Supply != null && h.Sample == null)) continue;
                 if (!Stable(em, reader, h)) { Retire(h); continue; }
                 if (h.Sample == null) continue;
                 h.Probe.After(em, reader, h.Anchor, frame, null);
@@ -410,6 +448,12 @@ namespace CivicObserver
                 h.Sample = null;
             }
             if (Complete) return;
+            if (Supply != null)
+            {
+                Complete = !clock.Collecting && Supply.Treatment == null;
+                Status = Complete ? "No exact pair before the six-hour cutoff" : "Looking for a match / six-hour enrollment";
+                return;
+            }
             if (Access != null)
             {
                 Complete = Access.Done;

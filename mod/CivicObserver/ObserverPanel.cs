@@ -31,6 +31,7 @@ namespace CivicObserver
             StartTrace = FollowOrder = CheckRefunds = receiptDetail = false;
             ClearRefundView();
             ClearAccessView();
+            ClearSupplyView();
             accessMenu = false;
             AccessMode = 0;
             viewedOrder = null;
@@ -207,7 +208,8 @@ namespace CivicObserver
             }
             if (Trace != null)
             {
-                if (Trace.Access != null) DrawAccessTrial();
+                if (Trace.Supply != null) DrawSupplyStudy();
+                else if (Trace.Access != null) DrawAccessTrial();
                 else if (Trace.Refunds != null) DrawRefunds();
                 else if (Trace.Order != null) DrawOrderTrail();
                 else DrawReceipts(s);
@@ -654,7 +656,15 @@ namespace CivicObserver
             GUI.Label(new Rect(16, 620, 398, 198),
                 "Watch the first matched local debit and queued shopping trip in the two buildings. Unchanged observes the game.\n\n" +
                 "Route control and Deny once can refresh one cached route. Only Deny once removes the ends of one search for that shopper. The game may retry.\n\n" +
-                "Follow for three game hours. Keep autosave off and exit without saving. Stop prevents any new action.", prose);
+                "Supplies screens up to 384 homes and denies one later trip to the same shop for the same item. Keep autosave off. Exit without saving.", prose);
+            if (Click(126, 288, "Supplies / one denial after a visit", 900))
+            {
+                ClearRequest();
+                RequestFrame = SampleFrame;
+                AccessMode = 4;
+                StartTrace = true;
+                return;
+            }
             if (Click(16, 98, "Back", 900)) { accessMenu = false; return; }
             bool control = Click(16, 119, "Unchanged", 851);
             bool refresh = Click(142, 137, "Route control", 851);

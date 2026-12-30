@@ -74,6 +74,18 @@ namespace CivicObserver
                 !GUI.Labels.Contains(Trace.Access.Reversal) || Trace.Stopping)
                 throw new InvalidOperationException("Access evidence missing while browsing");
         }
+
+        internal void CheckSupplyPage(int x, SupplyCase trip)
+        {
+            GUI.Labels.Clear();
+            Event.current.mousePosition = new Vector2 { x = x, y = 150 };
+            DrawSupplyStudy();
+            Event.current.mousePosition = new Vector2();
+            if (Trace.Stopping || (trip == null ? !GUI.Labels.Contains("Pool at mark") :
+                !GUI.Labels.Contains(trip.Shopper) || !GUI.Labels.Contains(trip.Ledger.Outcome) ||
+                !GUI.Labels.Contains(trip.Ledger.Drop(0))))
+                throw new InvalidOperationException("Wrong supply evidence while browsing");
+        }
     }
 
     internal sealed class AccessChecks
@@ -105,26 +117,31 @@ namespace CivicObserver
             reader = new ResidentReader(em, null);
             this.deny = deny;
             trial = new AccessTrial(deny, 0, refresh);
-            home.Put(new Household { m_Resources = 2, m_ShoppedValuePerDay = 10 });
-            home.Put(new[] { new HouseholdCitizen { m_Citizen = person } });
-            person.Put(new Citizen());
-            person.Put(new HouseholdMember { m_Household = home });
-            person.Put(new ResourceBuyer { m_Payer = home, m_ResourceNeeded = Resource.Food, m_AmountNeeded = 2 });
-            person.Put(new PathInformation { m_Destination = seller });
-            person.Put(new[] { new TripNeeded { m_TargetAgent = seller, m_Purpose = Purpose.Shopping, m_Resource = Resource.Food } });
+            row = Order(person, home, 1, 16);
             site.Put(new Building());
             site.Put(new[] { new Renter { m_Renter = seller } });
             seller.Put(new PropertyRenter { m_Property = site });
             seller.Put(new CompanyData());
             seller.Put(new ResourceSeller());
-            Balance(home, 90, 2);
             Balance(seller, 10, 3);
             request = new PathfindActionData {
                 m_State = PathfindActionState.Pending, m_DestinationType = SetupTargetType.CurrentLocation,
                 m_StartTargets = Targets(home), m_EndTargets = Targets(seller)
             };
-            row = new ReceiptAudit.Row {
-                Source = person, Destination = seller, Seat = 1, Frame = 16, Channel = "Local site",
+        }
+
+        private ReceiptAudit.Row Order(Entity shopper, Entity family, int seat, uint frame)
+        {
+            family.Put(new Household { m_Resources = 2, m_ShoppedValuePerDay = 10 });
+            family.Put(new[] { new HouseholdCitizen { m_Citizen = shopper } });
+            Balance(family, 90, 2);
+            shopper.Put(new Citizen());
+            shopper.Put(new HouseholdMember { m_Household = family });
+            shopper.Put(new ResourceBuyer { m_Payer = family, m_ResourceNeeded = Resource.Food, m_AmountNeeded = 2 });
+            shopper.Put(new PathInformation { m_Destination = seller });
+            shopper.Put(new[] { new TripNeeded { m_TargetAgent = seller, m_Purpose = Purpose.Shopping, m_Resource = Resource.Food } });
+            return new ReceiptAudit.Row {
+                Source = shopper, Destination = seller, Seat = seat, Frame = frame, Channel = "Local site",
                 Item = Resource.Food, Amount = 2, Product = "Food", BeforeCash = 100, AfterCash = 90,
                 Debit = 10, Credit = 10, StockOut = 2, Goods = 2, Shopping = 10
             };
@@ -133,13 +150,18 @@ namespace CivicObserver
         private void Depart()
         {
             trial.Pair(em, reader, row, ReceiptAudit.Read(em, reader, seller, Resource.Food), home, new[] { person });
-            person.Remove<ResourceBuyer>();
-            person.Remove<TripNeeded[]>();
-            person.Put(new TravelPurpose { m_Purpose = Purpose.Shopping, m_Resource = Resource.Food });
-            person.Put(new CurrentTransport { m_CurrentTransport = avatar });
-            avatar.Put(new Game.Creatures.Resident { m_Citizen = person });
-            avatar.Put(new Game.Common.Target { m_Target = seller });
-            avatar.Put(new PathOwner { m_State = PathFlags.Pending });
+            Travel(person, avatar);
+        }
+
+        private void Travel(Entity shopper, Entity traveler)
+        {
+            shopper.Remove<ResourceBuyer>();
+            shopper.Remove<TripNeeded[]>();
+            shopper.Put(new TravelPurpose { m_Purpose = Purpose.Shopping, m_Resource = Resource.Food });
+            shopper.Put(new CurrentTransport { m_CurrentTransport = traveler });
+            traveler.Put(new Game.Creatures.Resident { m_Citizen = shopper });
+            traveler.Put(new Game.Common.Target { m_Target = seller });
+            traveler.Put(new PathOwner { m_State = PathFlags.Pending });
         }
 
         private FakeTargets Targets(params Entity[] places)
@@ -218,15 +240,115 @@ namespace CivicObserver
                 trial.Credits.Contains("Home gains 10") && trial.Events.Exists(e =>
                     e.Frame == 20 && e.Text.Contains("Unlinked reverse 10")), "Reverse movement lost or misattributed");
 
-            var building = new Entity(8);
-            building.Put(new[] { new Renter { m_Renter = home } });
-            home.Put(new PropertyRenter { m_Property = building });
-            var audit = ReceiptAudit.Begin(em, reader, person, 0);
+            var audit = Audit();
             audit.Access = trial;
             var panel = new ObserverPanel { Trace = audit };
             panel.CheckAccessPage(0, 0);
             panel.CheckAccessPage(6, 350);
             panel.CheckAccessPage(0, 55);
+        }
+
+        private ReceiptAudit Audit()
+        {
+            var building = new Entity(8);
+            building.Put(new[] { new Renter { m_Renter = home } });
+            home.Put(new PropertyRenter { m_Property = building });
+            return ReceiptAudit.Begin(em, reader, person, 0);
+        }
+
+        private static void Pool(Entity family, int resources, int daily)
+        {
+            family.Put(new Household { m_Resources = resources, m_ConsumptionPerDay = daily, m_ShoppedValuePerDay = 10 });
+        }
+
+        private void Checkout(SupplyStudy study, ReceiptAudit.Row sale, Entity family)
+        {
+            Pool(family, 12, 512);
+            Balance(seller, ComponentReads.Money(em, seller) + 10, ComponentReads.Amount(em, seller, sale.Item) - 2);
+            study.Pair(em, reader, sale, ReceiptAudit.Read(em, reader, seller, sale.Item),
+                family, new[] { sale.Source }, 10, 0);
+        }
+
+        private void Supplies()
+        {
+            var study = new SupplyStudy(3);
+            Balance(seller, 0, 9);
+            Checkout(study, row, home);
+            Travel(person, avatar);
+            study.Sample(em, reader, 17, "Sim");
+            person.Put(new CurrentBuilding { m_CurrentBuilding = site });
+            study.Sample(em, reader, 18, "Sim");
+            Check(study.Gate == null, "Passive visit opened a route gate");
+
+            var family = new Entity(9);
+            var traveler = new Entity(10);
+            var next = Order(other, family, 2, 19);
+            Checkout(study, next, family);
+            var visit = study.Control;
+            var denied = study.Treatment;
+            Check(visit != null && visit.Family == home && visit.Trial.Reached && visit.Ledger.MarkFrame == 18 &&
+                visit.Ledger.MarkBalance == 12 && denied != null && denied.Family == family &&
+                !visit.CanMatch(next, lane, new[] { other }) && !visit.CanMatch(next, site, new[] { person, other }),
+                "Visit pairing lost the site or household boundary");
+            Travel(other, traveler);
+            study.Sample(em, reader, 19, "Sim");
+            study.Sample(em, reader, 20, "Sim");
+            var untouched = Enqueue(avatar);
+            request.m_StartTargets = Targets(family);
+            var query = Enqueue(traveler);
+            study.Gate.Route(em, reader, 20, queue, false);
+            Check(query.Writes == 0, "Supply study bypassed the lab gate");
+            study.Gate.Route(em, reader, 20, queue, true);
+            Check(untouched.Writes == 0 && query.Writes == 1 && query.Value.m_EndTargets.Length == 0 &&
+                study.Gate.AppliedCount == 1 && denied.Ledger.MarkFrame == null, "Denial alone marked a failure");
+
+            // Inject the travel result and the processor's household changes independently.
+            study.Behavior(em, reader, 20, true);
+            Pool(family, 11, 257);
+            study.Behavior(em, reader, 20, false);
+            traveler.Put(new PathOwner { m_State = PathFlags.Failed });
+            study.Sample(em, reader, 21, "Sim");
+            study.Behavior(em, reader, 21, true);
+            Pool(family, 10, 256);
+            Pool(home, 11, 257);
+            study.Sample(em, reader, 21, "After");
+            study.Behavior(em, reader, 21, false);
+            var ledger = denied.Ledger;
+            Check(denied.Trial.DenialFailed && ledger.MarkFrame == 21 && ledger.MarkBalance == 11 && ledger.BehaviorCount == 2 &&
+                ledger.PostCount == 1 && ledger.PostFalls == 1 && ledger.PostMatches == 1 &&
+                ledger.Detail(0).Frame == 21 && visit.Ledger.PostCount == 1 && visit.Ledger.PostMatches == 0,
+                "Same-frame failures or exact post-update rates were lost");
+            Pool(family, 9, 256);
+            study.Sample(em, reader, 22, "Sim");
+            study.Behavior(em, reader, 22, true);
+            study.Behavior(em, reader, 22, false);
+            Check(ledger.OtherFalls == 1 && ledger.PostCount == 1 && denied.Brackets == 3 && ledger.Gaps == 0,
+                "Ordinary movement or an unchanged bracket counted as a behavior drop");
+
+            var third = new Entity(11);
+            Checkout(study, Order(new Entity(12), third, 3, 23), third);
+            var audit = Audit();
+            audit.Supply = study;
+            var panel = new ObserverPanel { Trace = audit };
+            panel.CheckSupplyPage(50, visit);
+            panel.CheckSupplyPage(180, denied);
+            panel.CheckSupplyPage(320, null);
+            Check(study.Control == visit && study.Treatment == denied && study.Gate == denied.Trial &&
+                query.Writes == 1 && em.GetComponentData<Household>(home).m_Resources == 11 &&
+                em.GetComponentData<Household>(family).m_Resources == 9 && ComponentReads.Money(em, family) == 90 &&
+                ComponentReads.Amount(em, family, Resource.Food) == 2, "Pair changed or observation wrote to a household");
+
+            study.Behavior(em, reader, 23, true);
+            Pool(family, 8, 256);
+            study.Behavior(em, reader, 24, false);
+            Check(ledger.Gaps == 1 && ledger.PostCount == 1 && ledger.Untracked == -1,
+                "A cross-frame bracket assigned a change to behavior");
+            study.Sample(em, reader, row.Frame + RefundCase.Window, "Sim");
+            Check(!study.Done && visit.Trial.FollowedToEnd && !visit.Interrupted && !denied.Trial.Done,
+                "The earlier visit ended both windows");
+            study.Sample(em, reader, next.Frame + RefundCase.Window, "Sim");
+            Check(study.Done && denied.Trial.FollowedToEnd && !denied.Interrupted && ledger.At180 == 8 &&
+                ledger.At30 == null, "Cutoff interrupted the study or filled a missing landmark");
         }
 
         private void Replan()
@@ -251,6 +373,7 @@ namespace CivicObserver
 
         private static void Main()
         {
+            new AccessChecks().Supplies();
             new AccessChecks(false, true).Replan();
             new AccessChecks(true, true).Replan();
             new AccessChecks(false).Run();

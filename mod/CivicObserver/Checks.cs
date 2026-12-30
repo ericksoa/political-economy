@@ -402,6 +402,7 @@ internal static class Checks
         ReceiptWindowChecks.Run(Check);
         ReceiptRuleChecks.Run(Check);
         ReverseFlowsChecks.Run(Check);
+        SupplyLedgerChecks.Run(Check);
         TransferChecks.Run(Check);
         LaborBookChecks.Run(Check);
         CapitalAccountChecks.Run(Check);

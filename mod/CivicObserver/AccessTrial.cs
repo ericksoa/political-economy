@@ -59,6 +59,10 @@ namespace CivicObserver
             "Full " + flows.Full + " / partial " + flows.Partial + " / refund unverified"; } }
         internal string Credits { get { return flows == null ? "-" : "Home gains " + flows.HomeIn +
             " / equal to debit " + flows.HomeMatches + " / steps " + flows.Samples; } }
+        internal bool FollowedToEnd { get; private set; }
+        internal bool DenialFailed { get { return failed && AppliedCount == 1; } }
+        internal bool Reached { get { return arrived; } }
+        internal bool HadFailure { get { return failed; } }
         internal bool Watching { get { return flows != null && !Done; } }
         internal bool Seeking { get { return Watching && !stopped && !failed && !ended && !arrived &&
             EligibleCount == 0 && gaps == 0; } }
@@ -256,6 +260,7 @@ namespace CivicObserver
             if (phase == "Sim" && frame - paid >= RefundCase.Window)
             {
                 Done = true;
+                FollowedToEnd = true;
                 if (!ended) End = "Cutoff at " + frame;
                 Add(frame, phase, "Cash window closed");
             }
