@@ -78,6 +78,8 @@ namespace CivicObserver
     internal sealed class ModelAnswer
     {
         internal string Selection, Reason, Failure;
+        internal string Evidence { get { return Reason; } }
+        internal int CountedTokens { get { return Input + Output; } }
         internal int Input, Output, ElapsedMs;
     }
     internal static class LocalModel

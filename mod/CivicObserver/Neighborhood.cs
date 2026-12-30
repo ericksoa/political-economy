@@ -30,6 +30,7 @@ namespace CivicObserver
         internal readonly int[] ReliefTrust, JobsTrust;
         private readonly HashSet<int> invited = new HashSet<int>();
         private uint opening;
+        internal string Model = LabChoice.HouseholdModel;
         private Task<ModelAnswer> work;
         private Stopwatch waiting;
         private Question question;
@@ -175,7 +176,7 @@ namespace CivicObserver
             string prompt = Prompt();
             Question q = question;
             waiting = Stopwatch.StartNew();
-            work = Inference.TryStart(() => LocalModel.Ask(LabChoice.HouseholdModel, prompt, q));
+            work = Inference.TryStart(() => LocalModel.Ask(Model, prompt, q));
             if (work == null) return false;
             Calls++;
             return true;
@@ -201,8 +202,8 @@ namespace CivicObserver
             work = null;
             bool valid = answer != null && answer.Failure == null && answer.ElapsedMs < LocalModel.DeadlineMs;
             string choice = valid ? answer.Selection : null;
-            string why = valid ? answer.Reason : "No valid response";
-            if (valid) Tokens += answer.Input + answer.Output;
+            string why = valid ? answer.Evidence : "No valid response";
+            if (valid) Tokens += answer.CountedTokens;
             else Failed++;
             switch (question)
             {

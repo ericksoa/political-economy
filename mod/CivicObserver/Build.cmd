@@ -13,7 +13,7 @@ if not exist "%managed%\Game.dll" (
 pushd "%~dp0" || exit /b 1
 if not exist "out\" mkdir out
 if not exist "out\" goto failed
-"%compiler%" /noconfig /nologo /langversion:5 /warnaserror+ /r:System.dll /r:System.Core.dll /r:System.Xml.dll /r:System.Runtime.Serialization.dll /target:exe /out:out\Checks.exe Observation.cs Purchase.cs Choice.cs Decision.cs CivicPriorities.cs HouseholdMind.cs LocalModel.cs AdvanceChoice.cs Council.cs CouncilChecks.cs SharedSellerChecks.cs BalancedTransfer.cs TransferChecks.cs NeighborhoodRules.cs NeighborhoodChecks.cs LaborBook.cs LaborBookChecks.cs CapitalAccount.cs CapitalAccountChecks.cs Checks.cs
+"%compiler%" /noconfig /nologo /langversion:5 /warnaserror+ /r:System.dll /r:System.Core.dll /r:System.Xml.dll /r:System.Runtime.Serialization.dll /target:exe /out:out\Checks.exe Observation.cs Purchase.cs Choice.cs Decision.cs CivicPriorities.cs HouseholdMind.cs LocalModel.cs DecisionClient.cs AdvanceChoice.cs Council.cs CouncilChecks.cs SharedSellerChecks.cs BalancedTransfer.cs TransferChecks.cs NeighborhoodRules.cs NeighborhoodChecks.cs LaborBook.cs LaborBookChecks.cs CapitalAccount.cs CapitalAccountChecks.cs DecisionClientChecks.cs Checks.cs
 if errorlevel 1 goto failed
 ".\out\Checks.exe"
 if errorlevel 1 goto failed
@@ -43,7 +43,7 @@ rem The legacy compiler must use the game's core libraries instead of Windows ms
   /reference:"%managed%\UnityEngine.IMGUIModule.dll" ^
   /reference:"%managed%\UnityEngine.TextRenderingModule.dll" ^
   Mod.cs Observation.cs Purchase.cs Choice.cs Decision.cs LabChoice.cs PurchaseProbe.cs ComponentReads.cs ResidentReader.cs ObserverPanel.cs ^
-  CivicPriorities.cs HouseholdMind.cs LocalModel.cs AdvanceChoice.cs HouseholdSession.cs Council.cs Society.cs BalancedTransfer.cs NeighborhoodRules.cs NearbyHomes.cs Neighborhood.cs ^
+  CivicPriorities.cs HouseholdMind.cs LocalModel.cs DecisionClient.cs AdvanceChoice.cs HouseholdSession.cs Council.cs Society.cs BalancedTransfer.cs NeighborhoodRules.cs NearbyHomes.cs Neighborhood.cs ^
   FirmPool.cs LaborBook.cs LaborMarket.cs LaborPrompts.cs LaborSession.cs LaborPanel.cs CapitalAccount.cs Production.cs CapitalSession.cs CapitalPanel.cs
 if errorlevel 1 goto failed
 echo Built out\CivicObserver.dll

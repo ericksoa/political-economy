@@ -14,6 +14,23 @@ namespace CivicObserver
         internal Ballot Vote;
         internal string Reason, Failure, Selection;
         internal long ElapsedMs, LoadMs;
+        internal bool Scored { get; set; }
+        internal System.Collections.Generic.Dictionary<string, double> Scores { get; set; }
+        internal double? Confidence { get; set; }
+        internal string Evidence
+        {
+            get
+            {
+                if (!Scored) return Reason;
+                var culture = System.Globalization.CultureInfo.InvariantCulture;
+                var values = new StringBuilder("Scores");
+                foreach (var pair in Scores)
+                    values.Append("  ").Append(pair.Key).Append(" ").Append(pair.Value.ToString("0.000", culture));
+                if (Confidence.HasValue) values.Append("  conf ").Append(Confidence.Value.ToString("0.000", culture));
+                return values.ToString();
+            }
+        }
+        internal int CountedTokens { get { return Math.Max(0, Input) + Math.Max(0, Output); } }
         internal int Input, Output;
         internal bool Valid { get { return Failure == null && (Action == Choice.Allow || Action == Choice.Defer); } }
     }
@@ -33,7 +50,7 @@ namespace CivicObserver
             LongOnly, ShortOnly, Compare, OriginalChoice, Bargain, Respond, Final, Forecast, Invest
         }
 
-        private static string[] Options(Question q)
+        internal static string[] Options(Question q)
         {
             switch (q)
             {
@@ -129,6 +146,7 @@ namespace CivicObserver
 
         internal static ModelAnswer Ask(string model, string prompt, Question q)
         {
+            if (model == DecisionClient.Model) return DecisionClient.Ask(prompt, q);
             var watch = Stopwatch.StartNew();
             try
             {

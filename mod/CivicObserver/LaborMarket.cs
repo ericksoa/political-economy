@@ -37,6 +37,7 @@ namespace CivicObserver
         internal bool Running { get; private set; }
         internal Question Stage { get; private set; }
         private int index;
+        internal string Model = LabChoice.HouseholdModel;
         private Task<ModelAnswer> task;
         private Stopwatch timer;
 
@@ -206,7 +207,7 @@ namespace CivicObserver
             var q = Stage;
             string text = Prompt();
             timer = Stopwatch.StartNew();
-            task = Inference.TryStart(() => LocalModel.Ask(LabChoice.HouseholdModel, text, q));
+            task = Inference.TryStart(() => LocalModel.Ask(Model, text, q));
             if (task == null) return false;
             Calls++;
             return true;
@@ -246,7 +247,7 @@ namespace CivicObserver
             if (!Running) return;
             bool valid = answer != null && answer.Failure == null && answer.ElapsedMs < LocalModel.DeadlineMs &&
                 LocalModel.Permitted(Stage, answer.Selection);
-            if (valid) Tokens += answer.Input + answer.Output;
+            if (valid) Tokens += answer.CountedTokens;
             else Failed++;
             string pick = valid ? answer.Selection : null;
             if (Stage == Question.Post)
@@ -282,13 +283,13 @@ namespace CivicObserver
                 case Question.Compare:
                     // Rank workload separately from accepting the preferred offer.
                     // A refusal is still available after comparison and after a counter.
-                    b.Reason = answer.Reason;
+                    b.Reason = answer.Evidence;
                     Move(pick == "area" ? Question.LongOnly : Question.ShortOnly, index,
                         "Worker " + (index + 1) + " deciding whether to proceed");
                     break;
                 case Question.LongOnly:
                 case Question.ShortOnly:
-                    if (b.Reason == null || pick == "leave") b.Reason = answer.Reason;
+                    if (b.Reason == null || pick == "leave") b.Reason = answer.Evidence;
                     if (pick == "leave")
                     {
                         b.Choice = b.Prior < 0 ? "Declined" : "Left market";
@@ -324,14 +325,14 @@ namespace CivicObserver
                     {
                         b.Choice = b.Prior < 0 ? "Declined" : "Left market";
                         b.Result = b.Choice;
-                        b.Reason = answer.Reason;
+                        b.Reason = answer.Evidence;
                         Next(index + 1);
                     }
                     else Move(Question.Forecast, index, "Preparing a demand forecast");
                     break;
                 case Question.Forecast:
                     b.Strong = pick == "strong";
-                    b.Report = pick + " / " + answer.Reason;
+                    b.Report = pick + " / " + answer.Evidence;
                     if (Book.Reserve(b.Home, b.Firm, b.Counter, b.Joined && Organized))
                     {
                         b.Wage = b.Counter;

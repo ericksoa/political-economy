@@ -31,6 +31,7 @@ namespace CivicObserver
         private readonly string[] homes;
         private int round, director;
         private bool closed;
+        internal string Model = LabChoice.HouseholdModel;
         private Task<ModelAnswer> decision;
         private Stopwatch timer;
 
@@ -227,7 +228,7 @@ namespace CivicObserver
                 if (!NeedsDecision(i)) continue;
                 string prompt = Prompt(i);
                 timer = Stopwatch.StartNew();
-                decision = Inference.TryStart(() => LocalModel.Ask(LabChoice.HouseholdModel, prompt, LocalModel.Question.Invest));
+                decision = Inference.TryStart(() => LocalModel.Ask(Model, prompt, LocalModel.Question.Invest));
                 if (decision == null) return false;
                 director = i;
                 Calls++;
@@ -257,8 +258,8 @@ namespace CivicObserver
                 p.Action = "No valid decision";
                 return;
             }
-            Tokens += answer.Input + answer.Output;
-            p.Reason = "Model text / " + answer.Reason;
+            Tokens += answer.CountedTokens;
+            p.Reason = answer.Evidence;
             p.Buy = answer.Selection == "invest";
             p.Action = p.Buy ? "Awaiting payment" : "Retain cash";
         }

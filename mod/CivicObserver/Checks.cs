@@ -402,6 +402,7 @@ internal static class Checks
         TransferChecks.Run(Check);
         LaborBookChecks.Run(Check);
         CapitalAccountChecks.Run(Check);
+        DecisionClientChecks.Run(Check);
         var automated = new LaborBook(5000, 5000, true, false);
         Check(automated.Reserve(0, 0, 36, false) && !automated.CanOffer(0, 36) &&
             automated.Reserve(1, 1, 36, false) && automated.CanOffer(1, 36),
