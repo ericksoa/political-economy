@@ -118,7 +118,7 @@ namespace CivicObserver
                     "You ordered " + own.Ordered +
                     " and received " + day.Shops[i].Received + " today. No visibility into the rival's new price.";
             }
-            return new FirmRequest(day.Day, "price", i, rotation, Query.FirmPrice, state + Memory[i],
+            return new FirmRequest(day.Day, "price", i, rotation, Query.FirmPrice, state + Recall(i),
                 "posts 4 credits per ration", "posts 6 credits per ration", "posts 8 credits per ration");
         }
 
@@ -236,13 +236,13 @@ namespace CivicObserver
                         continue;
                     }
                     var forecast = new FirmRequest(t, "forecast", i, rotation, Query.Demand,
-                        Trading(day, i) + Memory[i] + " Forecast tomorrow's first choices at your store for your order.",
+                        Trading(day, i) + Recall(i) + " Forecast tomorrow's first choices at your store for your order.",
                         "expects one or fewer", "expects two", "expects three or more");
                     yield return forecast;
                     shop.Forecast = forecast.Pick == "one" ? 1 : forecast.Pick == "two" ? 2 : 3;
                     int max = Math.Min(4, Math.Min(shop.Cash / Cost, 6 - shop.Stock));
                     if (max == 0) continue;
-                    string state = Trading(day, i) + Memory[i] + " Your demand forecast is " + shop.Forecast +
+                    string state = Trading(day, i) + Recall(i) + " Your demand forecast is " + shop.Forecast +
                         " for tomorrow. Each incoming ration costs 3 credits. Unsold stock carries over but has no final value. " +
                         "Maximize profit. You compete for deliveries. Only delivered units are paid for.";
                     string standard = "orders " + Math.Min(2, max) + " for tomorrow";

@@ -49,9 +49,13 @@ namespace CivicObserver
                     var prior = b.Markets[j];
                     var own = prior.History.Select(d => d.Shops[i]);
                     string record = prior.Experience(i);
-                    if (!record.StartsWith(" Prior cycle " + prior.Cycle + ". Sold " + own.Sum(s => s.Sold) +
-                        " units. Gross margin " + own.Sum(s => s.Revenue - 3 * s.Sold) +
-                        ". First choices " + own.Sum(s => s.Wanted) + ".")) return false;
+                    var byPrice = new[] { 4, 6, 8 }.Select(p => own.Where(s => s.Price == p).Sum(s => s.Sold) +
+                        "/" + own.Count(s => s.Price == p));
+                    string row = " " + string.Join(",", new[] { prior.Cycle, own.Sum(s => s.Sold),
+                        own.Sum(s => s.Revenue - 3 * s.Sold), own.Sum(s => s.Wanted), own.Sum(s => s.Ordered),
+                        own.Sum(s => s.Received), own.Count(s => s.Opening + s.Received == 0),
+                        own.Take(7).Count(s => s.Stock == 0 && s.Ordered == 0) }) + "," + string.Join(",", byPrice) + ".";
+                    if (record != row) return false;
                     text += record;
                 }
                 if (m.Memory[i] != text) return false;
@@ -59,9 +63,11 @@ namespace CivicObserver
             return b.Uses[index].All(r => {
                 string expected = r.Stage == "price" || r.Stage == "forecast" || r.Stage == "order" ?
                     m.Memory[r.Actor] : "";
-                int start = r.Prompt.IndexOf(" Prior cycle ", StringComparison.Ordinal);
-                return expected == "" ? start < 0 : start >= 0 && r.Prompt.Substring(start).StartsWith(expected) &&
-                    !r.Prompt.Substring(start + expected.Length).Contains("Prior cycle");
+                int start = r.Prompt.IndexOf(" Prior cycles.", StringComparison.Ordinal);
+                return expected == "" ? start < 0 : start >= 0 &&
+                    r.Prompt.Contains("prices 4, 6, 8." + expected + (r.Stage == "price" ? " Choose" :
+                        r.Stage == "forecast" ? " Forecast" : " Your demand")) &&
+                    r.Prompt.LastIndexOf(" Prior cycles.", StringComparison.Ordinal) == start;
             });
         }
 

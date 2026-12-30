@@ -1,0 +1,9 @@
+# Learning pilot amendment 1 · 30 December 2026 UTC
+
+**Issued before any completed series was inspected.** The [original implementation](https://github.com/ericksoa/political-economy/tree/9c6268590e6321c5f722b420a32e885c33ff3eea/mod/CivicObserver) stopped during run A, zero-based market 16, cycle 4, Memory, day 1, store 0, order question. The client reported a WebException. The two files contained headers only because the export commits whole runs. No results from that incomplete attempt enter the analysis. The failed executable's mod build had SHA-256 `0A416C4F6A4236FE303D558AC9A12968FB66AA80776FD75E119CF46394C9692B`.
+
+The original client closed the error response without retaining its body. A separate synthetic test against the same local choice service accepted 512 input tokens and rejected the next token with HTTP 400 and a context-length error, despite a reported 2,048-token runtime context. A representative three-cycle order question with fictional values failed with the same HTTP status and message in the original prose format. With a single legend and three numerical rows it used 436 input tokens and succeeded. These probes isolate a length constraint. The exact body of the failed pilot request remains unknown.
+
+**Change.** Replace repeated prose in the manager's experience with one legend and one compact record per completed cycle. Keep all fields, including the three price-specific pairs of sales and days quoted. Match those records to independently recomputed earlier shop totals in the C# checks. No change to prices, deliveries, priority, household budgets, accounting, model, forecast categories or outcomes under test.
+
+Restart all six series from empty caches and fresh accounts. Keep the [original test and stopping rule](2026-12-30-learning.md). Exclude diagnostic probes, the incomplete run and startup from completed-run timing and token figures. No private captures or credentials are published.

@@ -48,6 +48,16 @@ namespace CivicObserver
             swap = swapLabels;
         }
 
+        // The scoring endpoint accepts at most 512 input tokens including
+        // the question. One shared legend keeps all prior observations.
+        private string Recall(int shop)
+        {
+            return Memory[shop].Length == 0 ? "" :
+                " Prior cycles. Columns: cycle, units sold, gross margin, first requests, ordered, received, " +
+                "empty starts, empty closes without reorder before final day, then sales/days quoted at prices 4, 6, 8." +
+                Memory[shop];
+        }
+
         // The label experiment changes the two visible action names, never
         // their positions, prices, inventories or the owner of a payment.
         private string Physical(string label)
@@ -86,14 +96,11 @@ namespace CivicObserver
                 sales[level] += s.Sold;
             }
             var text = new StringBuilder();
-            text.Append(" Prior cycle ").Append(Cycle).Append(". Sold ").Append(sold)
-                .Append(" units. Gross margin ").Append(revenue - 3 * sold)
-                .Append(". First choices ").Append(wanted).Append(". Ordered ").Append(requests)
-                .Append(", received ").Append(received).Append(". Days opening empty after deliveries ")
-                .Append(empty).Append(". Empty closes with no reorder before final day ").Append(noOrder)
-                .Append(". Units sold / days quoted");
+            text.Append(" ").Append(Cycle).Append(",").Append(sold).Append(",").Append(revenue - 3 * sold)
+                .Append(",").Append(wanted).Append(",").Append(requests).Append(",").Append(received)
+                .Append(",").Append(empty).Append(",").Append(noOrder);
             for (int i = 0; i < days.Length; i++)
-                text.Append(" at ").Append(4 + 2 * i).Append(" credits ").Append(sales[i]).Append("/").Append(days[i]);
+                text.Append(",").Append(sales[i]).Append("/").Append(days[i]);
             return text.Append(".").ToString();
         }
 
