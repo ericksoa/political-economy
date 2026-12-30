@@ -374,6 +374,8 @@ namespace CivicObserver
             if (panel.StartFirms)
             {
                 panel.StartFirms = false;
+                bool learning = panel.StartLearning;
+                panel.StartLearning = false;
                 if (panel.Firms == null && panel.Recovery == null && audit == null && society == null &&
                     watch.Pinned && panel.RequestFrame == frame && simulation.selectedSpeed == 0 &&
                     purchases.Lab.Manual && purchases.Lab.Buttons && !purchases.Lab.Holding &&
@@ -381,7 +383,7 @@ namespace CivicObserver
                     LabChoice.ManualLab(World))
                 {
                     Inference.Current = new SessionTiming();
-                    panel.Firms = new FirmBatch();
+                    panel.Firms = learning ? LearningStudy.Create(1) : new FirmBatch();
                 }
             }
             if (panel.Firms != null)

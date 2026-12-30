@@ -675,17 +675,19 @@ namespace CivicObserver
             Section(540, "ACCESS EXPERIMENT   /   DISPOSABLE LAB ONLY");
             GUI.Label(new Rect(16, 575, 398, 35), "Shopping experiments", title);
             GUI.Label(new Rect(16, 620, 398, 198),
-                "Firms compares a supply shock. Recovery replays a failed trip. Both use local AI and fictional accounts.\n\n" +
+                "Local Decision 8B runs Recovery, Firms or Learning with fictional accounts. Learning repeats four cycles.\n\n" +
                 "Unchanged watches a trip. Route control can refresh it. Deny once removes all ends of one search.\n\n" +
                 "Supplies and Food ledger deny one later trip for the same item and shop. Keep autosave off. Exit without saving.", prose);
-            if (Click(211, 203, "Firms  /  Decision 8B", 807))
+            bool learning = Click(277, 137, "Learning", 807);
+            if (Click(147, 121, "Firms", 807) || learning)
             {
                 ClearRequest();
+                StartLearning = learning;
                 StartFirms = true;
                 RequestFrame = SampleFrame;
                 return;
             }
-            if (Click(16, 187, "Recovery  /  Decision 8B", 807))
+            if (Click(16, 122, "Recovery", 807))
             {
                 ClearRequest();
                 StartRecovery = true;

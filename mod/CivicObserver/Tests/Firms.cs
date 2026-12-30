@@ -9,13 +9,13 @@ namespace CivicObserver
     // aggregate balances and the decisions used to produce each path.
     internal static class FirmRunner
     {
-        private static string Store(FirmDay.Store s)
+        internal static string Store(FirmDay.Store s)
         {
             return string.Join(",", new object[] { s.Price, s.Forecast, s.Ordered, s.Received, s.Opening,
                 s.Stock, s.Sold, s.Wanted, s.Cash, s.Revenue });
         }
 
-        private static string Household(FirmDay.Home h)
+        internal static string Household(FirmDay.Home h)
         {
             return string.Join("/", new object[] { h.First, h.Retry, h.Seller, h.Spent, h.Ate, h.Cash });
         }

@@ -10,6 +10,7 @@ namespace CivicObserver
         internal readonly int Day, Actor, Rotation;
         internal readonly string Stage, Prompt;
         internal readonly Query Question;
+        internal string[] Labels { get { return LocalModel.Menu(Question, Rotation); } }
         internal string Pick;
         internal int Call;
 
@@ -58,7 +59,7 @@ namespace CivicObserver
 
     // Two independent shops. Only the loading dock knows the supply schedule.
     // Each yield is an information boundary, before the next economic action.
-    internal sealed class FirmMarket
+    internal sealed partial class FirmMarket
     {
         internal const int Days = 8;
         private const int Dock = 2, Cost = 3;
@@ -106,16 +107,18 @@ namespace CivicObserver
             string state = "Run a food shop competing for four households, each buying at most one ration daily. " +
                 "Earn profit and avoid unsold stock. Replacement cost is 3. You have " + available +
                 " rations and " + cash + " credits. ";
-            if (last == null) state += "No sales history. The two stores sell identical goods.";
+            if (last == null) state += (Memory[i].Length == 0 ? "No sales history." : "First day of a fresh cycle.") +
+                " The two stores sell identical goods.";
             else
             {
                 var own = last.Shops[i];
                 state += "Yesterday you priced at " + own.Price + ", received " + own.Wanted +
                     " first choices and sold " + own.Sold + ". Your rival quoted " + last.Shops[1-i].Price +
-                    ". You expected demand of " + own.Forecast + " for today. You ordered " + own.Ordered +
+                    ". " + (own.Forecast == 0 ? "" : "You expected demand of " + own.Forecast + " for today. ") +
+                    "You ordered " + own.Ordered +
                     " and received " + day.Shops[i].Received + " today. No visibility into the rival's new price.";
             }
-            return new FirmRequest(day.Day, "price", i, rotation, Query.FirmPrice, state,
+            return new FirmRequest(day.Day, "price", i, rotation, Query.FirmPrice, state + Memory[i],
                 "posts 4 credits per ration", "posts 6 credits per ration", "posts 8 credits per ration");
         }
 
@@ -137,8 +140,8 @@ namespace CivicObserver
             string stage = retry ? "retry" : "shop";
             const string wait = "saves cash and misses today's meal";
             return north && south ?
-                new FirmRequest(day.Day, stage, home, rotation, Query.BothStores, state, Offer(day, 0), Offer(day, 1), wait) :
-                new FirmRequest(day.Day, stage, home, rotation, north ? Query.NorthOnly : Query.SouthOnly, state,
+                new FirmRequest(day.Day, stage, home, rotation, swap ? Query.SwappedStores : Query.BothStores, state, Offer(day, 0), Offer(day, 1), wait) :
+                new FirmRequest(day.Day, stage, home, rotation, north != swap ? Query.NorthOnly : Query.SouthOnly, state,
                     Offer(day, north ? 0 : 1), wait);
         }
 
@@ -176,37 +179,40 @@ namespace CivicObserver
 
         internal IEnumerable<FirmRequest> Run()
         {
+            LoadExperience();
             FirmDay last = null;
             for (int t = 1; t <= Days; t++)
             {
                 var day = new FirmDay { Day = t, Cap = t == 1 ? 0 : Shock && (t == 4 || t == 5) ? 1 : 4 };
                 Receive(day, last);
-                for (int i = 0; i < 2; ++i)
+                for (int i = 0; i < (Policy == "joint" ? 1 : 2); ++i)
                 {
-                    var price = Price(day, last, i, Book.Stock(i), Book.Till(i));
+                    var price = Policy == "joint" ? JointPrice(day, last) :
+                        Price(day, last, i, Book.Stock(i), Book.Till(i));
                     yield return price;
                     day.Shops[i].Price = price.Pick == "four" ? 4 : price.Pick == "six" ? 6 : 8;
+                    if (Policy == "joint") day.Shops[1].Price = day.Shops[0].Price;
                 }
                 // Poll against the same shelf. Clear first choices before any retry.
                 for (int h = 0; h < 4; ++h)
                 {
                     var ask = Shop(day, h, false);
                     if (ask != null) yield return ask;
-                    var choice = ask == null ? Constraint() : ask.Pick;
+                    var choice = ask == null ? Constraint() : Physical(ask.Pick);
                     day.Homes[h].First = choice;
                     if (choice == "north" || choice == "south") day.Shops[choice == "north" ? 0 : 1].Wanted++;
                 }
                 var retry = new List<int>();
                 for (int k = 0; k < 4; ++k)
                 {
-                    int h = (t - 1 + k) % 4;
+                    int h = (t - 1 + priorityOffset + k) % 4;
                     if (!Sell(day, h, day.Homes[h].First)) retry.Add(h);
                 }
                 foreach (int h in retry)
                 {
                     var ask = Shop(day, h, true);
                     if (ask != null) yield return ask;
-                    var choice = ask == null ? Constraint() : ask.Pick;
+                    var choice = ask == null ? Constraint() : Physical(ask.Pick);
                     day.Homes[h].Retry = choice;
                     if (!Sell(day, h, choice)) throw new InvalidOperationException("Stale retry");
                 }
@@ -224,14 +230,19 @@ namespace CivicObserver
                     shop.Stock = Book.Stock(i);
                     shop.Cash = Book.Till(i);
                     if (t == Days) continue;
+                    if (Target > 0)
+                    {
+                        shop.Ordered = Math.Min(shop.Cash / Cost, Math.Max(0, Target - shop.Stock));
+                        continue;
+                    }
                     var forecast = new FirmRequest(t, "forecast", i, rotation, Query.Demand,
-                        Trading(day, i) + " Forecast tomorrow's first choices at your store for your order.",
+                        Trading(day, i) + Memory[i] + " Forecast tomorrow's first choices at your store for your order.",
                         "expects one or fewer", "expects two", "expects three or more");
                     yield return forecast;
                     shop.Forecast = forecast.Pick == "one" ? 1 : forecast.Pick == "two" ? 2 : 3;
                     int max = Math.Min(4, Math.Min(shop.Cash / Cost, 6 - shop.Stock));
                     if (max == 0) continue;
-                    string state = Trading(day, i) + " Your demand forecast is " + shop.Forecast +
+                    string state = Trading(day, i) + Memory[i] + " Your demand forecast is " + shop.Forecast +
                         " for tomorrow. Each incoming ration costs 3 credits. Unsold stock carries over but has no final value. " +
                         "Maximize profit. You compete for deliveries. Only delivered units are paid for.";
                     string standard = "orders " + Math.Min(2, max) + " for tomorrow";

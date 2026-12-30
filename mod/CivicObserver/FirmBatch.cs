@@ -10,12 +10,12 @@ namespace CivicObserver
     internal sealed class FirmBatch
     {
         internal readonly FirmMarket[] Markets;
-        internal readonly List<FirmRequest>[] Uses = { new List<FirmRequest>(), new List<FirmRequest>() };
+        internal readonly List<FirmRequest>[] Uses;
         internal readonly List<ModelAnswer> Calls = new List<ModelAnswer>();
         internal int Arm { get; private set; }
         internal int Reused { get; private set; }
         internal string Failure { get; private set; }
-        internal bool Done { get { return Arm == 2 || Failure != null; } }
+        internal bool Done { get { return Arm == Markets.Length || Failure != null; } }
         internal FirmRequest Current { get { return Done ? null : cursor.Current; } }
         private IEnumerator<FirmRequest> cursor;
         private readonly Dictionary<string, int> known = new Dictionary<string, int>();
@@ -23,8 +23,12 @@ namespace CivicObserver
         private Task<ModelAnswer> pending;
 
         internal FirmBatch(int rotation = 0)
+            : this(new[] { new FirmMarket(false, rotation), new FirmMarket(true, rotation) }) { }
+
+        internal FirmBatch(FirmMarket[] markets)
         {
-            Markets = new[] { new FirmMarket(false, rotation), new FirmMarket(true, rotation) };
+            Markets = markets;
+            Uses = Array.ConvertAll(Markets, _ => new List<FirmRequest>());
             cursor = Markets[0].Run().GetEnumerator();
             Advance();
         }
@@ -45,7 +49,11 @@ namespace CivicObserver
                 {
                     cursor.Dispose();
                     Arm++;
-                    if (!Done) cursor = Markets[Arm].Run().GetEnumerator();
+                    if (!Done)
+                    {
+                        if (Markets[Arm].Cycle != Markets[Arm - 1].Cycle) known.Clear();
+                        cursor = Markets[Arm].Run().GetEnumerator();
+                    }
                     continue;
                 }
                 int existing;
