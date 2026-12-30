@@ -19,11 +19,14 @@ namespace CivicObserver
             internal bool Attempted;
         }
 
+        private readonly int[] slots = { 2, 2 };
         private readonly Budget[] firms = new Budget[2];
         private readonly Contract[] contracts = new Contract[24];
 
-        internal LaborBook(int cashA, int cashB)
+        internal LaborBook(int cashA, int cashB, bool machineA = false, bool machineB = false)
         {
+            if (machineA) slots[0]--;
+            if (machineB) slots[1]--;
             firms[0].Limit = OpeningLimit(cashA);
             firms[1].Limit = OpeningLimit(cashB);
         }
@@ -50,7 +53,7 @@ namespace CivicObserver
         internal bool CanOffer(int firm, int wage)
         {
             return Valid(firm) && wage >= Minimum && wage <= Maximum &&
-                firms[firm].Hires < 2 && wage <= Uncommitted(firm);
+                firms[firm].Hires < slots[firm] && wage <= Uncommitted(firm);
         }
 
         internal bool Reserve(int home, int firm, int wage, bool collective)

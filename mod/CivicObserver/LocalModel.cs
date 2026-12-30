@@ -30,7 +30,7 @@ namespace CivicObserver
         internal enum Question
         {
             Shop, Poll, Elect, Allocate, Offer, Report, Post, Join, Match, Choose,
-            LongOnly, ShortOnly, Compare, OriginalChoice, Bargain, Respond, Final, Forecast
+            LongOnly, ShortOnly, Compare, OriginalChoice, Bargain, Respond, Final, Forecast, Invest
         }
 
         private static string[] Options(Question q)
@@ -54,6 +54,7 @@ namespace CivicObserver
                 case Question.Bargain: return new[] { "request", "settle" };
                 case Question.Respond: return new[] { "raise", "stand" };
                 case Question.Final: return new[] { "accept", "decline" };
+                case Question.Invest: return new[] { "invest", "retain" };
                 case Question.Forecast: return new[] { "strong", "weak" };
                 default: throw new ArgumentException("Unknown question");
             }

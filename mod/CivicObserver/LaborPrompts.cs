@@ -22,13 +22,14 @@ namespace CivicObserver
         }
 
         internal static string Post(int firm, int budget, int profit, int payroll, int workers, int capacity,
-            int strong, int weak)
+            int strong, int weak, bool automated = false)
         {
             return "You run a firm considering " + (firm == 0 ? "longer two-block" : "shorter one-block") +
                 " demand reports. Profit " + profit + ", payroll " + payroll + ", staff " +
                 (workers < 0 ? "unknown" : workers.ToString()) + ", capacity " + capacity +
                 ". Prior paid forecasts predicted strong demand " + strong + " times and weak demand " + weak + " times. " +
-                "Total contract budget " + budget + " cash for up to two hires this term. " +
+                "Total contract budget " + budget + " cash " +
+                (automated ? "for one hire. Equipment produces the other report. " : "for up to two hires this term. ") +
                 "Weigh attracting applicants against saving cash. Choose regular (" + (firm == 0 ? 32 : 24) +
                 " per report), premium (" + (firm == 0 ? 40 : 32) + ") or pause (no hiring)." + Reason;
         }
@@ -43,10 +44,11 @@ namespace CivicObserver
                 "Choose join (support the group for free) or solo (keep lower offers open)." + Reason;
         }
 
-        internal static string Match(int posted, int members, int budget)
+        internal static string Match(int posted, int members, int budget, bool automated = false)
         {
             return "Your firm offers " + posted + " per report. " + members + " members require 36. " +
-                "Total budget " + budget + " for up to two hires. Choose match (offer 36 to members only) " +
+                "Total budget " + budget + (automated ? " for one hire. " : " for up to two hires. ") +
+                "Choose match (offer 36 to members only) " +
                 "or hold (keep the posted rate and recruit only nonmembers)." + Reason;
         }
 

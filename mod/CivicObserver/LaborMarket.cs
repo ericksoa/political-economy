@@ -22,6 +22,7 @@ namespace CivicObserver
 
         internal readonly List<FirmPool.Firm> Firms;
         internal readonly List<Bid> Bids = new List<Bid>();
+        internal readonly bool[] Automated = new bool[2];
         internal readonly int[] Posted = new int[2];
         private readonly bool[] matched = new bool[2];
         private readonly int[] strong = new int[2], weak = new int[2];
@@ -31,6 +32,7 @@ namespace CivicObserver
         internal int Calls, Failed, Tokens, Members, TotalPaid;
         internal bool Organized { get { return Members >= 2; } }
         internal LaborBook Book { get; private set; }
+        internal bool Cancelled { get; private set; }
         internal bool Ready { get; private set; }
         internal bool Running { get; private set; }
         internal Question Stage { get; private set; }
@@ -47,7 +49,7 @@ namespace CivicObserver
         internal void Reset()
         {
             task = null;
-            Running = Ready = false;
+            Cancelled = Running = Ready = false;
             Array.Clear(History, 0, History.Length);
             Array.Clear(strong, 0, 2);
             Array.Clear(weak, 0, 2);
@@ -90,7 +92,7 @@ namespace CivicObserver
 
         internal void Start()
         {
-            Book = new LaborBook(Firms[0].Cash, Firms[1].Cash);
+            Book = new LaborBook(Firms[0].Cash, Firms[1].Cash, Automated[0], Automated[1]);
             if (Bids.Count == 0) { Status = "No eligible workers"; return; }
             Running = true;
             Post(0);
@@ -161,10 +163,10 @@ namespace CivicObserver
             {
                 var f = Firms[index];
                 return LaborPrompts.Post(index, Book.Limit(index), f.Profit, f.Payroll,
-                    f.Workers, f.MaxWorkers, strong[index], weak[index]);
+                    f.Workers, f.MaxWorkers, strong[index], weak[index], Automated[index]);
             }
             if (Stage == Question.Match)
-                return LaborPrompts.Match(Posted[index], Members, Book.Uncommitted(index));
+                return LaborPrompts.Match(Posted[index], Members, Book.Uncommitted(index), Automated[index]);
             var b = Bids[index];
             switch (Stage)
             {
@@ -181,6 +183,21 @@ namespace CivicObserver
                     homes[1], low[1], tight[1]);
                 default: throw new InvalidOperationException();
             }
+        }
+
+        // A mechanical forecast for the same kind of report. A tie or lack of
+        // observed resource pressure predicts weak demand. No game inventory write.
+        internal string MachineReport(int firm)
+        {
+            int count = homes[0], scarce = low[0], constrained = tight[0];
+            if (firm == 0)
+            {
+                count += homes[1];
+                scarce += low[1];
+                constrained += tight[1];
+            }
+            if (!Automated[firm] || count == 0) return null;
+            return scarce > constrained ? "Strong" : "Weak";
         }
 
         internal bool Dispatch()
@@ -205,6 +222,7 @@ namespace CivicObserver
                 if (active(bid)) continue;
                 task = null;
                 Running = Ready = false;
+                Cancelled = true;
                 Status = "Roster changed / contracts cancelled";
                 foreach (var b in Bids) b.Result = "Cancelled";
                 return false;

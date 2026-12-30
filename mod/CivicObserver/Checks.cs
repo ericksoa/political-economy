@@ -401,6 +401,14 @@ internal static class Checks
         SharedSellerChecks.Run(Check);
         TransferChecks.Run(Check);
         LaborBookChecks.Run(Check);
+        CapitalAccountChecks.Run(Check);
+        var automated = new LaborBook(5000, 5000, true, false);
+        Check(automated.Reserve(0, 0, 36, false) && !automated.CanOffer(0, 36) &&
+            automated.Reserve(1, 1, 36, false) && automated.CanOffer(1, 36),
+            "an automated slot reduces only that producer's vacancies");
+        Check(LocalModel.Permitted(LocalModel.Question.Invest, "invest") &&
+            LocalModel.Permitted(LocalModel.Question.Invest, "retain") &&
+            !LocalModel.Permitted(LocalModel.Question.Invest, "pay"), "investment choices cannot command a transfer");
         NeighborhoodChecks.Run(Check);
         var isolated = Profile();
         var neighbors = Profile();

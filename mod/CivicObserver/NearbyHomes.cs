@@ -17,7 +17,7 @@ namespace CivicObserver
         private const int MaxHops = 2, MaxRoads = 64, MaxBuildings = 256;
         private const double Radius = 300;
 
-        private static List<Entity> Roads(EntityManager em, ResidentReader reader, Entity first)
+        private static List<Entity> Roads(EntityManager em, ResidentReader reader, Entity first, bool extended)
         {
             var roads = new List<Entity>();
             if (!reader.Valid(first) || !em.HasComponent<Edge>(first)) return roads;
@@ -26,7 +26,7 @@ namespace CivicObserver
             var nodes = new HashSet<Entity>();
             // Freeze the end of each breadth-first layer before appending its neighbors.
             int next = 0;
-            for (int hop = 0; hop < MaxHops; ++hop)
+            for (int hop = 0; hop < (extended ? 6 : MaxHops); ++hop)
             {
                 int end = roads.Count;
                 while (next < end)
@@ -42,7 +42,7 @@ namespace CivicObserver
                             if (!reader.Valid(road) || !em.HasComponent<Edge>(road) || !visited.Add(road))
                                 continue;
                             roads.Add(road);
-                            if (roads.Count == MaxRoads) return roads;
+                            if (roads.Count == (extended ? 256 : MaxRoads)) return roads;
                         }
                     }
                 }
@@ -67,8 +67,10 @@ namespace CivicObserver
             return all;
         }
 
-        internal static List<Entity> RentalBuildings(EntityManager em, ResidentReader reader, Entity origin)
+        internal static List<Entity> RentalBuildings(EntityManager em, ResidentReader reader, Entity origin, bool extended = false)
         {
+            int limit = extended ? 768 : MaxBuildings;
+            double range = extended ? 1000 : Radius;
             var homes = new List<Entity>();
             if (!reader.Valid(origin) || !em.HasComponent<Building>(origin) ||
                 !em.HasComponent<Transform>(origin)) return homes;
@@ -76,20 +78,20 @@ namespace CivicObserver
             var center = ComponentReads.Read<Transform>(em, origin).m_Position;
             var seen = new HashSet<Entity>();
             var distances = new Dictionary<Entity, double>();
-            foreach (Entity road in Roads(em, reader, first))
+            foreach (Entity road in Roads(em, reader, first, extended))
             {
-                if (seen.Count >= MaxBuildings) break;
+                if (seen.Count >= limit) break;
                 if (!em.HasBuffer<ConnectedBuilding>(road)) continue;
                 foreach (var link in ComponentReads.Elements<ConnectedBuilding>(em, road))
                 {
-                    if (seen.Count >= MaxBuildings) break;
+                    if (seen.Count >= limit) break;
                     Entity home = link.m_Building;
                     if (home == origin || !seen.Add(home) || !reader.Valid(home) ||
                         !em.HasComponent<Building>(home) || !em.HasComponent<Transform>(home)) continue;
                     var p = ComponentReads.Read<Transform>(em, home).m_Position;
                     double dx = (double)p.x - center.x, dz = (double)p.z - center.z;
                     double squared = dx * dx + dz * dz;
-                    if (squared <= Radius * Radius && em.HasBuffer<Renter>(home))
+                    if (squared <= range * range && em.HasBuffer<Renter>(home))
                     {
                         distances.Add(home, squared);
                         homes.Add(home);

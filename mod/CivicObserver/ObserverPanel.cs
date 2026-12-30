@@ -10,6 +10,8 @@ namespace CivicObserver
         internal PurchaseProbe Purchases;
         internal string Status, BuildingNote;
         internal bool StartBuilding, StartNeighborhood, StartLabor;
+        internal bool StartCapital, AllowMachines, SwapOwners;
+        private bool showCapital, capitalConsent;
         private bool showLabor;
         private bool confirm, showHomes;
         internal uint SampleFrame, RequestFrame;
@@ -22,6 +24,9 @@ namespace CivicObserver
             StartBuilding = StartNeighborhood = confirm = showHomes = false;
             inspectedBid = null;
             StartLabor = showLabor = false;
+            StartCapital = showCapital = capitalConsent = SwapOwners = capitalProof = false;
+            AllowMachines = true;
+            capitalFirm = 0;
             BuildingNote = null;
             home = member = 0;
             follow = false;
@@ -208,12 +213,40 @@ namespace CivicObserver
 
         private void DrawConsent()
         {
+            if (capitalConsent)
+            {
+                Section(539, "FIRM OWNERSHIP   /   PROJECT CASH");
+                GUI.Label(new Rect(16, 568, 398, 34), "Fund report production?", title);
+                GUI.Label(new Rect(16, 610, 396, 173),
+                    "Includes council transfers and labor pay. Each term another company buys up to four reports at 60 each. Half of eligible earnings goes to household owners.\n\n" +
+                    "When enabled, each producer can pay a supplier 24 from project cash. Starting next term a machine replaces one of its two paid openings for two terms. Regular jobs stay intact. Saves can keep cash changes. Stop, release or reload erases ownership, machines and project books.", prose);
+                if (Click(16, 398, SwapOwners ? "A   Worker owners     /     B   Investors" :
+                    "A   Investors     /     B   Worker owners", 785)) SwapOwners = !SwapOwners;
+                if (Click(16, 398, AllowMachines ? "Automation     /     Firms decide" :
+                    "Automation     /     Manual only", 822)) AllowMachines = !AllowMachines;
+                if (Click(16, 125, "Back", 874)) capitalConsent = false;
+                if (Click(149, 265, "Start production", 874))
+                {
+                    bool machines = AllowMachines, swap = SwapOwners;
+                    BeginNeighborhood(true);
+                    StartCapital = showCapital = true;
+                    showLabor = false;
+                    AllowMachines = machines;
+                    SwapOwners = swap;
+                }
+                return;
+            }
             Section(539, "NEIGHBORHOOD   /   TWO BUILDINGS");
             GUI.Label(new Rect(16, 574, 398, 36), "Choose which accounts can pay", title);
             GUI.Label(new Rect(16, 615, 398, 223),
                 "Both modes elect a council and let up to 24 households shop. Every three game hours, two homes can fund aid and a survey job (up to 40 each, 60 combined).\n\n" +
                 "Add labor to let two firms pay up to 120 each per term for demand reports. Adults may organize, negotiate or leave. Regular employment stays with Cities II.\n\n" +
                 "Transfers move game cash and can persist in saves. Stop or release ends future decisions. Reload clears session memory.", prose);
+            if (Click(16, 398, "Add ownership and production...", 805))
+            {
+                capitalConsent = AllowMachines = true;
+                SwapOwners = false;
+            }
             if (Click(16, 398, "Council and labor market", 843)) BeginNeighborhood(true);
             if (Click(16, 246, "Council only", 883)) BeginNeighborhood(false);
             if (Click(270, 144, "Back", 883)) confirm = false;
@@ -272,7 +305,17 @@ namespace CivicObserver
             GUI.Label(new Rect(219, 219, 195, 22), n.Delegate(poll.JobsSeat), value);
             GUI.Label(new Rect(16, 242, 398, 22), poll.Pending > 0 ? "Voting     " + poll.Pending + " pending" :
                 (poll.Leader < 0 ? "No mandate" : "Elected    " + n.Delegate(poll.Leader)) + "     Abstain " + poll.Abstain, accent);
-            if (g.Labor != null)
+            if (g.Capital != null)
+            {
+                if (Click(16, 94, "Budget", 270)) showCapital = showHomes = showLabor = false;
+                if (Click(117, 94, "Homes", 270)) { showHomes = true; showLabor = showCapital = false; }
+                if (Click(218, 94, "Labor", 270)) { showLabor = true; showCapital = showHomes = false; }
+                if (Click(319, 94, "Firms", 270)) { showCapital = true; showLabor = showHomes = false; }
+                Fill(new Rect(showCapital ? 319 : showLabor ? 218 : showHomes ? 117 : 16, 296, 94, 3), Aqua);
+                if (showCapital) { DrawCapital(g.Capital.Project); return; }
+                if (showLabor) { DrawLabor(g.Labor.Market); return; }
+            }
+            else if (g.Labor != null)
             {
                 if (Click(16, 126, "Budget", 270)) showHomes = showLabor = false;
                 if (Click(151, 126, "Homes", 270)) { showHomes = true; showLabor = false; }
@@ -308,7 +351,8 @@ namespace CivicObserver
                 Row(484, "Delegate / vote", seat.Delegate.Label + "   " + poll.Vote(home));
                 GUI.Label(new Rect(16, 508, 398, 44), seat.Reason == null ? "Ballot pending" : "Model text / " + seat.Reason, prose);
                 Row(554, "Trust at vote", "Relief  " + n.ReliefTrust[home] + "     Jobs  " + n.JobsTrust[home]);
-                Row(576, "Civic net", "Term  " + n.TermChange[home] + "     Session  " + n.BalanceChange[home]);
+                Row(576, "Civic net", "Term  " + n.TermChange[home] + "     Session  " + n.BalanceChange[home] +
+                    (g.Capital == null ? "" : "   Div  " + g.Capital.Project.Payouts[home]));
                 if (session.Adults.Length > 1 && Click(309, 101, "Next adult", 602))
                     member = (member + 1) % session.Adults.Length;
                 var adult = session.Adults[member];

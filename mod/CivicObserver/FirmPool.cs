@@ -20,6 +20,7 @@ namespace CivicObserver
             internal readonly Entity Company, Property, Brand;
             internal readonly string Name;
             internal int Cash, Payroll, Profit, MaxWorkers, Workers;
+            internal int NativeOutput, NativeIncome;
 
             internal Firm(Entity company, Entity property, Entity brand, string name)
             {
@@ -58,6 +59,8 @@ namespace CivicObserver
             firm.Cash = cash;
             firm.Payroll = stats.m_WagePaid;
             firm.Profit = stats.m_Profit;
+            firm.NativeOutput = stats.m_LastUpdateProduce;
+            firm.NativeIncome = stats.m_Income;
             firm.MaxWorkers = capacity;
             firm.Workers = workers;
             return firm;
@@ -77,15 +80,19 @@ namespace CivicObserver
             candidates.Add(candidate);
         }
 
+        private static int ByCash(Firm a, Firm b)
+        {
+            int order = b.Cash.CompareTo(a.Cash);
+            if (order != 0) return order;
+            order = a.Company.Index.CompareTo(b.Company.Index);
+            return order != 0 ? order : a.Company.Version.CompareTo(b.Company.Version);
+        }
+
         private void Select(List<Firm> selected)
         {
             candidates.Sort(delegate(Firm a, Firm b) {
                 int order = (b.Payroll > 0).CompareTo(a.Payroll > 0);
-                if (order != 0) return order;
-                order = b.Cash.CompareTo(a.Cash);
-                if (order != 0) return order;
-                order = a.Company.Index.CompareTo(b.Company.Index);
-                return order != 0 ? order : a.Company.Version.CompareTo(b.Company.Version);
+                return order != 0 ? order : ByCash(a, b);
             });
             if (selected.Count == 0 && candidates.Count > 0)
             {
@@ -103,10 +110,8 @@ namespace CivicObserver
             candidates.Clear();
         }
 
-        internal static List<Firm> Find(EntityManager em, ResidentReader reader, List<Society.Seat> seats)
+        private void Workplaces(EntityManager em, ResidentReader reader, List<Society.Seat> seats)
         {
-            var selected = new List<Firm>(2);
-            var pool = new FirmPool();
             foreach (var seat in seats)
             {
                 if (seat.Session.Finished || !reader.Valid(seat.Family) ||
@@ -118,17 +123,72 @@ namespace CivicObserver
                     if (Array.IndexOf(people, person) < 0 || reader.Family(person) != seat.Family ||
                         !em.HasComponent<Worker>(person)) continue;
                     var company = ComponentReads.Read<Worker>(em, person).m_Workplace;
-                    pool.Consider(em, reader, company, Entity.Null);
+                    Consider(em, reader, company, Entity.Null);
                 }
             }
+        }
+
+        private void Renters(EntityManager em, ResidentReader reader, Entity property)
+        {
+            foreach (Entity company in ComponentReads.Renters(em, property))
+                Consider(em, reader, company, property);
+        }
+
+        internal static List<Firm> Find(EntityManager em, ResidentReader reader, List<Society.Seat> seats)
+        {
+            var selected = new List<Firm>(2);
+            var pool = new FirmPool();
+            pool.Workplaces(em, reader, seats);
             pool.Select(selected);
             if (selected.Count == 2 || seats.Count == 0) return selected;
 
             // Fall back only to the bounded road sample around the pinned building.
             foreach (Entity property in NearbyHomes.RentalBuildings(em, reader, seats[0].Building))
-                foreach (Entity company in ComponentReads.Renters(em, property))
-                    pool.Consider(em, reader, company, property);
+                pool.Renters(em, reader, property);
             pool.Select(selected);
+            return selected;
+        }
+
+        private void TakePartners(List<Firm> selected)
+        {
+            candidates.Sort(ByCash);
+            foreach (var firm in candidates)
+            {
+                selected.Add(firm);
+                if (selected.Count == 2) break;
+            }
+            candidates.Clear();
+        }
+
+        internal static List<Firm> Partners(EntityManager em, ResidentReader reader,
+            List<Society.Seat> seats, List<Firm> producers)
+        {
+            var selected = new List<Firm>(2);
+            var pool = new FirmPool();
+            foreach (var producer in producers) pool.seen.Add(producer.Company);
+            pool.Workplaces(em, reader, seats);
+            pool.TakePartners(selected);
+            if (selected.Count == 2) return selected;
+
+            // Rank the union of both road samples, keeping any enrolled employer.
+            var origins = new HashSet<Entity>();
+            var visited = new HashSet<Entity>();
+            foreach (var seat in seats)
+            {
+                if (!origins.Add(seat.Building)) continue;
+                foreach (Entity property in NearbyHomes.RentalBuildings(em, reader, seat.Building))
+                    if (visited.Add(property)) pool.Renters(em, reader, property);
+            }
+            // Residential and industrial districts may be separate. Expand
+            // from the two verified producer addresses only if still short.
+            if (pool.candidates.Count + selected.Count < 2)
+            {
+                foreach (var firm in producers)
+                    foreach (Entity property in NearbyHomes.RentalBuildings(em, reader, firm.Property, true))
+                        if (visited.Add(property)) pool.Renters(em, reader, property);
+            }
+            pool.TakePartners(selected);
+            selected.Sort(ByCash); // The better-funded partner takes the client role.
             return selected;
         }
     }

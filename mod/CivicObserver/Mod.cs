@@ -250,7 +250,8 @@ namespace CivicObserver
                 if (society == null && watch.Pinned && simulation.selectedSpeed == 0 &&
                     panel.RequestFrame == frame && purchases.Lab.Buttons && purchases.Lab.Trial.Mode == Choice.Unchanged)
                 {
-                    society = Society.Start(EntityManager, reader, person, frame, out panel.BuildingNote, panel.StartNeighborhood, panel.StartLabor);
+                    society = Society.Start(EntityManager, reader, person, frame, out panel.BuildingNote, panel.StartNeighborhood,
+                        panel.StartLabor, panel.StartCapital, panel.AllowMachines, panel.SwapOwners);
                     if (society != null)
                     {
                         purchases.Lab.Reset();

@@ -322,7 +322,7 @@ namespace CivicObserver
             }
         }
 
-        internal bool Eligible(EntityManager em, ResidentReader reader, int i, uint frame)
+        internal bool Eligible(EntityManager em, ResidentReader reader, int i, uint frame, bool allowFollowUp = false)
         {
             if (!Active(i)) return false;
             var seat = seats[i];
@@ -330,7 +330,7 @@ namespace CivicObserver
                 !em.HasBuffer<Renter>(seat.Building) || !em.HasComponent<Lease>(seat.Family) ||
                 ComponentReads.Read<Lease>(em, seat.Family).m_Property != seat.Building ||
                 Array.IndexOf(ComponentReads.Renters(em, seat.Building), seat.Family) < 0 ||
-                reader.Family(seat.Delegate.Person) != seat.Family || seat.Session.InCheckout) return false;
+                reader.Family(seat.Delegate.Person) != seat.Family || (!allowFollowUp && seat.Session.InCheckout)) return false;
             seat.Session.Refresh(em, reader, frame, false);
             return !seat.Session.Finished;
         }

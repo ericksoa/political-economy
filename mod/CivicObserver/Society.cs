@@ -33,6 +33,7 @@ namespace CivicObserver
         private readonly List<Purchase> batch = new List<Purchase>();
         internal Neighborhood District;
         internal LaborSession Labor;
+        internal CapitalSession Capital;
         private readonly Entity building;
         private Entity second;
         private uint opened, last;
@@ -55,7 +56,7 @@ namespace CivicObserver
         }
 
         internal static Society Start(EntityManager em, ResidentReader reader, Entity pinned, uint frame,
-            out string note, bool neighborhood, bool labor)
+            out string note, bool neighborhood, bool labor, bool production, bool allowMachines, bool swap)
         {
             note = "Pin a tenant in a shared building";
             Entity origin = reader.Family(pinned);
@@ -105,6 +106,16 @@ namespace CivicObserver
                         return null;
                     }
                     society.Labor = new LaborSession(society.Seats, society.District, firms);
+                    if (production)
+                    {
+                        var partners = FirmPool.Partners(em, reader, society.Seats, firms);
+                        if (partners.Count != 2)
+                        {
+                            note = "Need a separate funded buyer and supplier.";
+                            return null;
+                        }
+                        society.Capital = new CapitalSession(society, partners, allowMachines, swap);
+                    }
                 }
             }
             if (society.Seats.Count < 3) return null;
@@ -156,6 +167,7 @@ namespace CivicObserver
             }
             Round++;
             if (Labor != null) Labor.Open(frame);
+            if (Capital != null) Capital.Project.Open(Round, Labor.Market);
             if (District != null) District.Open(Round, frame);
         }
 
@@ -237,6 +249,7 @@ namespace CivicObserver
                 if (frame - opened >= Neighborhood.Term) Open(frame);
                 District.Refresh(frame);
                 if (Labor != null) Labor.Refresh(em, reader);
+                if (Capital != null) Capital.Project.Refresh();
                 if (preferVote && DispatchInstitution()) { preferVote = false; return; }
                 if (plans.Dispatch(adults.Count, i => homes[i].Session.TryPlan(frame, adults[i])))
                     preferVote = true;
@@ -262,7 +275,8 @@ namespace CivicObserver
 
         private bool DispatchInstitution()
         {
-            return District.Dispatch() || (Labor != null && Labor.Market.Dispatch());
+            return District.Dispatch() || (Labor != null && Labor.Market.Dispatch()) ||
+                (Capital != null && Capital.Project.Dispatch());
         }
 
         internal bool Release(EntityManager em)
@@ -290,7 +304,9 @@ namespace CivicObserver
             var em = world.EntityManager;
             if (frame < last || !reader.Valid(building)) { Stop("Building or clock changed"); return; }
             last = frame;
-            if (before && District != null && (District.Ready || (Labor != null && Labor.Market.Ready)))
+            if (before && District != null && (Capital == null || !Capital.BetweenSamples()) &&
+                (District.Ready || (Labor != null && Labor.Market.Ready) ||
+                (Capital != null && Capital.Due)))
             {
                 var pin = Seats[0];
                 if (!reader.Valid(second) || !em.HasBuffer<Renter>(second) || !em.HasBuffer<Renter>(building) ||
@@ -306,6 +322,11 @@ namespace CivicObserver
                 if (Labor != null && Labor.Market.Ready && !Labor.Settle(em, reader, frame))
                 {
                     Stop(Labor.Market.Status);
+                    return;
+                }
+                if (Capital != null && frame - opened < Neighborhood.Term && !Capital.Settle(em, reader, frame))
+                {
+                    Stop(Capital.Project.Status);
                     return;
                 }
             }
