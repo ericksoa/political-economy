@@ -17,6 +17,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### What happens when the shops set their own prices?
+
+[Two AI shops and four households](docs/studies/2026-12-30-firms-results.md) traded over eight simulated days. Each shop chose prices, forecast demand and ordered stock. Cutting deliveries for two days halved meals sold during that window from four to two in every comparison. The average price paid rose from four credits to six or eight.
+
+The first in-game comparison ended with **96 credits spent on both paths, buying 20 meals in the baseline and 18 after the cut**. The model also left shelves empty while food sat at the warehouse. Changing menu order changed purchases and restocking. In separate tests changing only a rival's price never changed the selected quote.
+
+[Run Firms in the paused lab](mod/CivicObserver/README.md#adaptive-firms) with local Decision 8B, or check the [daily records](research/firm-days.csv) with `python3 -B research/verify_firms.py --test`. The economy is fictional. The pilot measures behavior in this setup and leaves game accounts unchanged.
+
 ### Can a refund get dinner on the table?
 
 [Two AI households competed for one cheap pack](docs/studies/2026-12-30-recovery-results.md). Both chose the slower store every time. The buyer who won the pack missed the first meal. The other household could still order from a faster shop if it had enough money.

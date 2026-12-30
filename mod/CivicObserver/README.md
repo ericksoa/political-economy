@@ -64,9 +64,21 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Adaptive firms
+
+**Use the disposable lab and the local Decision 8B launcher.** Follow the [save precautions](#access-lab), pause, pin a resident and choose **Access lab → Firms / Decision 8B**. This starts two eight-day markets inside the observer. Keep the game paused to reproduce the pilot. The pin provides access to the panel. The shops, warehouse, budgets and food economy are fictional. No service calls leave the computer.
+
+1. Wait for **Both paths complete**. The baseline runs first. The second market shares an answer only when that actor has the same question and state at the same decision point. A failed or late call stops the batch without a fallback purchase or price.
+2. **Compare** shows meals sold and average price paid per unit by day. No sales means no observed transaction price. The bottom section shows closing cash and remaining rations. Each household row shows meals served and cash left.
+3. **Base** and **Shock** open the shops' books. Select a numbered day. The first number in **Open + arrivals** is stock carried from yesterday. The two forecast and order numbers are for tomorrow. Forecast 1 means one or fewer first choices, 2 means two, and 3 means three or more. A quote at an empty shop cannot be bought.
+4. Follow a household from first pick to retry and purchase. The checkout queue rotates daily. Empty means both shops lack stock. Budget means no affordable pack. Wait is an explicit decision. A dash means no retry. Click **Firms** in the header for timing. Browsing never changes inference or allocation.
+5. **Stop**, **Close**, unpin or reload to discard the session. Exit without saving. Restore autosave. The launcher stops the service it started.
+
+Run [Tests/Firms.cmd](Tests/Firms.cmd) with no arguments to compile the separate Windows runner. With the verified local service running, pass an existing output directory without prior exports to run all four paired batches and 16 diagnostic questions. The input and output formats are in the [study report](../../docs/studies/2026-12-30-firms-results.md). See the [rules](../../docs/studies/2026-12-30-firms.md) for why the windows and menus matter.
+
 ## Recovery after a failed order
 
-**Disposable lab only.** Start **Cities II + Decision 8B** with the [verified local launcher](Launcher/CivicObserverLauncher.cs). Follow the [save precautions](#access-lab). With the city paused, pin a resident and choose **Access lab → Recovery replay**. The pin opens the controls. It does not supply the buyer's identity or money. This option uses the [previous failure delay](../../docs/studies/2026-12-30-food-results.md) of 2,079 frames and never requests a route change. It works with the game clock paused.
+**Disposable lab only.** Start **Cities II + Decision 8B** with the [verified local launcher](Launcher/CivicObserverLauncher.cs). Follow the [save precautions](#access-lab). With the city paused, pin a resident and choose **Access lab → Recovery / Decision 8B**. The pin opens the controls. It does not supply the buyer's identity or money. This option uses the [previous failure delay](../../docs/studies/2026-12-30-food-results.md) of 2,079 frames and never requests a route change. It works with the game clock paused.
 
 The [batch](RecoveryBatch.cs) runs eight markets with fresh local model decisions. It shares an exact repeat only within the same household, state and menu in that batch. No game cash, stock or orders change. Wait for **8 / 8 closed** and check the invalid count. An error means a missing decision. It never substitutes a rule for the shopper.
 
