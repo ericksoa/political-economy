@@ -1,0 +1,123 @@
+# How Civic Observer grew
+
+A factory installs a machine. A worker loses hours, buys cheaper goods and might still collect a dividend. **What changes for that household, and how would we know?** Following the money led from a paper factory to neighborhood elections and eventually to a shopper whose household paid for goods 84 game minutes before the visit.
+
+[First experiments](#27-december-2026) · [Inside Cities II](#28-december-2026) · [Household decisions and elections](#29-december-2026) · [Work and ownership](#30-december-2026) · [Following a payment](#who-got-the-money) · [Food and competing shops](#when-does-food-reach-the-pantry) · [Shop memory](#can-shops-learn-from-an-earlier-market)
+
+Dates follow the commits in UTC. Each short code links to the change itself. You can also [browse every commit](https://github.com/ericksoa/political-economy/commits/main/). The [work map](work.md) tracks open questions. Throughout this history, **native** means the game supplied the event. Civic Observer can add rules that transfer game cash. Some experiments run entirely on fictional accounts, even when their results appear inside the game.
+
+## 27 December 2026
+
+### Who gains from automation?
+
+We started with [four factory budgets](factory.md) and tests for missing goods, misdirected dividends and unfunded payments. In one example, output per paid hour rose 60%. Workers lost $100 in pay and saved $80 on their usual basket. Giving them a fixed $50 dividend in both futures left the same $20 loss. That [comparison](experiment.md#a-comparison-that-can-reveal-an-interaction) shaped the later ownership study.
+
+[Competing economic explanations](theories.md) · [Accounting tests](../test_factory.py) · [`7f8d5fb`](https://github.com/ericksoa/political-economy/commit/7f8d5fb99f91ba1b6c592fa875f23d987a3b5490) · [`12428ca`](https://github.com/ericksoa/political-economy/commit/12428ca6b384fa245a75fade2a3a225e61565975)
+
+### Who misses a meal?
+
+The first [interactive replay](../food-shock.html) put twelve households through a supply shock. The city could spend $6 reserved for a bus repair to feed three of the four households left out. Reversing the queue changed which family went without food while the totals stayed identical. The replay ran offline. A [shared broadcast](twitch.md) remained a proposal.
+
+[Reconstruct the two budgets](rehearsal.md) · [`95057ef`](https://github.com/ericksoa/political-economy/commit/95057ef322f97f7e0195f89966934838ddd32779)
+
+### Would a rent cap help the same family over time?
+
+Local Nemotron Mini made choices for tenants, owners and builders in two fictional cities. In the [ten-year run](rent-control.md#what-happened-in-the-first-live-comparison), a 3% cap reduced 632 renewal offers. The capped city's final median rent was $28 higher. Of the 105 households renting there when the law took effect, only 13 occupied the same home a year later.
+
+We began deducting moving costs from monthly income and added [family events over 30 years](rent-control.md#follow-a-family-across-30-years). We checked that version through month 26 with the model running. The ten-year results belong to the original rules.
+
+[Turnover evidence](rent-control.md#the-biggest-warning-is-turnover) · [`c29286d`](https://github.com/ericksoa/political-economy/commit/c29286da7dc03cf232e604ccba869e99bf803f39) · [`7cec29d`](https://github.com/ericksoa/political-economy/commit/7cec29dc00e510892f9c51e3722aeeb02fc130f4)
+
+## 28 December 2026
+
+### Can we follow one person in Cities II?
+
+The first read-only mod kept a resident pinned as the player changed selections in an 8,200-person city. We followed a shopper from a vehicle to the street and saw a household replenish supplies. The pin lasted one session. The panel could show where someone went, leaving open who received their money.
+
+[First live trial](resident-trial.md) · [`79e38f3`](https://github.com/ericksoa/political-economy/commit/79e38f3d6f3133e8a8ba48515819e4de9a9675fd) · [`55ee468`](https://github.com/ericksoa/political-economy/commit/55ee468047ca9567b45bfa8eae3bc1d4501fe3ec)
+
+## 29 December 2026
+
+### Could a household delay checkout?
+
+We added account readings around the game's buying update. On four fresh loads, two controls paid immediately. A fixed delay and a manually relayed Mini decision each postponed payment by 16 simulation frames. The product and destination varied between loads. The [ten-minute follow-up](household-follow-up.md) found no basis for claiming savings.
+
+[Checkout experiment](buy-or-defer.md) · [`e92e4de`](https://github.com/ericksoa/political-economy/commit/e92e4de7a308cfafc24a966513531fd2cf0f8371)
+
+### Could a model decide repeatedly during play?
+
+None of three local models passed all three sets of fictional shopping tests. A simple rule choosing the stronger of two stated motives did. We kept those results and connected Mini directly for experimental play. The mod checked whether each adult's answer still fit the household's circumstances. Two separate purchases went through in one session without operator input between them.
+
+[Model comparison](agency-results.md) · [Household trial](live-household.md) · [`957012f`](https://github.com/ericksoa/political-economy/commit/957012fbf0489e6eb83c619bb7da430577943690) · [`cf57b75`](https://github.com/ericksoa/political-economy/commit/cf57b756e0f7d9362f56e3cbb5d7516c7284883b)
+
+### What happens after a vote?
+
+Seventeen households voted 13–4 to protect cash reserves. All nine subsequent eligible shopping decisions favored delay. The next step gave two buildings a representative and a budget. Across two terms, four checked transfers moved 120 in game cash through hardship grants and survey wages. Civic Observer supplied the election and spending rules.
+
+[Building votes](building-society.md) · [Neighborhood accounts](neighborhood.md) · [`4df4439`](https://github.com/ericksoa/political-economy/commit/4df44394f5240f7bb541fbb71962d5220a9545d2) · [`a94447a`](https://github.com/ericksoa/political-economy/commit/a94447a8ead6b8d5e10afc30bee6fc6c926a31d4)
+
+## 30 December 2026
+
+### Can workers keep a claim when a machine takes an assignment?
+
+Two firms paid 252 for seven forecast reports in a [labor trial](labor-market.md) with 20 households. We then added invoices, machines and dividends. When a machine produced one of a firm's two reports, a former contractor earned 36 at another firm and still collected 18 from the original one. Dividend rights gave workers no control over management.
+
+We separately identified a native worker's employer and shift. We couldn't verify an individual paycheck or a native layoff. In a scripted checkout retry, opening the panel left dividend timing and balances unchanged. The effect of watching a resident during live play remains open.
+
+[Three terms of accounts and observer tests](production.md) · [`b791d06`](https://github.com/ericksoa/political-economy/commit/b791d0616d79802e5dffa15ec38bc0dfc963e2ce) · [`a08bb40`](https://github.com/ericksoa/political-economy/commit/a08bb40a890a6d70ed2ff290931b292fed823893)
+
+### Did dividend rights cushion the loss?
+
+We [specified four conditions](studies/2026-12-30-ownership.md) before running a separate scripted model. Across 24 matched sets, allowing investment reduced original workers' average wages plus dividends by 34.67 units with investor ownership and 24.04 with worker dividend rights. Under those rules the rights cushioned the loss. The question about **local spending** still needed reliable seller receipts.
+
+[Accounting results and uncertainty](studies/2026-12-30-results.md) · [Labor data coverage](qwi-coverage.md) · [`9762cfe`](https://github.com/ericksoa/political-economy/commit/9762cfe37731e9939ba21a8d1c4de8bc6954e4ce)
+
+### Did the model follow the pay or the wording?
+
+Reversing two answer clauses flipped all 12 job rankings in the [first Mini audit](studies/2026-12-30-results.md#nemotron-mini-presentation-audit). Raising pay flipped all 12 too. In a fresh comparison, Nemotron 3.5 Decision 8B switched five of twelve rankings for higher pay and none for clause order. Both models failed checks for effort, bargaining and voting.
+
+Offline, Decision scored allowed options at 31.45 valid choices per second. Mini generated choices and reasons at 5.88 per second. A separate serial replay of 1,000 synthetic household requests took 27.86 seconds with the game closed. The [five-million-resident goal](decision-scaling.md) still needs live measurements. The models' choices await comparison with human behavior.
+
+[Matched comparison](studies/2026-12-30-decision-results.md) · [`2a7e3be`](https://github.com/ericksoa/political-economy/commit/2a7e3be5219339bb3d4944af91c7f3be36ffea88)
+
+### Who got the money?
+
+The [first live Decision trial](decision-live.md) stopped after a 600-unit telecom debit had no identifiable recipient. We turned AI off and traced 20 households on each of two loads. Sixteen debits matched local credits. Five had outside destinations with unreadable balances. None supplied the direct record required for the spending study. A missing cash entry could look like a zero on the old panel.
+
+[Four earlier checkouts](../receipt-replay.html) · [Revised payment trace](studies/2026-12-30-receipt-results.md) · [`42ca96c`](https://github.com/ericksoa/political-economy/commit/42ca96ce5346e4be16f4e4a0882a5ab6aa7583c6)
+
+### What if the shopper never arrives?
+
+A [trip timeline](studies/2026-12-30-order-results.md) showed a visit about 84 game minutes after payment. No explicit path failure appeared in the next [ten requests](studies/2026-12-30-trip-results.md). We then restricted one route search after checkout in the disposable city. The game reported a failed path. No equal reverse payment appeared in three game hours. The controls left the arrival comparison inconclusive.
+
+Two further failed trips exposed a measurement problem. All 58 subsequent decreases in shared household resources matched the game's use rate. The observer couldn't identify the specific goods in that balance.
+
+[Route intervention](studies/2026-12-30-access-results.md) · [Shared resources](studies/2026-12-30-supplies-results.md) · [`db229b2`](https://github.com/ericksoa/political-economy/commit/db229b2a88f27adfc4d0a551d336d66cc8f09dfe) · [`0ab419d`](https://github.com/ericksoa/political-economy/commit/0ab419df49bd022b5f0ec8b56e7eab6cbd2a80a4)
+
+### When does food reach the pantry?
+
+We built a separate food ledger using observed trip times. A visit released food and paid the seller. A failed path refunded six fictional credits. The refunded household still missed all three meals. Every entry matched an offline replay. Only the travel and checkout observations came from Cities II.
+
+[Food ledger and replay](studies/2026-12-30-food-results.md) · [`8f51387`](https://github.com/ericksoa/political-economy/commit/8f51387db70ae3042af61d34f8e95b3db0d333ef)
+
+### Could the buyer switch stores?
+
+Two model households competed for one cheap pack. **The prediction that a refund would save the first meal failed.** With priority, the original buyer got the slow delivery and missed that meal either way. When the neighbor won instead, a refund let the buyer afford a nine-credit alternative and eat three meals instead of zero. At six credits the difference vanished.
+
+[Replacement markets](studies/2026-12-30-recovery-results.md) · [`3338f05`](https://github.com/ericksoa/political-economy/commit/3338f05ce12658f57af7b71871b92a5c7a550ecd)
+
+### What if the shops choose prices and orders?
+
+Two model shops forecast demand, set prices and ordered inventory for four households. During a two-day delivery cut, meals sold fell from four to two in each paired comparison. In one eight-day comparison, households spent **96 credits on each path**, buying 20 meals with normal deliveries and 18 with the cut.
+
+The shops also ran out under normal shipping. Reordering choices changed restocking, and changing only a rival's price never changed the selected quote. The paused game reproduced one synthetic market. Its accounts stayed separate from city finances.
+
+[Adaptive firms study](studies/2026-12-30-firms-results.md) · [Daily records](../research/firm-days.csv) · [Independent checker](../research/verify_firms.py) · [`80ebc1d`](https://github.com/ericksoa/political-economy/commit/80ebc1de0ec2bc8d084d7b155c2d408a09ae9054)
+
+### Can shops learn from an earlier market?
+
+We let each manager consult its own earlier results, then reset cash and inventory before each new eight-day cycle. The first attempt stopped when the local model rejected a request. A separate test found a 512-token ceiling on the decision endpoint. A shorter record kept all the fields and let us run the full study.
+
+In the original menu, shops with memory served **26 meals versus 20** in the third cycle. The smallest household budget still bought five meals, now costing 32 credits instead of 24. A simple rule that restocked each shop to three units also served 26 meals. The model weights stayed fixed. Independent pricing and a shared price each performed better in some settings.
+
+[Study design](studies/2026-12-30-learning.md) · [Interrupted run and amendment](studies/2026-12-30-learning-amendment.md) · [Results and household evidence](studies/2026-12-30-learning-results.md) · [Independent checker](../research/verify_learning.py) · [`96fc0eb`](https://github.com/ericksoa/political-economy/commit/96fc0ebcbd77551e07c7d0ac7dc8c5a60db35bf4)

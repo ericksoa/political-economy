@@ -1,6 +1,6 @@
 # Work map
 
-The [live issue list](https://github.com/ericksoa/political-economy/issues?q=is%3Aissue) records progress. Each issue defines evidence for completion and has links to its prerequisites. The milestones can overlap. Game observation can proceed independently of the historical study once the PC is available.
+The [project history](history.md) follows the evidence from the first factory accounts to the latest market comparison. The [live issue list](https://github.com/ericksoa/political-economy/issues?q=is%3Aissue) records progress. Each issue defines evidence for completion and has links to its prerequisites. The milestones can overlap. Game observation can proceed independently of the historical study once the PC is available.
 
 The [development budget](budget.md) allocates effort by evidence. The [food shock demonstration](first-demo.md) is a smaller question than the historical study. Start with [#16](https://github.com/ericksoa/political-economy/issues/16) on paper. The human sets external conditions. A possible future municipal experiment would test who decides, what gets funded and who receives a service.
 
@@ -48,7 +48,9 @@ The [two unchanged runs](studies/2026-12-30-receipt-results.md) for #9 found 16 
 
 The [food ledger pilot](studies/2026-12-30-food-results.md) for #9 reconciled reserved stock, dispatch, an assumed handoff, a return, a refund and six meal checks in independent accounts. The [accounting boundary](boundaries.md) still applies. The [recovery pilot](studies/2026-12-30-recovery-results.md) compared replacement orders across two prices and two priority rules. A refund changed meals only when the neighbor won the cheap pack and the faster pack cost nine. Testing the recovery choice with neutral labels and exchanged delivery times remains open. Native settlement remains unresolved. Keep the separate income endpoint for #11.
 
-The [adaptive firms pilot](studies/2026-12-30-firms-results.md) added pricing, demand forecasts, wholesale orders and two days of restricted deliveries. Meals served during the cut fell from four to two in each matched run. Rotating menus changed ordering, and changing the rival's quote alone never changed a diagnostic price. Next, compare restocking against a simple stock-replacement rule, independently varying shop names, option placement and household priority. Keep all simulated income and spending separate from the native evidence.
+The [adaptive firms pilot](studies/2026-12-30-firms-results.md) added pricing, demand forecasts, wholesale orders and two days of restricted deliveries. Meals served during the cut fell from four to two in each matched run. Rotating menus changed ordering, and changing the rival's quote alone never changed a diagnostic price. Keep all simulated income and spending separate from the native evidence.
+
+The [learning and competition study](studies/2026-12-30-learning-results.md) compared prior records, fresh starts, two inventory targets and shared pricing. Memory improved total meals in all five primary settings, but the lowest-budget household gained none in cycle 3. Next, test a targeted food credit and a price subsidy on equal public budgets. Check the distribution of meals, tax or funding costs and the effect on prices. Include a separate control for the length of the manager's memory prompt.
 
 The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 

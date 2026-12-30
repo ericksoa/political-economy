@@ -4,6 +4,8 @@
 
 Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned it down. Three other residents completed reports for 36 each. The interesting question is whether Todd’s choice reflects his circumstances, the way the question was asked, or ordinary model variation.
 
+[Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
+
 ## What works today
 
 The Windows mod runs alongside the game with local inference. The largest live neighborhood reported here began with **20 households and 30 residents** in an 8,200-person city. Five million is a research target. A native citizen, an active AI decision-maker and a person visible on screen are different counts.
@@ -16,6 +18,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Elect a representative](docs/neighborhood.md) | Two terms moved 120 in game cash through grants and survey wages. | These are mod-created institutions and side jobs. |
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
+
+### Do shops learn from earlier markets?
+
+Giving managers a record of their earlier trades increased meals served from **20 to 26** in the third cycle of the [main comparison](docs/studies/2026-12-30-learning-results.md). The shop shelves opened empty six times without memory and never with it. A simple rule that restocked each shop to three units also served 26 meals.
+
+The gains were uneven. The household starting with 32 credits spent eight more for the same five meals. The household with 56 credits gained three meals. A separate test of shared versus independent pricing gave mixed results. These are fictional markets, with fixed model weights and fresh local decisions.
+
+[Run the study inside Civic Observer](mod/CivicObserver/README.md#learning-and-competition) or check the [120 markets](research/learning-days.csv) with `python3 -B research/verify_learning.py --test`.
 
 ### What happens when the shops set their own prices?
 

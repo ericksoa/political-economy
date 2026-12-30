@@ -64,9 +64,20 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Learning and competition
+
+Use the **Cities II + Decision 8B** launcher, the original disposable save and [lab precautions](#access-lab). Turn off autosave and keep the city paused. Pin a citizen and choose **Access lab → Learning**. The pin opens the panel. The accounts, four households and two shops are fictional. No native orders are created.
+
+- Wait for **20 markets complete**. The top grid shows meals served out of 32 for five policies across four eight-day cycles. Gaps mean a result is still outstanding. A failed call stops the series.
+- **Cycle 3** is the primary comparison. Select **Fresh** and **Memory** to compare shops without and with previous trading records. Each cycle restarts the initial wallets and inventory. Only Memory managers can recall their own earlier results. Cycle 4 tests a temporary delivery cut.
+- **Fill 2** and **Fill 3** use fixed inventory targets with independent AI prices. **Shared** uses the two-unit rule and one common AI price. Compare Shared with Fill 2 to hold inventory policy constant. The HHI is based on the outlets' shares of units sold. It does not measure who owns them.
+- The household rows give meals and cash remaining. The header opens timing. Browsing sends no requests. Stop, Close, unpinning or a reload clears the study and the in-memory history. Exit without saving and restore autosave.
+
+[Tests/Learning.cmd](Tests/Learning.cmd) compiles the standalone runner without game assemblies. Pass an existing directory free of both output files to run the six series while the verified local model is available. The two outputs are `learning-days.csv` and `learning-choices.csv`. The [study results](../../docs/studies/2026-12-30-learning-results.md) explain how to check the published data without a game or model.
+
 ## Adaptive firms
 
-**Use the disposable lab and the local Decision 8B launcher.** Follow the [save precautions](#access-lab), pause, pin a resident and choose **Access lab → Firms / Decision 8B**. This starts two eight-day markets inside the observer. Keep the game paused to reproduce the pilot. The pin provides access to the panel. The shops, warehouse, budgets and food economy are fictional. No service calls leave the computer.
+**Use the disposable lab and the local Decision 8B launcher.** Follow the [save precautions](#access-lab), pause, pin a resident and choose **Access lab → Firms**. This starts two eight-day markets inside the observer. Keep the game paused to reproduce the pilot. The pin provides access to the panel. The shops, warehouse, budgets and food economy are fictional. No service calls leave the computer.
 
 1. Wait for **Both paths complete**. The baseline runs first. The second market shares an answer only when that actor has the same question and state at the same decision point. A failed or late call stops the batch without a fallback purchase or price.
 2. **Compare** shows meals sold and average price paid per unit by day. No sales means no observed transaction price. The bottom section shows closing cash and remaining rations. Each household row shows meals served and cash left.
@@ -78,7 +89,7 @@ Run [Tests/Firms.cmd](Tests/Firms.cmd) with no arguments to compile the separate
 
 ## Recovery after a failed order
 
-**Disposable lab only.** Start **Cities II + Decision 8B** with the [verified local launcher](Launcher/CivicObserverLauncher.cs). Follow the [save precautions](#access-lab). With the city paused, pin a resident and choose **Access lab → Recovery / Decision 8B**. The pin opens the controls. It does not supply the buyer's identity or money. This option uses the [previous failure delay](../../docs/studies/2026-12-30-food-results.md) of 2,079 frames and never requests a route change. It works with the game clock paused.
+**Disposable lab only.** Start **Cities II + Decision 8B** with the [verified local launcher](Launcher/CivicObserverLauncher.cs). Follow the [save precautions](#access-lab). With the city paused, pin a resident and choose **Access lab → Recovery**. The pin opens the controls. It does not supply the buyer's identity or money. This option uses the [previous failure delay](../../docs/studies/2026-12-30-food-results.md) of 2,079 frames and never requests a route change. It works with the game clock paused.
 
 The [batch](RecoveryBatch.cs) runs eight markets with fresh local model decisions. It shares an exact repeat only within the same household, state and menu in that batch. No game cash, stock or orders change. Wait for **8 / 8 closed** and check the invalid count. An error means a missing decision. It never substitutes a rule for the shopper.
 
