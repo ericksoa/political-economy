@@ -17,6 +17,12 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Can a household keep using supplies after a failed trip?
+
+[Two same-store comparisons](docs/studies/2026-12-30-supplies-results.md) showed that Cities II kept drawing down a household's shared resources after a path failure. At Woven Wool two one-person households each paid 223 and received 222 in resources. Rose reached the store. Sterling’s path failed. Three game hours after checkout, their balances were 156 and 157.
+
+All 58 observed decreases after the two failures matched the game's reported use rate. The observer could not identify textiles or beverages in the households' item balances. Delivery-sensitive experiments need a separate inventory record. [Try the lab feature](mod/CivicObserver/README.md#household-supplies) or check the [published readings](research/supplies.csv) with `python3 -B research/verify_supplies.py`.
+
 ### Who got paid?
 
 **What if the shopper loses access after checkout?** In [one controlled route test](docs/studies/2026-12-30-access-results.md), Todd’s household spent 1,257. [Access lab](mod/CivicObserver/README.md#access-lab) removed all 45 destination options from one pending route search. Nine simulation frames later Cities II marked the path failed. Todd’s next travel purpose was going home. The observer found no paired cash reversal in three game hours. The household resource counter had already risen at checkout. Delivery and the general refund policy remain unknown.

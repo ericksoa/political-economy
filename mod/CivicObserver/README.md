@@ -64,6 +64,16 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Household supplies
+
+**Only available in Civic Observer Lab with autosave off.** This opt-in experiment can restrict one shopper's route after checkout. Use the verified development build with the [save precautions below](#access-lab). No model is needed.
+
+1. Load the original lab file and pause. Pin Todd in the Martin family at 312 Ashridge Street. Choose **Access lab → Supplies / one denial after a visit** and resume. The pin anchors the neighborhood search. The shoppers may be other people.
+2. [SupplyStudy](SupplyStudy.cs) screens up to 384 nearby leased homes for six game hours. It waits for a verified visit and a later eligible purchase of the same product at the same company and building by a different household. It selects the first qualifying pair in observation order. Only the second trip can receive the one-search access restriction. A missing pair, route miss or interruption is possible.
+3. **Visit** and **Deny** show the two orders, route evidence and first three observed decreases during household processing after the visit or failure. Deny is the assigned condition. Check for a verified loss of endpoints and the game's subsequent failure signal before interpreting it as a failed trip.
+4. **Compare** shows resource levels approximately 30, 60, 120 and 180 game minutes from each household's own checkout. The separate mark is the observed visit or path failure. A question mark means unavailable. [SupplyLedger](SupplyLedger.cs) checks for increases, gaps, large falls and decreases outside the household update. A rate fit means the decrease multiplied by 256 equals the daily value just after processing. A household resource balance cannot establish delivery of a specific product.
+5. Check both follow-up windows and any gaps. Stop or release prevents new actions and discards the display. Exit without saving and restore autosave. See the [two measured pairs and data checker](../../docs/studies/2026-12-30-supplies-results.md). Run [Tests/Access.cmd](Tests/Access.cmd) for the synthetic paired visit, denial, interrupted-read and tab checks.
+
 ## Access lab
 
 **Experimental and restricted to the original Civic Observer Lab save.** This test changes one traveler's route search after a local checkout. Use the tested game build and leave without saving. The [live results](../../docs/studies/2026-12-30-access-results.md) distinguish the one verified failure from the unchanged diagnostic, the interrupted control and the control whose trip was still open.
