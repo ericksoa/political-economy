@@ -25,15 +25,30 @@ In a separate four-condition accounting pilot, allowing automation reduced worke
 
 [Results and limitations](docs/studies/2026-12-30-results.md) · [Frozen behavior plan](docs/studies/2026-12-30-behavior.md) · [Ownership plan](docs/studies/2026-12-30-ownership.md) · [Labor data validation](docs/labor-validation.md)
 
+## How we plan to scale to five million residents
+
+Five million residents need individual histories. They can keep a job from one day to the next without asking a language model to reconsider it every morning. A pay cut, a new offer or a conversation with a neighbor could change that decision.
+
+1. **Reuse plans until circumstances change.** Test which events should trigger a fresh choice. Watching a resident must never give them extra decisions.
+2. **Score choices, generate conversations.** Use Nemotron 3.5 Decision to compare feasible actions. Reserve language generation for deliberation, negotiation and communication. Check budgets and payments independently.
+3. **Post-train and shrink the models.** Test low-rank adaptation on job choices, then train smaller models from the teacher’s scores and independently observed choices where available. Test lower precision separately. A faster model must still respond to pay and effort more than to the order of the offers.
+4. **Measure capacity in stages.** Start with 20–1,000 synthetic household requests. Then test populations from 1,000 to five million distinct residents, reporting how many actually live in Cities II, make AI decisions and move on screen.
+
+The first [matched comparison](docs/studies/2026-12-30-decision-results.md) measured 31.45 valid choices per second with Decision and 5.88 with Mini, including startup. A separate serial replay of **1,000 synthetic households** finished in 27.86 seconds. These are offline model measurements.
+
+At one simulated day per real hour, one fresh choice per person per day requires **about 1,389 choices per second** across the city. That is a demand estimate. The [scaling and post-training research plan](docs/decision-scaling.md) explains how we will measure speed, cost and behavioral accuracy together.
+
 ## Run an experiment
 
 - **No game or model needed** — Download [The missing shipment](food-shock.html) for an interactive two-futures experiment, or run the [Python accounting checks](#start-with-a-result-you-can-check).
 - **Local model** — Explore the [rent-control simulation](docs/rent-control.md) with paired household histories.
 - **Windows and Cities II** — Start with the [mod build and setup guide](mod/CivicObserver/README.md). The repository provides source. You supply the game, its managed assemblies and local model. The launcher is currently configured for the development PC’s Steam path and pinned runtime versions.
 
-## Play Cities II with Nemotron Mini
+## Play Cities II with a local model
 
-On the configured test PC, open **Cities II + Nemotron** and choose **Play** if the launcher appears. Load a city, pause, select a resident, and use **Pin → Neighborhood** in Civic Observer. Choose **Add ownership and production** to see the firms, **Council and labor market** for employer contracts or **Council only** for the existing neighborhood fund. Read the transfer limits first. For shopping only, choose **Household** for one family or **Building society** for one association. Resume play. **Stop**, **Release** or a reload ends the session. Game saves and autosaves work normally. Code mods disable achievements.
+**Mini is the default.** For the experimental scored path on a configured PC, open **Cities II + Decision 8B**, pin a resident while paused, select **Neighborhood** and click the model selector before starting. Decision displays scores without generated explanations. In the first [live trial](docs/decision-live.md) the civic transfers balanced. A separate native telecom debit of 600 had no identified recipient. We stopped the trial. Use a disposable save and read the evidence boundaries before enabling actions.
+
+For Mini on the configured test PC, open **Cities II + Nemotron** and choose **Play** if the launcher appears. Load a city, pause, select a resident, and use **Pin → Neighborhood** in Civic Observer. Choose **Add ownership and production** to see the firms, **Council and labor market** for employer contracts or **Council only** for the existing neighborhood fund. Read the transfer limits first. For shopping only, choose **Household** for one family or **Building society** for one association. Resume play. **Stop**, **Release** or a reload ends the session. Game saves and autosaves work normally. Code mods disable achievements.
 
 The [installed mod and local launcher](mod/CivicObserver/README.md) let up to 24 households in two buildings elect a representative every three game hours. Their elected program divides up to 60 in actual game money between hardship relief and a paid neighborhood survey. Two households fund it through direct assessments. The optional labor market adds short demand reports, competing wages and collective bargaining. Each of two firms can pay up to 120 per term from its own game cash. Cities II controls regular employment. An adult can allow a ready shopping request or hold it for one buying update. Cities II decides the item, destination, price and settlement. The model can change timing without improving the household’s finances.
 

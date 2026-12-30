@@ -60,7 +60,7 @@ namespace CivicObserver
             Section(664, "OWNERSHIP   /   DIVIDENDS PAID  " + a.Dividends);
             Row(688, "Shares / payouts", f.Owners);
             Row(710, "Investment", f.Action ?? "No decision recorded");
-            GUI.Label(new Rect(16, 736, 398, 64), f.Reason == null ? "" : "Model text    /    " + f.Reason, prose);
+            GUI.Label(new Rect(16, 736, 398, 64), f.Reason == null ? "" : f.Reason, prose);
         }
 
         private void DrawCapitalCash(Production p, Production.Plant f, bool current)

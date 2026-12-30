@@ -10,9 +10,12 @@ namespace CivicObserver
         internal PurchaseProbe Purchases;
         internal string Status, BuildingNote;
         internal bool StartBuilding, StartNeighborhood, StartLabor;
-        internal bool StartCapital, AllowMachines, SwapOwners;
+        internal bool StartCapital, AllowMachines, SwapOwners, StartScored;
+        private bool preferScored;
         private bool showCapital, capitalConsent;
-        private bool showLabor;
+        private bool showLabor, timing;
+        private string[] metrics;
+        private float nextTiming;
         private bool confirm, showHomes;
         internal uint SampleFrame, RequestFrame;
         internal Society Group;
@@ -23,7 +26,9 @@ namespace CivicObserver
         {
             StartBuilding = StartNeighborhood = confirm = showHomes = false;
             inspectedBid = null;
-            StartLabor = showLabor = false;
+            timing = false;
+            metrics = null;
+            StartLabor = showLabor = StartScored = preferScored = false;
             StartCapital = showCapital = capitalConsent = SwapOwners = capitalProof = false;
             AllowMachines = true;
             capitalFirm = 0;
@@ -141,8 +146,14 @@ namespace CivicObserver
                 GUI.Label(new Rect(155, 6, Width - 175, 29), Status ?? "Select a citizen", small);
             else
             {
-                GUI.Label(new Rect(158, 7, 109, 28), Group != null ? "SOCIETY" : Purchases.Lab.Session != null && !Purchases.Lab.Session.Finished ?
-                    "NEMOTRON" : Data.Pinned ? "PINNED" : "SELECTED", accent);
+                string mode = Group != null ? (Group.Model == DecisionClient.Model ? "Decision 8B" : "Society") :
+                    Purchases.Lab.Session != null && !Purchases.Lab.Session.Finished ? "Nemotron" :
+                    Data.Pinned ? "Pinned" : "Selected";
+                if (Data.Pinned)
+                {
+                    if (Click(151, 108, timing ? "Back" : mode)) { timing = !timing; metrics = null; }
+                }
+                else GUI.Label(new Rect(158, 7, 109, 28), mode, accent);
                 if (Click(266, 84, Data.Pinned ? "Release" : "Pin"))
                 {
                     Data.TogglePin();
@@ -155,9 +166,33 @@ namespace CivicObserver
                 }
             }
             if (s != null && Click(355, 66, folded ? "Show" : "Hide")) folded = !folded;
-            GUI.DragWindow(new Rect(0, 0, 260, Bar));
+            GUI.DragWindow(new Rect(0, 0, 145, Bar));
             if (folded || s == null || bounds.height < FullHeight) return;
 
+            if (timing && Inference.Current != null)
+            {
+                if (metrics == null || Time.realtimeSinceStartup >= nextTiming)
+                {
+                    metrics = Inference.Current.Read();
+                    nextTiming = Time.realtimeSinceStartup + 0.5f;
+                }
+                GUI.Label(new Rect(16, 48, 398, 24), "Session timing", title);
+                GUI.Label(new Rect(16, 77, 398, 22), s.Clock, small);
+                Section(112, "SIMULATION   /   CURRENT SPEED");
+                Row(142, "Samples", metrics[0]);
+                Row(168, "Frame p50 / p95", metrics[1]);
+                Row(194, "Throughput", metrics[2]);
+                Section(238, "LOCAL MODEL   /   COMPLETED CALLS");
+                Row(268, "Requests", metrics[3]);
+                Row(294, "Call p50 / p95", metrics[4]);
+                Row(320, "Reported tokens", metrics[5]);
+                Row(346, "Missing counts", metrics[6]);
+                GUI.Label(new Rect(16, 390, 394, 125),
+                    "Percentiles use up to 4,096 recent Unity frame samples and 512 calls. " +
+                    "Speed changes reset frame statistics. Call times exclude the queue. " +
+                    "These counts include plans that may never be used. Check the action and payment separately.", prose);
+                return;
+            }
             if (Group != null)
             {
                 if (Group.District != null) DrawNeighborhood(s);
@@ -200,7 +235,7 @@ namespace CivicObserver
                 DrawConsent();
                 return;
             }
-            confirm = false;
+            confirm = preferScored = false;
             DrawPurchase(s);
             DrawDecision();
         }
@@ -242,6 +277,8 @@ namespace CivicObserver
                 "Both modes elect a council and let up to 24 households shop. Every three game hours, two homes can fund aid and a survey job (up to 40 each, 60 combined).\n\n" +
                 "Add labor to let two firms pay up to 120 each per term for demand reports. Adults may organize, negotiate or leave. Regular employment stays with Cities II.\n\n" +
                 "Transfers move game cash and can persist in saves. Stop or release ends future decisions. Reload clears session memory.", prose);
+            if (Click(16, 398, preferScored ? "Experimental   /   Decision 8B scores" :
+                "Model   /   Nemotron Mini   (change)", 760)) preferScored = !preferScored;
             if (Click(16, 398, "Add ownership and production...", 805))
             {
                 capitalConsent = AllowMachines = true;
@@ -249,12 +286,14 @@ namespace CivicObserver
             }
             if (Click(16, 398, "Council and labor market", 843)) BeginNeighborhood(true);
             if (Click(16, 246, "Council only", 883)) BeginNeighborhood(false);
-            if (Click(270, 144, "Back", 883)) confirm = false;
+            if (Click(270, 144, "Back", 883)) confirm = preferScored = false;
         }
 
         private void BeginNeighborhood(bool labor)
         {
+            bool selectedScorer = preferScored;
             ClearRequest();
+            StartScored = selectedScorer;
             RequestFrame = SampleFrame;
             StartBuilding = StartNeighborhood = true;
             StartLabor = showLabor = labor;
@@ -349,7 +388,7 @@ namespace CivicObserver
                 Section(451, n.Seat(home) + "    /    " + seat.Label);
                 if (Click(306, 104, follow ? "Following" : "Latest order", 452)) follow = !follow;
                 Row(484, "Delegate / vote", seat.Delegate.Label + "   " + poll.Vote(home));
-                GUI.Label(new Rect(16, 508, 398, 44), seat.Reason == null ? "Ballot pending" : "Model text / " + seat.Reason, prose);
+                GUI.Label(new Rect(16, 508, 398, 44), seat.Reason == null ? "Ballot pending" : seat.Reason, prose);
                 Row(554, "Trust at vote", "Relief  " + n.ReliefTrust[home] + "     Jobs  " + n.JobsTrust[home]);
                 Row(576, "Civic net", "Term  " + n.TermChange[home] + "     Session  " + n.BalanceChange[home] +
                     (g.Capital == null ? "" : "   Div  " + g.Capital.Project.Payouts[home]));
@@ -375,10 +414,10 @@ namespace CivicObserver
             GUI.Label(new Rect(16, 388, 398, 20), n.Status, accent);
             Section(418, "MUTUAL AID");
             Row(442, "Grant rule", (n.Policy ?? "Pending") + "     Home  " + n.Seat(n.Aid));
-            GUI.Label(new Rect(16, 469, 398, 44), n.Allocation == null ? "The elected resident chooses a cash or supply test." : "Model text / " + n.Allocation, prose);
+            GUI.Label(new Rect(16, 469, 398, 44), n.Allocation == null ? "The elected resident chooses a cash or supply test." : n.Allocation, prose);
             Section(517, "PAID WORK   /   NEIGHBORHOOD SURVEY");
             Row(541, "Report by", n.Surveyor >= 0 ? n.Delegate(n.Surveyor) : "No completed report");
-            GUI.Label(new Rect(16, 566, 398, 43), n.Offer == null ? "One short job. Up to three offers. No report, no wage." : "Model text / " + n.Offer, prose);
+            GUI.Label(new Rect(16, 566, 398, 43), n.Offer == null ? "One short job. Up to three offers. No report, no wage." : n.Offer, prose);
             GUI.Label(new Rect(16, 613, 398, 45), n.Bulletin ?? "No recommendation yet", prose);
             Section(666, "ACCOUNT CHECK   /   PAYER AND RECIPIENT");
             for (int i = 0; i < 2; ++i)
@@ -388,7 +427,7 @@ namespace CivicObserver
                     (n.Receipts[i] ?? (n.Payers[i] < 0 || target == "-" ? "No assignment" : n.Seat(n.Payers[i]) + " to " + target + "   /   unpaid")), prose);
             }
             GUI.Label(new Rect(16, 780, 398, 23), n.Previous ?? "First term   /   three game hours per election", small);
-            Section(812, "NEMOTRON MINI   /   THIS SESSION");
+            Section(812, g.Model == DecisionClient.Model ? "DECISION 8B   /   THIS SESSION" : "NEMOTRON MINI   /   THIS SESSION");
             Row(838, "Shopping", ai + " AI of " + requests + "     " + deferred + " defer");
             Row(862, "Model calls", n.Calls + " civic     " + calls + " shopping");
             Row(886, "Accepted tokens", (n.Tokens + tokens).ToString("N0", CultureInfo.InvariantCulture));
@@ -501,7 +540,7 @@ namespace CivicObserver
             Section(728, session.Finished ? "STOPPED   /   " + session.Status : "LAST REQUEST   /   THIS HOUSEHOLD");
             if (d == null)
             {
-                GUI.Label(new Rect(16, 762, 398, 62), plan.Answer == null ? session.Status : plan.Answer.Reason, prose);
+                GUI.Label(new Rect(16, 762, 398, 62), plan.Answer == null ? session.Status : plan.Answer.Evidence, prose);
                 GUI.Label(new Rect(16, 844, 398, 92),
                     Group.District != null ? "A surveyor may advise other households. Estimated use is shown only for a brief gap in reported use. " +
                     "Check the budget view for payments made outside shopping." :
@@ -558,7 +597,7 @@ namespace CivicObserver
                 if (facts == null) continue;
                 GUI.Label(new Rect(16, y + 20, 398, 20), facts.Role + "    Restock " + facts.Replenish +
                     "    Protect " + facts.Protect + (answer == null ? "" : "    " + answer.ElapsedMs + " ms"), small);
-                GUI.Label(new Rect(16, y + 42, 398, 50), answer != null ? answer.Reason :
+                GUI.Label(new Rect(16, y + 42, 398, 50), answer != null ? answer.Evidence :
                     adult.Last ?? "Patience / loss / social / novelty     " + facts.Traits.Summary, prose);
             }
             Section(705, "LATEST HOUSEHOLD REQUEST");

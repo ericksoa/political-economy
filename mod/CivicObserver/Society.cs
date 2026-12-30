@@ -31,6 +31,7 @@ namespace CivicObserver
         private readonly List<HouseholdSession.Adult> adults = new List<HouseholdSession.Adult>();
         private readonly Rotation plans = new Rotation();
         private readonly List<Purchase> batch = new List<Purchase>();
+        internal string Model = LabChoice.HouseholdModel;
         internal Neighborhood District;
         internal LaborSession Labor;
         internal CapitalSession Capital;
@@ -56,7 +57,7 @@ namespace CivicObserver
         }
 
         internal static Society Start(EntityManager em, ResidentReader reader, Entity pinned, uint frame,
-            out string note, bool neighborhood, bool labor, bool production, bool allowMachines, bool swap)
+            out string note, bool neighborhood, bool labor, bool production, bool allowMachines, bool swap, bool scored = false)
         {
             note = "Pin a tenant in a shared building";
             Entity origin = reader.Family(pinned);
@@ -64,6 +65,7 @@ namespace CivicObserver
             var property = ComponentReads.Read<Lease>(em, origin).m_Property;
             if (!reader.Valid(property) || !em.HasBuffer<Renter>(property)) return null;
             var society = new Society(property);
+            if (neighborhood && scored) society.Model = DecisionClient.Model;
             var renters = ComponentReads.Renters(em, property);
             int index = Array.IndexOf(renters, origin);
             if (index < 0) return null;
@@ -96,7 +98,7 @@ namespace CivicObserver
                     break;
                 }
                 if (society.second == Entity.Null || society.Seats.Count < 6) return null;
-                society.District = new Neighborhood(society.Seats, firstCount);
+                society.District = new Neighborhood(society.Seats, firstCount) { Model = society.Model };
                 if (labor)
                 {
                     var firms = FirmPool.Find(em, reader, society.Seats);
@@ -106,6 +108,7 @@ namespace CivicObserver
                         return null;
                     }
                     society.Labor = new LaborSession(society.Seats, society.District, firms);
+                    society.Labor.Market.Model = society.Model;
                     if (production)
                     {
                         var partners = FirmPool.Partners(em, reader, society.Seats, firms);
@@ -115,6 +118,7 @@ namespace CivicObserver
                             return null;
                         }
                         society.Capital = new CapitalSession(society, partners, allowMachines, swap);
+                        society.Capital.Project.Model = society.Model;
                     }
                 }
             }
@@ -134,7 +138,7 @@ namespace CivicObserver
                 if (!Resident(em, reader, family, property)) continue;
                 var people = ComponentReads.People(em, family);
                 if (family == origin && Array.IndexOf(people, pinned) < 0) continue;
-                var session = HouseholdSession.Create(em, reader, family, people, LabChoice.HouseholdModel, frame);
+                var session = HouseholdSession.Create(em, reader, family, people, Model, frame);
                 if (session == null || !members.Add(family, people)) continue;
                 session.Neighborhood = neighborhood;
                 session.Refresh(em, reader, frame, false);

@@ -18,8 +18,13 @@ internal static class CivicObserverLauncher
     private const string Steam = @"C:\Program Files (x86)\Steam\steam.exe";
     private const string Game = @"D:\SteamLibrary\steamapps\common\Cities Skylines II\Cities2.exe";
     private const string BinaryHash = "7D8D05B2DAD1811FE0B4A7A5B9372E78F8775E74233D99C635EBD0586BBA625E";
+#if DECISION
+    private const string Model = "nemotron-3.5-decision:8b";
+    private const string ModelHash = "a01f9cae46227aab17804d269468312f3cce55d6592cb420ee19081c13e32f52";
+#else
     private const string Model = "nemotron-mini:latest";
     private const string ModelHash = "ed76ab18784f5a01c9ec5b3c250e964d4f9c7a983e59ba041bb995f0fe2e8fb3";
+#endif
     private const int Port = 11434;
     private const string Host = "127.0.0.1:11434";
 
@@ -151,12 +156,35 @@ internal static class CivicObserverLauncher
         [DataMember(Name = "digest")] public string Digest { get; set; }
     }
 
+#if DECISION
+    [DataContract]
+    private sealed class DecisionResult
+    {
+        [DataMember(Name = "model")] public string Model { get; set; }
+        [DataMember(Name = "answers")] public DecisionAnswers Answers { get; set; }
+        [DataMember(Name = "error")] public object Error { get; set; }
+    }
+
+    [DataContract]
+    private sealed class DecisionAnswers
+    {
+        [DataMember(Name = "warmup")] public DecisionAnswer Warmup { get; set; }
+    }
+
+    [DataContract]
+    private sealed class DecisionAnswer
+    {
+        [DataMember(Name = "type")] public string Type { get; set; }
+        [DataMember(Name = "choice")] public string Choice { get; set; }
+    }
+#else
     [DataContract]
     private sealed class LoadResult
     {
         [DataMember(Name = "done")] public bool Done { get; set; }
         [DataMember(Name = "done_reason")] public string Reason { get; set; }
     }
+#endif
 
     private static void WaitForModel(Process server)
     {
@@ -171,10 +199,22 @@ internal static class CivicObserverLauncher
         if (tags.Models == null || !Array.Exists(tags.Models, entry => entry.Name == Model && entry.Digest == ModelHash))
             throw new InvalidDataException("The installed Nemotron model is missing or its digest has changed.");
         if (!OwnsListener(server)) throw new InvalidOperationException("The private listener closed before model load.");
+#if DECISION
+        // Exercise the choice endpoint with synthetic state. The mod's model selection stays independent.
+        const string probe = "{\"model\":\"" + Model + "\",\"state\":\"The shop is open.\"," +
+            "\"questions\":{\"warmup\":{\"type\":\"choice\",\"instructions\":\"Is the shop open or closed?\"," +
+            "\"criteria\":{\"open\":\"The shop is open.\",\"closed\":\"The shop is closed.\"}}}}";
+        DecisionResult result = Request<DecisionResult>("/v1/systemone", probe, 120000);
+        if (result == null || result.Error != null || result.Model != Model || result.Answers == null ||
+            result.Answers.Warmup == null || result.Answers.Warmup.Type != "choice" ||
+            result.Answers.Warmup.Choice != "open" || !OwnsListener(server))
+            throw new InvalidOperationException("Nemotron Decision failed the local startup choice check.");
+#else
         // An empty prompt preloads the verified local model without generating text.
         LoadResult load = Request<LoadResult>("/api/generate", "{\"model\":\"" + Model + "\",\"stream\":false}", 120000);
         if (!load.Done || load.Reason != "load" || !OwnsListener(server))
             throw new InvalidOperationException("Nemotron did not confirm a successful model load.");
+#endif
     }
 
     private static T Request<T>(string path, string body, int timeout)

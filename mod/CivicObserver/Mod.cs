@@ -127,6 +127,7 @@ namespace CivicObserver
         private void Forget()
         {
             EndSociety();
+            Inference.Current = null;
             if (panel != null) panel.ClearRequest();
             purchases.Lab.Release(EntityManager);
             purchases.Lab.Reset();
@@ -225,6 +226,13 @@ namespace CivicObserver
                 EndSociety();
                 nextRead = 0;
             }
+            if (watch.Pinned)
+            {
+                if (Inference.Current == null) Inference.Current = new SessionTiming();
+                Inference.Current.Sample(UnityEngine.Time.frameCount, UnityEngine.Time.unscaledDeltaTime,
+                    frame, (int)simulation.selectedSpeed);
+            }
+            else Inference.Current = null;
             if (now < nextRead && !panel.StartBuilding) return;
             nextRead = now + (society == null ? 0.5f : 0.25f);
             if (reader == null)
@@ -251,12 +259,13 @@ namespace CivicObserver
                     panel.RequestFrame == frame && purchases.Lab.Buttons && purchases.Lab.Trial.Mode == Choice.Unchanged)
                 {
                     society = Society.Start(EntityManager, reader, person, frame, out panel.BuildingNote, panel.StartNeighborhood,
-                        panel.StartLabor, panel.StartCapital, panel.AllowMachines, panel.SwapOwners);
+                        panel.StartLabor, panel.StartCapital, panel.AllowMachines, panel.SwapOwners, panel.StartScored);
                     if (society != null)
                     {
                         purchases.Lab.Reset();
                         purchases.Clear(null);
                         panel.Group = society;
+                        Inference.Current = new SessionTiming();
                     }
                 }
             }

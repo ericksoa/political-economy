@@ -69,6 +69,8 @@ Trace a shock from a worker to a firm, neighborhood, ballot and funded policy. D
 
 Measure distinct population, visible movement, decisions, memory, elapsed time and fidelity separately. Exit with a defensible capacity range and explicit limits under measured hardware configurations. A negative feasibility result counts.
 
+The [decision model and post-training program](decision-scaling.md) connects the behavioral comparison (#10) and held-out validation (#13) to the workload tests (#14), capacity estimates (#15) and observer checks (#18). Start with labor choices. Measure the effects of plan reuse, adaptation, distillation, lower precision and batching separately before combining them.
+
 | Work item | Depends on |
 |---|---|
 | [#14 Benchmark distinct population, visible movement and decision throughput](https://github.com/ericksoa/political-economy/issues/14) | [#8](https://github.com/ericksoa/political-economy/issues/8), [#10](https://github.com/ericksoa/political-economy/issues/10) |

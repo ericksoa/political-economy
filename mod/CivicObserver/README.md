@@ -11,6 +11,10 @@ Civic Observer follows a pinned resident in Cities: Skylines II. You can let one
 5. **Stop** ends the session. **Release** also unpins the person. **Hide** only folds the display. A city reload clears the pin, pending decisions and last experience. Start again explicitly after loading a save.
 6. Exit Cities II to stop the shortcut’s model process. The shortcut does not run at Windows startup. The game can still be launched from Steam for observation. Without a responding local model, the game processes requests normally.
 
+## Optional Decision 8B
+
+Use [build-decision.cmd](Launcher/build-decision.cmd) for a separate **Cities II + Decision 8B** shortcut. The launcher verifies and preloads the local score model. At **Pin → Neighborhood**, change the model button from Mini to **Decision 8B** before confirming scope. Mini stays the default. The single-family and building modes retain Mini. Click the header badge to inspect frame timing, calls and usage. Scores are model outputs, not calibrated probabilities of human behavior. See [instructions, measured performance and the unresolved telecom debit](../../docs/decision-live.md). Use a disposable city. The December Mini audit is reproducible from its [frozen sources](https://github.com/ericksoa/political-economy/tree/799412f62204d3f40898af628061b7e3eb6fc1fc).
+
 ## Neighborhood council
 
 **Neighborhood → Council only** enables a separate mode for the pin and a nearby building. The first vote can run while paused. The elected representative sets the aid rule. Residents can take or decline a paid survey assignment. When time runs, two assessed households can each pay up to 40 in game cash, with a combined ceiling of 60 every three game hours. Normal saves can retain these payments. The other two modes have no access to this fund.

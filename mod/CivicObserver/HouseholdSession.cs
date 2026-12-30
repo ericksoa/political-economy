@@ -177,7 +177,7 @@ namespace CivicObserver
                 AppliedAdvice = plan.Input.Neighbors;
                 if (AppliedAdvice == Ballot.Reserve || AppliedAdvice == Ballot.Restock) Advised++;
                 if (choice == Choice.Defer) Deferred++;
-                Reason = plan.Answer.Reason;
+                Reason = plan.Answer.Evidence;
                 Action = shopper.Label + "  " + choice + " / rule " + plan.Input.Rule;
                 AnsweredAt = "F " + plan.AnswerFrame + "   " + plan.Answer.ElapsedMs + " ms";
                 Status = "Decision received";

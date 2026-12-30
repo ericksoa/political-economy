@@ -61,7 +61,7 @@ namespace CivicObserver
             Row(613, "Group  " + (b.Membership ?? "-"), "Prior   " + (b.History ?? "No record"));
             Row(635, "Offers  " + (b.Offers ?? "-"), b.Deal ?? "No bargain recorded");
             Row(657, "Decision", b.Choice ?? "-");
-            GUI.Label(new Rect(16, 681, 398, 46), "Model text    /    " + (b.Reason ?? "-"), prose);
+            GUI.Label(new Rect(16, 681, 398, 46), (b.Reason ?? "-"), prose);
             GUI.Label(new Rect(16, 730, 398, 46), "Work report    /    " + (b.Report ?? "-"), prose);
             Section(780, "WAGE   /   " + (b.Result ?? "No payment recorded"));
             GUI.Label(new Rect(16, 806, 398, 36), b.Receipt ?? "No payment receipt", prose);
