@@ -1,0 +1,9 @@
+# Additional check for a competing explanation
+
+**Exploratory addendum · 30 December 2026 UTC.** This is a new descriptive check prompted by interim results in the [frozen trip study](2026-12-30-trip-outcomes.md). It leaves the original enrollment, code, endpoints, timing and analysis unchanged.
+
+Before looking up any jobs we had seen four partial reverse pairs in one household, including an initial 56-unit increase while the original seller lost 56. The first pair preceded the visit and the stock entry did not change during that transition. Total positive household changes were 224. There was a verified visit and no failure flag. At enrollment close ten requests had been retained, with other cash windows still open. These observations cannot distinguish a refund from other payments or coincident cash changes.
+
+After the primary run finishes and its panels are captured, pause the same load without saving. Inspect the original building's residents using the ordinary selection tool. Look for the shopper and any other visible members of the household with the four observed partial pairs. Require exact entity index and version for both the shopper and the household in this load. Compare each visible worker's actual employer entity to the original request destination. A brand or nearby address alone is insufficient. Stop after one search of that building. If the family or a member cannot be identified, report incomplete coverage. Do not use a new load or infer identity from past runs.
+
+An exact match would make payroll a plausible explanation. It would not identify the payer of those credits, prove a wage, or exclude a refund. An observed nonmatch cannot exclude previous employment or another household cash flow. No other outcomes are relabeled, and no extra case enters the primary comparison.
