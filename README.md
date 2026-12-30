@@ -1,12 +1,32 @@
-# Political economy in a city of five million
+# Civic Observer
 
-*A private research project exploring how to follow one resident through Cities: Skylines II and test competing explanations of what happens to an entire city.*
+**Who gets the gains when a city becomes more productive?** Civic Observer is a personal research project that uses Cities: Skylines II as a place to follow a resident, inspect a payment and experiment with political and economic institutions.
 
-A factory installs a machine. Output rises, the evening shift gets shorter and the price of the product falls. Who gets the gains? A researcher should be able to follow a worker home, inspect what changed in the household budget, and find out whether people in similar circumstances turned out to vote. Then they should be able to return to the same starting city and change one condition.
+Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned it down. Three other residents completed reports for 36 each. The interesting question is whether Todd’s choice reflects his circumstances, the way the question was asked, or ordinary model variation.
+
+## What works today
+
+The Windows mod runs alongside the game with local inference. The largest live neighborhood reported here began with **20 households and 30 residents** in an 8,200-person city. Five million is a research target. A native citizen, an active AI decision-maker and a person visible on screen are different counts.
+
+| Milestone | Evidence from separate runs | Where the evidence stops |
+| --- | --- | --- |
+| [Follow one citizen](docs/resident-trial.md) | Track a pin through changes of selection, travel, home, work and balances. | Location gaps remain visible. Identity resets on reload. |
+| [Change a shopping decision](docs/live-household.md) | One order waited an update before a household debit of 1,243 and a matching store credit. | The shopping counter differed by one. Price and units delivered remain uncertain. |
+| [Organize a building](docs/building-society.md) | 17 families voted 13–4 to protect reserves, then 9–7 with one abstention. | Different votes coexisted with nine identical checkout decisions. |
+| [Elect a representative](docs/neighborhood.md) | Two terms moved 120 in game cash through grants and survey wages. | These are mod-created institutions and side jobs. |
+| [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
+
+The next study compares who owns a reporting business, whether it can invest and what happens to the original workers. Read [the experiment design](docs/experiment.md) and [how we intend to test it](docs/validation.md). No claim about human behavior follows from a balanced ledger.
+
+## Run an experiment
+
+- **No game or model needed** — Download [The missing shipment](food-shock.html) for an interactive two-futures experiment, or run the [Python accounting checks](#start-with-a-result-you-can-check).
+- **Local model** — Explore the [rent-control simulation](docs/rent-control.md) with paired household histories.
+- **Windows and Cities II** — Start with the [mod build and setup guide](mod/CivicObserver/README.md). The repository provides source. You supply the game, its managed assemblies and local model. The launcher is currently configured for the development PC’s Steam path and pinned runtime versions.
 
 ## Play Cities II with Nemotron Mini
 
-On the Windows desktop, open **Cities II + Nemotron** and choose **Play** if the launcher appears. Load a city, pause, select a resident, and use **Pin → Neighborhood** in Civic Observer. Choose **Council and labor market** for employer contracts or **Council only** for the existing neighborhood fund. Read the transfer limits first. For shopping only, choose **Household** for one family or **Building society** for one association. Resume play. **Stop**, **Release** or a reload ends the session. Game saves and autosaves work normally. Code mods disable achievements.
+On the configured test PC, open **Cities II + Nemotron** and choose **Play** if the launcher appears. Load a city, pause, select a resident, and use **Pin → Neighborhood** in Civic Observer. Choose **Council and labor market** for employer contracts or **Council only** for the existing neighborhood fund. Read the transfer limits first. For shopping only, choose **Household** for one family or **Building society** for one association. Resume play. **Stop**, **Release** or a reload ends the session. Game saves and autosaves work normally. Code mods disable achievements.
 
 The [installed mod and local launcher](mod/CivicObserver/README.md) let up to 24 households in two buildings elect a representative every three game hours. Their elected program divides up to 60 in actual game money between hardship relief and a paid neighborhood survey. Two households fund it through direct assessments. The optional labor market adds short demand reports, competing wages and collective bargaining. Each of two firms can pay up to 120 per term from its own game cash. Cities II controls regular employment. An adult can allow a ready shopping request or hold it for one buying update. Cities II decides the item, destination, price and settlement. The model can change timing without improving the household’s finances.
 
@@ -14,7 +34,7 @@ The [installed mod and local launcher](mod/CivicObserver/README.md) let up to 24
 
 ## Demonstrate effects of rent control
 
-[Open the housing comparison on this Mac](http://127.0.0.1:8765/) while its local server is running. For setup, assumptions and limits, read the [rent control guide](docs/rent-control.md).
+Start the included [local server](serve_rent.py) and open the printed address. For setup, assumptions and limits, read the [rent control guide](docs/rent-control.md).
 
 Follow families across **30 years** in two cities with 108 opening homes each. Live Nemotron Mini choices determine renewals, moves, rent offers, repairs and construction. At the beginning of year three Mayor Lina Reyes signs an annual 3% renewal ceiling in one city. New leases remain at market rates. The other city continues without the cap.
 
@@ -30,7 +50,7 @@ Download [The missing shipment](food-shock.html) and open the file in a browser.
 2. Choose **Delivery** and select any house on either map. Inspect the same household in both histories and compare the public payment with the seller's receipt.
 3. Reverse the queue. The number of rations stays the same but the identity of the excluded household changes. Set emergency delivery to **Failed** to see why an order cannot establish a payment.
 
-[Read the rehearsal and verification record](docs/rehearsal.md). This fictional exercise has eleven in-browser checks. The separate factory examples have eight Python tests. The food exercise has no model calls. The housing experiment above uses live local inference. The in-game household feature is separate. No election, broadcast or five-million-person experiment has run.
+[Read the rehearsal and verification record](docs/rehearsal.md). This fictional exercise has eleven in-browser checks. The separate factory examples have eight Python tests. The food exercise has no model calls. The housing experiment above uses live local inference. The game experiments above are separate. No public broadcast or five-million-person experiment has run.
 
 ## The shared view on Twitch
 
@@ -83,10 +103,8 @@ The aim is to study how production, ownership, prices and political power intera
 
 The [five milestones](https://github.com/ericksoa/political-economy/milestones) and [work map](docs/work.md) connect these tests to individual issues, dependencies and evidence. Work on economic examples and empirical design can proceed independently of access to the Windows PC.
 
-### Decisions still belonging to the researcher
+### Project status
 
-Two very different studies could show a worker buying groceries. In one, the game settles the purchase and the experiment verifies it. In another, a separate economic experiment settles it and the city depicts the trip. A division of responsibility by activity is also conceivable. Each supports different claims and creates different opportunities to count a transaction twice. The same question applies to employment, credit, ownership and elections.
+This independent research prototype has no official affiliation or endorsement. The game handles ordinary employment and shopping. Added institutions can make transfers using real game balances. Use a disposable city and read the limits before enabling them.
 
-The owner approved Python 3 standard-library checks for the fixed accounting examples and one local HTML file with embedded CSS and vanilla JavaScript for the twelve-household food experiment. For rent control, the owner separately approved a 360-month paired simulation with matched family events and two-stage tenant choices in HTML, CSS and vanilla JavaScript with a loopback-only Python server and direct calls to local Ollama. Those choices apply only to the respective exercises. The larger simulation and its interfaces remain open. The deployed Windows integration covers personal gameplay with one pinned household. Wider deployment, external communication and publication require separate authorization.
-
-This repository is private. Keep personal connection details, game binaries, private keys, raw saves and restricted datasets out of the research materials.
+[Study plans](docs/work.md) and source are public. Saves, recordings, model files, credentials, connection details and restricted data stay out of the repository. [Usage boundaries](docs/clearance.md) cover modding, automation, footage and potential future broadcasts.
