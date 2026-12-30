@@ -80,8 +80,9 @@ namespace CivicObserver
                 em.HasComponent<Household>(family) && em.HasBuffer<HouseholdCitizen>(family);
         }
 
-        internal static ReceiptAudit Begin(EntityManager em, ResidentReader reader, Entity pin, uint frame, bool followOrder = false, bool refunds = false, bool supplies = false)
+        internal static ReceiptAudit Begin(EntityManager em, ResidentReader reader, Entity pin, uint frame, bool followOrder = false, bool refunds = false, bool supplies = false, bool food = false)
         {
+            supplies |= food;
             Entity origin = reader.Family(pin);
             if (origin == Entity.Null || !em.HasComponent<Lease>(origin)) return null;
             Entity building = ComponentReads.Read<Lease>(em, origin).m_Property;
@@ -119,7 +120,7 @@ namespace CivicObserver
             audit.Active = audit.Homes;
             if (supplies)
             {
-                audit.Supply = new SupplyStudy(audit.Homes);
+                audit.Supply = new SupplyStudy(audit.Homes, food);
                 audit.Status = "Paused / resume to match the same shop and item";
             }
             else if (refunds)

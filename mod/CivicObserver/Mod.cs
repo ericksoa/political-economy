@@ -403,13 +403,13 @@ namespace CivicObserver
                     lab.Trial.Mode == Choice.Unchanged && !lab.Trial.Started)
                 {
                     if (access != 0 && (!lab.Manual || !LabChoice.ManualLab(World) || followOrder || refunds)) return;
-                    audit = ReceiptAudit.Begin(EntityManager, reader, person, frame, followOrder, refunds, access == 4);
+                    audit = ReceiptAudit.Begin(EntityManager, reader, person, frame, followOrder, refunds, access == 4, access == 5);
                     if (audit == null) panel.BuildingNote = "No stable household and lease for this pin.";
                     else
                     {
                         lab.Reset();
                         purchases.Clear(null);
-                        if (access != 0 && access != 4)
+                        if (access != 0 && audit.Supply == null)
                         {
                             audit.Access = new AccessTrial(access == 2, frame, access != 1);
                             audit.Status = "Paused / resume to watch first eligible local order";

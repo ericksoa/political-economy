@@ -655,13 +655,14 @@ namespace CivicObserver
             GUI.Label(new Rect(16, 575, 398, 35), "One paid shopping trip", title);
             GUI.Label(new Rect(16, 620, 398, 198),
                 "Watch the first matched local debit and queued shopping trip in the two buildings. Unchanged observes the game.\n\n" +
-                "Route control and Deny once can refresh one cached route. Only Deny once removes the ends of one search for that shopper. The game may retry.\n\n" +
-                "Supplies screens up to 384 homes and denies one later trip to the same shop for the same item. Keep autosave off. Exit without saving.", prose);
-            if (Click(126, 288, "Supplies / one denial after a visit", 900))
+                "Route control and Deny once can refresh one cached route. Deny once removes all ends of one search. The game may retry.\n\n" +
+                "Supplies and Food ledger screen 384 homes and deny one later trip for the same item and shop. Food adds fictional rations and credits. Keep autosave off. Exit without saving.", prose);
+            bool food = Click(268, 146, "Food ledger", 900);
+            if (Click(126, 130, "Supplies", 900) || food)
             {
                 ClearRequest();
                 RequestFrame = SampleFrame;
-                AccessMode = 4;
+                AccessMode = food ? 5 : 4;
                 StartTrace = true;
                 return;
             }

@@ -133,7 +133,7 @@ namespace Game.Prefabs
 }
 namespace Game.Economy
 {
-    public enum Resource { NoResource, Money, Food }
+    public enum Resource { NoResource, Money, Food, ConvenienceFood, Meals, Textiles }
     public struct Resources { public Resource m_Resource; public int m_Amount; }
     public static class EconomyUtils
     {

@@ -19,7 +19,10 @@ namespace CivicObserver
         internal bool Done;
         internal AccessTrial Gate { get { return Treatment == null ? null : Treatment.Trial; } }
 
-        internal SupplyStudy(int count) { homes = count; }
+        internal readonly bool FoodMode;
+        internal FoodShadow Food { get; private set; }
+
+        internal SupplyStudy(int count, bool food = false) { homes = count; FoodMode = food; }
         internal string Cohort { get { return homes + " homes / " + checkouts + " rows / " + visits.Count + " passive trips"; } }
         internal string Progress { get { return completed + " passive visits / " + interruptions +
             " interrupted / " + ticks + " sim ticks"; } }
@@ -34,6 +37,8 @@ namespace CivicObserver
         {
             if (Done || Treatment != null) return;
             checkouts++;
+            if (FoodMode && (row.Frame > uint.MaxValue - RefundCase.Window ||
+                (row.Item != Resource.Food && row.Item != Resource.ConvenienceFood && row.Item != Resource.Meals))) return;
             if (!(row.Goods > 0) || !(row.StockOut > 0) || !(row.Shopping > 0) || before < 0 ||
                 !em.HasComponent<Household>(family)) return;
             var at = ComponentReads.Read<Household>(em, family);
@@ -42,7 +47,7 @@ namespace CivicObserver
             foreach (var c in visits)
             {
                 if (c.Family == family) return;
-                if (match == null && c.CanMatch(row, after.Site, people)) match = c;
+                if (match == null && (!FoodMode || c.Ledger.Gaps == 0) && c.CanMatch(row, after.Site, people)) match = c;
             }
             bool deny = match != null;
             var trial = new AccessTrial(deny, row.Frame, deny);
@@ -56,6 +61,8 @@ namespace CivicObserver
             {
                 Control = match;
                 Treatment = next;
+                if (FoodMode)
+                    Food = new FoodShadow(Control.Ledger.Paid, Control.Ledger.MarkFrame.Value, row.Frame);
             }
         }
 
@@ -82,6 +89,17 @@ namespace CivicObserver
             }
             Control.Sample(em, reader, frame, phase);
             Treatment.Sample(em, reader, frame, phase);
+            if (Food != null)
+            {
+                var trip = Treatment.Trial;
+                var signal = FoodShadow.Signal.None;
+                if (Treatment.Interrupted || Treatment.Ledger.Gaps > 0 || (trip.Reached && trip.HadFailure))
+                    signal = FoodShadow.Signal.Unresolved;
+                else if (trip.Reached) signal = FoodShadow.Signal.Visit;
+                else if (trip.DenialFailed) signal = FoodShadow.Signal.RestrictedFailure;
+                else if (trip.HadFailure) signal = FoodShadow.Signal.Unresolved;
+                Food.Advance(frame, signal);
+            }
             Done = Control.Trial.Done && Treatment.Trial.Done;
         }
 

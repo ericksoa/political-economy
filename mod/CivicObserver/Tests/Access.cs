@@ -75,6 +75,18 @@ namespace CivicObserver
                 throw new InvalidOperationException("Access evidence missing while browsing");
         }
 
+        internal void CheckFoodPage()
+        {
+            GUI.Labels.Clear();
+            Event.current.mousePosition = new Vector2 { x = 365, y = 150 };
+            DrawSupplyStudy();
+            Event.current.mousePosition = new Vector2();
+            if (!GUI.Labels.Contains("Balanced") || !GUI.Labels.Contains("Refunded") ||
+                !GUI.Labels.Contains("Deliver") || !GUI.Labels.Contains("Fail") ||
+                !GUI.Labels.Contains("Refund") || Trace.Stopping)
+                throw new InvalidOperationException("Missing food evidence while browsing");
+        }
+
         internal void CheckSupplyPage(int x, SupplyCase trip)
         {
             GUI.Labels.Clear();
@@ -269,9 +281,9 @@ namespace CivicObserver
                 family, new[] { sale.Source }, 10, 0);
         }
 
-        private void Supplies()
+        private void Supplies(bool food = false)
         {
-            var study = new SupplyStudy(3);
+            var study = new SupplyStudy(3, food);
             Balance(seller, 0, 9);
             Checkout(study, row, home);
             Travel(person, avatar);
@@ -283,6 +295,17 @@ namespace CivicObserver
             var family = new Entity(9);
             var traveler = new Entity(10);
             var next = Order(other, family, 2, 19);
+            if (food)
+            {
+                // Even an otherwise eligible matched pair must not enroll a non-food item.
+                var text = new AccessChecks();
+                text.row.Item = Resource.Textiles;
+                text.person.Put(new ResourceBuyer { m_Payer = text.home, m_ResourceNeeded = Resource.Textiles, m_AmountNeeded = 2 });
+                text.person.Put(new[] { new TripNeeded { m_TargetAgent = text.seller, m_Resource = Resource.Textiles, m_Purpose = Purpose.Shopping } });
+                var filtered = new SupplyStudy(1, true);
+                text.Checkout(filtered, text.row, text.home);
+                Check(filtered.Cohort.EndsWith("0 passive trips"), "Textiles entered the food ledger");
+            }
             Checkout(study, next, family);
             var visit = study.Control;
             var denied = study.Treatment;
@@ -332,7 +355,22 @@ namespace CivicObserver
             var panel = new ObserverPanel { Trace = audit };
             panel.CheckSupplyPage(50, visit);
             panel.CheckSupplyPage(180, denied);
-            panel.CheckSupplyPage(320, null);
+            if (food)
+            {
+                var f = study.Food.Book;
+                panel.CheckSupplyPage(250, null);
+                panel.CheckFoodPage();
+                panel.CheckFoodPage();
+                Check(study.Food.Healthy && f.Journal.Count == 7 && f.Refunded == 6 && f.Cash(1) == 12 &&
+                    f.Pantry(0) == 3 && f.Pantry(1) == 0 && f.Available == 5 && f.SellerCash == 6 &&
+                    ComponentReads.Money(em, seller) == 30 && ComponentReads.Amount(em, seller, Resource.Food) == 3,
+                    "Browsing or a third sale changed the independent pair");
+            }
+            else
+            {
+                panel.CheckSupplyPage(320, null);
+                Check(study.Food == null, "Ordinary supplies enabled a food ledger");
+            }
             Check(study.Control == visit && study.Treatment == denied && study.Gate == denied.Trial &&
                 query.Writes == 1 && em.GetComponentData<Household>(home).m_Resources == 11 &&
                 em.GetComponentData<Household>(family).m_Resources == 9 && ComponentReads.Money(em, family) == 90 &&
@@ -374,6 +412,7 @@ namespace CivicObserver
         private static void Main()
         {
             new AccessChecks().Supplies();
+            new AccessChecks().Supplies(true);
             new AccessChecks(false, true).Replan();
             new AccessChecks(true, true).Replan();
             new AccessChecks(false).Run();

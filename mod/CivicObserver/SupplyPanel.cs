@@ -4,7 +4,7 @@ namespace CivicObserver
 {
     public sealed partial class ObserverPanel
     {
-        private enum SupplyView { Compare, Visit, Deny }
+        private enum SupplyView { Visit, Deny, Compare, Food }
         private SupplyStudy viewedSupply;
         private SupplyView supplyView;
 
@@ -22,20 +22,29 @@ namespace CivicObserver
             {
                 ClearSupplyView();
                 viewedSupply = study;
+                if (study.FoodMode) supplyView = SupplyView.Food;
             }
 
-            GUI.Label(new Rect(16, 48, 300, 28), "Household supplies", title);
+            GUI.Label(new Rect(16, 48, 300, 28), study.FoodMode ? "Food experiment" : "Household supplies", title);
             if (Click(330, 84, audit.Complete ? "Close" : "Stop", 49)) audit.Stopping = true;
             GUI.Label(new Rect(16, 79, 398, 21), "VIEW EVIDENCE    /    FRAMES    " +
                 audit.Started + "  to  " + audit.Frame, accent);
             GUI.Label(new Rect(16, 101, 398, 32), audit.Status ?? "Status unavailable", prose);
 
             // Tabs only select evidence. Switching views never changes the trip or sampling.
-            if (Click(16, 126, "Visit", 137)) supplyView = SupplyView.Visit;
-            if (Click(152, 126, "Deny", 137)) supplyView = SupplyView.Deny;
-            if (Click(288, 126, "Compare", 137)) supplyView = SupplyView.Compare;
-            int tab = supplyView == SupplyView.Visit ? 16 : supplyView == SupplyView.Deny ? 152 : 288;
-            Fill(new Rect(tab, 165, 126, 3), Gold);
+            int width = study.FoodMode ? 94 : 126;
+            int step = study.FoodMode ? 101 : 136;
+            if (Click(16, width, "Visit", 137)) supplyView = SupplyView.Visit;
+            if (Click(16 + step, width, "Deny", 137)) supplyView = SupplyView.Deny;
+            if (Click(16 + 2 * step, width, "Compare", 137)) supplyView = SupplyView.Compare;
+            if (study.FoodMode && Click(16 + 3 * step, width, "Food", 137)) supplyView = SupplyView.Food;
+            Fill(new Rect(16 + (int)supplyView * step, 165, width, 3), Gold);
+
+            if (supplyView == SupplyView.Food)
+            {
+                DrawFood(study);
+                return;
+            }
 
             ReceiptNote(176, "Cohort", study.Cohort);
             ReceiptNote(208, "Progress", study.Progress);

@@ -13,7 +13,7 @@ if not exist "%managed%\Game.dll" (
 pushd "%~dp0" || exit /b 1
 if not exist "out\" mkdir out
 if not exist "out\" goto failed
-"%compiler%" /noconfig /nologo /langversion:5 /warnaserror+ /r:System.dll /r:System.Core.dll /r:System.Xml.dll /r:System.Runtime.Serialization.dll /target:exe /out:out\Checks.exe Observation.cs Purchase.cs Choice.cs Decision.cs CivicPriorities.cs HouseholdMind.cs LocalModel.cs DecisionClient.cs AdvanceChoice.cs Council.cs CouncilChecks.cs SharedSellerChecks.cs BalancedTransfer.cs TransferChecks.cs NeighborhoodRules.cs NeighborhoodChecks.cs LaborBook.cs LaborBookChecks.cs CapitalAccount.cs CapitalAccountChecks.cs DecisionClientChecks.cs ReceiptWindow.cs ReceiptWindowChecks.cs ReceiptRules.cs ReceiptRuleChecks.cs ReverseFlows.cs ReverseFlowsChecks.cs SupplyLedger.cs SupplyLedgerChecks.cs Checks.cs
+"%compiler%" /noconfig /nologo /langversion:5 /warnaserror+ /r:System.dll /r:System.Core.dll /r:System.Xml.dll /r:System.Runtime.Serialization.dll /target:exe /out:out\Checks.exe Observation.cs Purchase.cs Choice.cs Decision.cs CivicPriorities.cs HouseholdMind.cs LocalModel.cs DecisionClient.cs AdvanceChoice.cs Council.cs CouncilChecks.cs SharedSellerChecks.cs BalancedTransfer.cs TransferChecks.cs NeighborhoodRules.cs NeighborhoodChecks.cs LaborBook.cs LaborBookChecks.cs CapitalAccount.cs CapitalAccountChecks.cs DecisionClientChecks.cs ReceiptWindow.cs ReceiptWindowChecks.cs ReceiptRules.cs ReceiptRuleChecks.cs ReverseFlows.cs ReverseFlowsChecks.cs SupplyLedger.cs SupplyLedgerChecks.cs FoodLedger.cs FoodLedgerChecks.cs FoodShadow.cs FoodShadowChecks.cs Checks.cs
 if errorlevel 1 goto failed
 ".\out\Checks.exe"
 if errorlevel 1 goto failed
@@ -45,7 +45,7 @@ rem The legacy compiler must use the game's core libraries instead of Windows ms
   Mod.cs Observation.cs Purchase.cs Choice.cs Decision.cs LabChoice.cs PurchaseProbe.cs ComponentReads.cs ResidentReader.cs ObserverPanel.cs ^
   CivicPriorities.cs HouseholdMind.cs LocalModel.cs DecisionClient.cs AdvanceChoice.cs HouseholdSession.cs Council.cs Society.cs BalancedTransfer.cs NeighborhoodRules.cs NearbyHomes.cs Neighborhood.cs ^
   FirmPool.cs LaborBook.cs LaborMarket.cs LaborPrompts.cs LaborSession.cs LaborPanel.cs CapitalAccount.cs Production.cs CapitalSession.cs CapitalPanel.cs ^
-  ReceiptWindow.cs ReceiptRules.cs ReceiptAudit.cs ReceiptPanel.cs OrderTrail.cs OrderPanel.cs ReverseFlows.cs RefundAudit.cs RefundPanel.cs AccessPanel.cs AccessTrial.cs AccessRoute.cs SupplyLedger.cs SupplyStudy.cs SupplyPanel.cs
+  ReceiptWindow.cs ReceiptRules.cs ReceiptAudit.cs ReceiptPanel.cs OrderTrail.cs OrderPanel.cs ReverseFlows.cs RefundAudit.cs RefundPanel.cs AccessPanel.cs AccessTrial.cs AccessRoute.cs SupplyLedger.cs SupplyStudy.cs SupplyPanel.cs FoodLedger.cs FoodShadow.cs FoodPanel.cs
 if errorlevel 1 goto failed
 echo Built out\CivicObserver.dll
 popd
