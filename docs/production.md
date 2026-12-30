@@ -1,0 +1,59 @@
+# Who owns the forecast?
+
+Jeremy earned 36 for writing a forecast for Smeltingmore. In the next term one machine and one person produced the firm's two forecasts. Jeremy took a 36-unit contract elsewhere and still collected an 18-unit dividend from Smeltingmore. Holding an income claim and holding a job are two different things.
+
+This is an **exploratory run** in a commercial city simulator. The companies, households, balances, employers, shifts and company statistics come from Cities II. The contracts, orders, investment opportunities, machines, ownership and elections are supplied by Civic Observer. We can measure payments in the game. We have not validated the characters as models of human beings.
+
+## Try it
+
+Use a disposable city. In the [configured Windows installation](../mod/CivicObserver/README.md), launch Cities II with the local model, pause, pin a resident and select **Neighborhood → Add ownership and production**. Review all three sets of transfers. Choose which producer gets investor households and which gets worker households. Select **Firms decide** for optional investment or **Manual only** to prohibit buying machinery. Select **Start production** and resume when ready.
+
+Open **Firms** and switch producers. **Show cash receipts** gives the payer and recipient readings immediately surrounding each transaction. The Labor tab has the separate wage receipts. Homes shows each household’s civic net and its current dividend separately. Changing tabs does not allocate an extra model call. Stop, release or reload clears project state. **Game cash can persist through a save, but the mod’s shares, machine life and retained earnings do not survive stopping or reloading.** Do not treat a restarted session as a continuous firm history. If the panel reports an unverified rollback, exit without saving.
+
+## What the experiment changes
+
+- **Customers.** Two verified operating firms hire up to two workers each for short demand reports. Two other companies serve as buyer and supplier. Select from household workplaces, then nearby commercial renters. When the residential search was insufficient, we extended the bounded search from the two producer addresses to six road connections and 1,000 game units. Verify company ID, brand, building, renter link and funds. Without four distinct businesses the production mode stays off.
+- **Orders.** A standing research order pays 60 per delivered demand forecast, up to two per producer each three-hour term. This imposed price and fixed demand are favorable to investment. A can bill before B. If the customer runs short, this priority can affect sales. An invoice is indivisible. Unpaid output expires. A cancelled labor round generates no machine sales.
+- **Owners.** The two richest enrolled households at opening receive 75% and 25% of an investor project’s dividend pool. The worker project grants permanent equal shares for this session to its first paid cohort of one or two households. No buy-in, voting power over management or native equity is implied. Distribute at most half of positive profit, subject to accumulated retained earnings and liquid project cash. Round each entitlement down separately. A lost household cannot transfer its claim to another seat. Unpaid distributions remain with the firm.
+- **Investment.** After a sale and distributions, a firm with at least 24 liquid units from the project and no machine effective next term can choose to invest or retain. Its existing game balance alone cannot finance an investment. A valid investment still requires a checked transfer of 24 to the supplier. The machine serves for the following two terms. Each active term removes one paid opening and charges 12 in straight-line depreciation. A replacement can be ordered after the final charge. Nothing changes the game’s regular hiring system or native factory production.
+- **Production.** The machine predicts strong demand if homes with low supplies outnumber those with a tight budget. Otherwise it predicts weak demand. It uses the same coverage as the firm’s human assignment. Missing inputs produce no report. This is a rule, with no measured quality advantage over a human-assigned forecast. Company field `m_LastUpdateProduce` is shown separately as a raw snapshot.
+- **Politics.** Each home’s next election prompt can include private wages, organizing, dividends, ownership and loss of a previous assignment. These are limited to known events. A missing renewal can reflect leaving, competition, an unfilled post or a changed roster. Votes, native jobs and report contracts must be counted separately.
+
+## Receipts from the live pilot
+
+The opening save was Civic Observer Lab on Emerald Estuary, population 8,200. At 11:07 the cohort covered 20 households and 30 people. A was Full Skill Grinding, investor-owned. B was Smeltingmore, worker-owned. Eino bought the reports and Grind a Rock supplied machines. All amounts are game cash. The asset belongs only to the report project. Each row covers one producer and one term.
+
+| Term | Producer | Paid people | Machine reports | Sales | Pay | Depreciation | Profit | Dividends | Machine bought | Closing project cash | Closing retained |
+|---:|:---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | A | 1 | 0 | 60 | 36 | 0 | 24 | 12 | 0 | 12 | 12 |
+| 1 | B | 2 | 0 | 120 | 72 | 0 | 48 | 24 | 24 | 0 | 24 |
+| 2 | A | 2 | 0 | 120 | 72 | 0 | 48 | 24 | 24 | 12 | 36 |
+| 2 | B | 1 | 1 | 120 | 36 | 12 | 72 | 36 | 0 | 48 | 60 |
+| 3 | A | 1 | 1 | 120 | 36 | 12 | 72 | 36 | 0 | 60 | 72 |
+| 3 | B | 1 | 1 | 120 | 36 | 12 | 72 | 36 | 24 | 72 | 96 |
+
+**Three terms.** Eleven reports sold for 660, eight human and three automatic. Subtract 288 in wages and 36 depreciation to get 336 profit. Owners received 168. The remaining 168 comprises 132 cash and equipment worth 36. Equipment purchases consumed 72 cash. The report projects’ net change of 132 reconciles with the buyer’s −660, households’ +456 from wages and dividends, and the supplier’s +72. The reported transactions cover these projects only. Native transactions continue between observations.
+
+**B’s first term.** Two contracts reduced its cash from 89,151 to 89,079. Eino went from 405,869 to 405,749 and B reached 89,199. The Tanner and Carter homes each received 12. B paid 24 to Grind a Rock, returning its own balance to 89,151 and taking the supplier from 88,530 to 88,554. The machine became available in term two. The game window showed the answer before the payment.
+
+**B’s second term.** B produced the same two reports using one worker and one machine. Its project cost fell from 36 to 24 per report, including depreciation. Profit rose from 48 to 72, or 40% to 60% of report sales. Jeremy’s household went from 1,478 to 1,514 on A’s payroll and then to 1,532 after B’s dividend. Yvonne’s went from 2,786 to 2,822 on B’s payroll and then to 2,840 on its dividend. Henry received no offer. The stills record 78,540 just after B’s dividends and 78,100 later. We cannot assign that intervening difference to these transfers.
+
+**Term three.** Jeremy switched back to B and earned 36. Yvonne had no available contract and still received 18. A paid its investor households 27 and 9. B paid its original workers 18 each. Both firms sold two reports and earned 72 in this term. B bought a replacement after the second depreciation charge. Its previous dividend receipt closed at 68,207 and the subsequent equipment debit began at 68,205. The intervening two units remain unexplained. No employment termination in the native game was established.
+
+The council chose Relief 17–3, then 18–2, then 17–1 with two abstentions. The active count fell to 18 households. There is no untreated counterfactual in this run. Turnover, role rotation, time and unresolved game events can affect decisions independently of ownership. The earlier [labor run](labor-market.md) and this pilot are exploratory, with unseeded game events. Neither identifies the impact on local spending.
+
+## Boundaries and reproducibility
+
+| Claim | Evidence | Limitation |
+| --- | --- | --- |
+| Native employment | On a separate observation-only interval, Julia Morrison #333715.1 showed Working at Slee Peas, a senior employee on the day shift. Employer #327324.1 and site #376052.1 persisted at 11:07, 11:41 and 14:45. | Household cash rose 2,751 → 2,814 → 3,035. Company payroll stayed at 32,100. Profit read 16,924 → 16,788 → 12,490. No individual paycheck or shift boundary was identified. |
+| Supported employer data | The installed public interfaces expose Worker, Employee, WorkProvider, job seeker state, shift helpers, company resources, profit, payroll and a last-production field. | No verified reversible operation coordinates native vacancy, worker, employer roster, wage and travel changes. Native hires, departures, production and layoffs were not induced. |
+| Mod rules | Price, order size, asset life, paid places and dividend shares are scenario assumptions. | A machine produces an extra forecast, not physical stock. An investor claim confers no management control. |
+| Verified game cash | Both sides of each transfer were checked in memory. One buyer paid for report output. Each capital purchase credited a separate supplier. | No claim of independent verification of the engine, of normal tax treatment or of identified local spending. |
+| Outside validation | [Labor benchmarks](validation.md) and [study protocols](studies/2026-12-30-ownership.md) distinguish data needed for a spending test. | No measured human response, office election, native job loss, or citywide production claim. |
+
+The [observer regression](../mod/CivicObserver/Tests/ObservationGate.cs) compared identical scripted checkouts with the actual capital panel drawn or omitted using stand-ins. The retry at frame 48 closed before the invoice and owner distributions at frame 64. The eligible owner received 18 during follow-up, with no duplicate credit. A seat whose roster changed received zero. In a cancelled round an active machine aged without a sale. Write timing, order and final balances matched with display polling on and off. This checks drawing separately from the purchase observation machinery, which ran in both arms. It is not a live camera or inference-allocation equivalence test.
+
+The starting [lab save](resident-trial.md) hash was `B63F2E2518E1C1D4BBBA2136F7818852B42A29D1C9BE317396D6609281B2A30D`. Cities II 1.7.0f1, Steam build 26983845, Game.dll SHA-256 `7E90CBAFECCCA140F70E91FD7F57C5C4BDA5C1A7797187EB01BC05F6593B2760`. Pilot source [a08bb40](https://github.com/ericksoa/political-economy/commit/a08bb40), DLL `F132745B29440C975BF63FE736E52DC7987416EF23D8AEDC3EECC4D4CBAAA09F`. No fixed native game seed was available. An earlier enrollment stopped before transfers when the home-area search could not find both partners. We expanded the search at verified workplaces before this pilot. Autosave was off for these trials. After exit the three saves and three companion files matched their backups, with autosave restored to five minutes and two slots.
+
+By 17:43 the panel reported 68 civic and 153 shopping calls with 65,810 accepted tokens, 57 labor calls with 7,481, and three investment decisions with 506. That is 281 calls with 73,797 tokens counted on accepted requests and replies. Eight of nine shopping opportunities used the model. A native clock interval at speed three advanced 13:57–17:10 in roughly 340 wall seconds. A single PC snapshot showed 14,369 MiB GPU memory used across the system and 6,799,847,424 bytes of game working set. Do not treat these as peaks, frame percentiles or queue statistics. For comparable game-only and observer-only measurements see the [earlier short speed-one tests](resident-trial.md#repeated-timing). They have different workloads. No scaling inference follows.

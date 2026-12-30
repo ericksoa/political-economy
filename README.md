@@ -15,8 +15,15 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Organize a building](docs/building-society.md) | 17 families voted 13–4 to protect reserves, then 9–7 with one abstention. | Different votes coexisted with nine identical checkout decisions. |
 | [Elect a representative](docs/neighborhood.md) | Two terms moved 120 in game cash through grants and survey wages. | These are mod-created institutions and side jobs. |
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
+| [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
-The next study compares who owns a reporting business, whether it can invest and what happens to the original workers. Read [the experiment design](docs/experiment.md) and [how we intend to test it](docs/validation.md). No claim about human behavior follows from a balanced ledger.
+### What failed the test?
+
+On 12 fresh fictional profiles, reversing two answer clauses changed **all 12 job rankings**. A wage increase also changed all 12, so pay failed to beat presentation. This is why model explanations cannot be taken as observations of personal motives.
+
+In a separate four-condition accounting pilot, allowing automation reduced workers’ average receipts by 34.67 under concentrated ownership and 24.04 with worker dividend rights. The **10.625-unit difference** is a property of the scripted model. We still cannot identify how local spending changes.
+
+[Results and limitations](docs/studies/2026-12-30-results.md) · [Frozen behavior plan](docs/studies/2026-12-30-behavior.md) · [Ownership plan](docs/studies/2026-12-30-ownership.md) · [Labor data validation](docs/labor-validation.md)
 
 ## Run an experiment
 
@@ -26,7 +33,7 @@ The next study compares who owns a reporting business, whether it can invest and
 
 ## Play Cities II with Nemotron Mini
 
-On the configured test PC, open **Cities II + Nemotron** and choose **Play** if the launcher appears. Load a city, pause, select a resident, and use **Pin → Neighborhood** in Civic Observer. Choose **Council and labor market** for employer contracts or **Council only** for the existing neighborhood fund. Read the transfer limits first. For shopping only, choose **Household** for one family or **Building society** for one association. Resume play. **Stop**, **Release** or a reload ends the session. Game saves and autosaves work normally. Code mods disable achievements.
+On the configured test PC, open **Cities II + Nemotron** and choose **Play** if the launcher appears. Load a city, pause, select a resident, and use **Pin → Neighborhood** in Civic Observer. Choose **Add ownership and production** to see the firms, **Council and labor market** for employer contracts or **Council only** for the existing neighborhood fund. Read the transfer limits first. For shopping only, choose **Household** for one family or **Building society** for one association. Resume play. **Stop**, **Release** or a reload ends the session. Game saves and autosaves work normally. Code mods disable achievements.
 
 The [installed mod and local launcher](mod/CivicObserver/README.md) let up to 24 households in two buildings elect a representative every three game hours. Their elected program divides up to 60 in actual game money between hardship relief and a paid neighborhood survey. Two households fund it through direct assessments. The optional labor market adds short demand reports, competing wages and collective bargaining. Each of two firms can pay up to 120 per term from its own game cash. Cities II controls regular employment. An adult can allow a ready shopping request or hold it for one buying update. Cities II decides the item, destination, price and settlement. The model can change timing without improving the household’s finances.
 

@@ -17,6 +17,10 @@ Civic Observer follows a pinned resident in Cities: Skylines II. You can let one
 
 **Budget** shows the two candidates, election, grant, job and checked game balances on both sides of each payment. **Explore homes** opens the household view. A and B identify the buildings. Check trust at the vote, personal plans and the net amount each home paid or received. Trust and plans last until the session ends. See [the neighborhood guide and measurements](../../docs/neighborhood.md) for the funding formula and limits. If a transfer reports an unverified rollback, reload without saving.
 
+## Ownership and report production
+
+**Neighborhood → Add ownership and production** adds a separate buyer and equipment supplier to the two operating firms. Review the ownership split and automation policy before starting. A client can spend up to 240 per term. A producer can distribute up to half of eligible profit and spend 24 on a machine that starts in the next term. See [the live receipts, assumptions and operating limits](../../docs/production.md). Ownership, retained balances and machinery expire on stop, release or reload even if game cash changes were saved.
+
 ## Labor market
 
 Select **Neighborhood → Council and labor market** to add paid work for two firms. This also enables the neighborhood assessments above. Both companies must have at least 2,000 cash at enrollment. The mod looks for employers of enrolled residents first, then nearby commercial tenants. If two cannot be found, try a pin near more businesses. It will not silently start a different mode.

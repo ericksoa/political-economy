@@ -10,6 +10,8 @@ Compare otherwise identical runs with and without automation, each under concent
 
 For a concrete test, measure the change in inflation-adjusted local purchases per initially exposed worker household over four quarters, including households that later lose work or move away. Define which purchases count as local before inspecting results. Track consumer savings on the cheaper product separately. Compare fixed policy with a vote that can trigger relief, then compare payment and no-payment scenarios under the same prior conditions. This separates electoral selection from the effect of receiving money.
 
+See [a concrete QWI labor holdout](labor-validation.md) for employment definitions and a geographically separate test. The [paired behavior audit](studies/2026-12-30-results.md) tests presentation sensitivity. It does not calibrate behavior to real households.
+
 ## Candidate public benchmarks
 
 These US examples illustrate what can be checked at each geographic scale. A study would still need a defined jurisdiction, period and population. The sources below do not jointly observe the same households.
