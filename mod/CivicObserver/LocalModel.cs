@@ -49,7 +49,7 @@ namespace CivicObserver
             Shop, Poll, Elect, Allocate, Offer, Report, Post, Join, Match, Choose,
             LongOnly, ShortOnly, Compare, OriginalChoice, Bargain, Respond, Final, Forecast, Invest,
             Recovery, FastOnly, SaverOnly, RecoveryReverse, FastReverse, SaverReverse,
-            FirmPrice, Demand, Restock, SmallRestock, BothStores, NorthOnly, SouthOnly, SwappedStores
+            FirmPrice, Demand, Restock, SmallRestock, BothStores, NorthOnly, SouthOnly, SwappedStores, FoodVote
         }
 
         internal static string[] Options(Question q)
@@ -81,6 +81,7 @@ namespace CivicObserver
                 case Question.RecoveryReverse: return new[] { "wait", "saver", "fast" };
                 case Question.FastReverse: return new[] { "wait", "fast" };
                 case Question.SaverReverse: return new[] { "wait", "saver" };
+                case Question.FoodVote: return new[] { "none", "target", "universal" };
                 case Question.FirmPrice: return new[] { "four", "six", "eight" };
                 case Question.Demand: return new[] { "one", "two", "three" };
                 case Question.Restock: return new[] { "none", "regular", "large" };

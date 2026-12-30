@@ -408,6 +408,7 @@ internal static class Checks
         RecoveryChecks.Run(Check);
         FirmChecks.Run(Check);
         LearningChecks.Run(Check);
+        PolicyChecks.Run(Check);
         FirmBatchChecks.Run(Check);
         TransferChecks.Run(Check);
         LaborBookChecks.Run(Check);

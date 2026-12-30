@@ -42,11 +42,11 @@ namespace CivicObserver
         internal sealed class Home
         {
             internal string First, Retry = "-", Seller = "none";
-            internal int Spent, Ate, Cash;
+            internal int Spent, Ate, Cash, Aid;
         }
         internal readonly Store[] Shops = { new Store(), new Store() };
         internal readonly Home[] Homes = { new Home(), new Home(), new Home(), new Home() };
-        internal int Day, Cap, Warehouse, Wholesale;
+        internal int Day, Cap, Warehouse, Wholesale, Treasury;
         internal int Sales { get { return Shops[0].Sold + Shops[1].Sold; } }
         internal int Revenue { get { return Shops[0].Revenue + Shops[1].Revenue; } }
         internal int Arrivals { get { return Shops[0].Received + Shops[1].Received; } }
@@ -118,31 +118,35 @@ namespace CivicObserver
                     "You ordered " + own.Ordered +
                     " and received " + day.Shops[i].Received + " today. No visibility into the rival's new price.";
             }
-            return new FirmRequest(day.Day, "price", i, rotation, Query.FirmPrice, state + Recall(i),
+            return new FirmRequest(day.Day, "price", i, rotation, Query.FirmPrice, state + ProgramTerms + Recall(i),
                 "posts 4 credits per ration", "posts 6 credits per ration", "posts 8 credits per ration");
         }
 
-        private string Offer(FirmDay day, int shop)
+        private string Offer(FirmDay day, int shop, int home)
         {
+            if (Fiscal) return "buys one ration for " + (day.Shops[shop].Price - Discount(home)) +
+                " from your wallet (" + day.Shops[shop].Price + " posted), " + Book.Stock(shop) + " on hand";
             return "buys one ration at " + day.Shops[shop].Price + " credits with " + Book.Stock(shop) + " on hand";
         }
 
         private FirmRequest Shop(FirmDay day, int home, bool retry)
         {
-            bool north = Book.Stock(0) > 0 && Book.Cash(home) >= day.Shops[0].Price;
-            bool south = Book.Stock(1) > 0 && Book.Cash(home) >= day.Shops[1].Price;
+            bool north = Book.Stock(0) > 0 && Book.Cash(home) + Discount(home) >= day.Shops[0].Price;
+            bool south = Book.Stock(1) > 0 && Book.Cash(home) + Discount(home) >= day.Shops[1].Price;
             if (!north && !south) return null;
             string state = "Your household needs one meal today. You have " + Book.Cash(home) +
                 " credits, no food and no further income for " + (9 - day.Day) +
                 " days including today. Prior missed meals " + missed[home] + ". " +
                 (retry ? "Your first store sold out. You paid nothing. " : "Other shoppers compete for stock. ") +
                 "A ration from either store covers today's meal. Budget for later days.";
+            if (Fiscal) state += " Policy " + Policy + ". Tax already paid " + Book.Taxed(home) +
+                ". Your food discount is " + Discount(home) + " per ration.";
             string stage = retry ? "retry" : "shop";
             const string wait = "saves cash and misses today's meal";
             return north && south ?
-                new FirmRequest(day.Day, stage, home, rotation, swap ? Query.SwappedStores : Query.BothStores, state, Offer(day, 0), Offer(day, 1), wait) :
+                new FirmRequest(day.Day, stage, home, rotation, swap ? Query.SwappedStores : Query.BothStores, state, Offer(day, 0, home), Offer(day, 1, home), wait) :
                 new FirmRequest(day.Day, stage, home, rotation, north != swap ? Query.NorthOnly : Query.SouthOnly, state,
-                    Offer(day, north ? 0 : 1), wait);
+                    Offer(day, north ? 0 : 1, home), wait);
         }
 
         private string Constraint()
@@ -158,11 +162,19 @@ namespace CivicObserver
             var h = day.Homes[home];
             var s = day.Shops[shop];
             string id = day.Day + "." + home;
-            Post(Book.Reserve(id + ".reserve", id, home, 1, s.Price, shop));
-            Post(Book.Dispatch(id + ".dispatch", id));
-            Post(Book.Deliver(id + ".deliver", id, 1));
+            if (Fiscal)
+            {
+                h.Aid = Discount(home);
+                Post(Book.SponsoredSale(id + ".sale", id, home, s.Price, shop, h.Aid));
+            }
+            else
+            {
+                Post(Book.Reserve(id + ".reserve", id, home, 1, s.Price, shop));
+                Post(Book.Dispatch(id + ".dispatch", id));
+                Post(Book.Deliver(id + ".deliver", id, 1));
+            }
             h.Seller = choice;
-            h.Spent = s.Price;
+            h.Spent = s.Price - h.Aid;
             s.Sold++;
             s.Revenue += s.Price;
             return true;
@@ -180,6 +192,11 @@ namespace CivicObserver
         internal IEnumerable<FirmRequest> Run()
         {
             LoadExperience();
+            if (Fiscal)
+            {
+                foreach (var ballot in PollBefore()) yield return ballot;
+                Fund();
+            }
             FirmDay last = null;
             for (int t = 1; t <= Days; t++)
             {
@@ -236,13 +253,13 @@ namespace CivicObserver
                         continue;
                     }
                     var forecast = new FirmRequest(t, "forecast", i, rotation, Query.Demand,
-                        Trading(day, i) + Recall(i) + " Forecast tomorrow's first choices at your store for your order.",
+                        Trading(day, i) + ProgramTerms + Recall(i) + " Forecast tomorrow's first choices at your store for your order.",
                         "expects one or fewer", "expects two", "expects three or more");
                     yield return forecast;
                     shop.Forecast = forecast.Pick == "one" ? 1 : forecast.Pick == "two" ? 2 : 3;
                     int max = Math.Min(4, Math.Min(shop.Cash / Cost, 6 - shop.Stock));
                     if (max == 0) continue;
-                    string state = Trading(day, i) + Recall(i) + " Your demand forecast is " + shop.Forecast +
+                    string state = Trading(day, i) + ProgramTerms + Recall(i) + " Your demand forecast is " + shop.Forecast +
                         " for tomorrow. Each incoming ration costs 3 credits. Unsold stock carries over but has no final value. " +
                         "Maximize profit. You compete for deliveries. Only delivered units are paid for.";
                     string standard = "orders " + Math.Min(2, max) + " for tomorrow";
@@ -255,13 +272,16 @@ namespace CivicObserver
                 }
                 day.Warehouse = Book.Stock(Dock);
                 day.Wholesale = Book.Till(Dock);
+                day.Treasury = Book.Treasury;
                 if (!Book.Audit() || Book.Escrow != 0 || Book.Reserved != 0 || Book.Transit != 0 ||
                     Book.Eaten + Book.Unmet != t * 4 || Book.Eaten + Book.Available != 32 ||
-                    Book.Cash(0) + Book.Cash(1) + Book.Cash(2) + Book.Cash(3) + Book.SellerCash != 200)
+                    Book.Cash(0) + Book.Cash(1) + Book.Cash(2) + Book.Cash(3) + Book.SellerCash + Book.Treasury != 200)
                     throw new InvalidOperationException("Daily accounts do not reconcile");
                 History.Add(day);
                 last = day;
             }
+            if (Fiscal)
+                foreach (var ballot in PollAfter()) yield return ballot;
         }
     }
 }

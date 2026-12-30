@@ -38,8 +38,8 @@ namespace CivicObserver
         private readonly FirmMarket priorCycle;
         private int Target { get { return Policy == "par3" ? 3 : Policy == "par2" || Policy == "joint" ? 2 : 0; } }
 
-        internal FirmMarket(int cycle, string policy, FirmMarket prior, int menu, int offset, bool swapLabels)
-            : this(cycle == LearningStudy.Cycles, menu)
+        internal FirmMarket(int cycle, string policy, FirmMarket prior, int menu, int offset, bool swapLabels, bool? deliveryCut = null)
+            : this(deliveryCut ?? (cycle == LearningStudy.Cycles), menu)
         {
             Cycle = cycle;
             Policy = policy;
@@ -69,7 +69,7 @@ namespace CivicObserver
         private void LoadExperience()
         {
             if (priorCycle == null) return;
-            if (Policy != "memory" || priorCycle.Policy != Policy || priorCycle.Cycle + 1 != Cycle ||
+            if ((Policy != "memory" && !Fiscal) || priorCycle.Policy != "memory" || priorCycle.Cycle + 1 != Cycle ||
                 priorCycle.History.Count != Days || !priorCycle.Book.Audit())
                 throw new InvalidOperationException("Not a completed personal history");
             for (int s = 0; s < 2; ++s)

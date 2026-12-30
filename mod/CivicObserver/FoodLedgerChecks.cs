@@ -9,7 +9,7 @@ namespace CivicObserver
         {
             return new[] { f.SellerCash, f.Available, f.Reserved, f.Transit, f.Escrow, f.Lost,
                 f.Eaten, f.Unmet, f.Refunded, f.OrderCount, f.Cash(0), f.Pantry(0), f.Cash(1),
-                f.Pantry(1), f.Journal.Count };
+                f.Pantry(1), f.Journal.Count, f.Treasury, f.Taxed(0), f.Taxed(1), f.Aid(0), f.Aid(1) };
         }
 
         private static void Reject(Action<bool, string> check, FoodLedger f, Func<bool> attempt, string reason)
@@ -22,7 +22,7 @@ namespace CivicObserver
         private static bool Balanced(FoodLedger f, int events)
         {
             return f.Journal.Count == events && f.Audit() &&
-                (long)f.Cash(0) + f.Cash(1) + f.Escrow + f.SellerCash == 41 &&
+                (long)f.Cash(0) + f.Cash(1) + f.Escrow + f.SellerCash + f.Treasury == 41 &&
                 (long)f.Available + f.Reserved + f.Transit + f.Pantry(0) + f.Pantry(1) + f.Eaten + f.Lost == 6;
         }
 
@@ -131,10 +131,83 @@ namespace CivicObserver
                 "whole merchant balances can move in both directions at the integer limit");
         }
 
+        private static void PublicPayments(Action<bool, string> check)
+        {
+            var f = new FoodLedger(new[] { 7, 3 }, new[] { 3, 3 }, 22, 9);
+            check(f.Treasury == 0 && f.Reserve("r", "old", 1, 2, 4) && f.Dispatch("d", "old") &&
+                f.Reserve("b", "block", 0, 1, 3) && Balanced(f, 3), "start with stock reserved and in transit");
+            Reject(check, f, () => f.Levy(null, 0, 5), "missing tax event");
+            Reject(check, f, () => f.Levy("d", 0, 5), "reuse dispatch event for tax");
+            Reject(check, f, () => f.Levy("t", -1, 5), "negative taxpayer");
+            Reject(check, f, () => f.Levy("t", 2, 5), "unknown taxpayer");
+            Reject(check, f, () => f.Levy("t", 0, 0), "zero levy");
+            Reject(check, f, () => f.Levy("t", 0, -1), "negative levy");
+            Reject(check, f, () => f.Levy("t", 1, 2), "tax escrowed cash");
+            Reject(check, f, () => f.SponsoredSale("s", "a", 1, 5, 1, 4), "empty treasury");
+            check(f.Levy("t", 0, 5) && f.Levy("u", 0, 2) && f.Cash(0) == 12 && f.Taxed(0) == 7 &&
+                f.Taxed(1) == 0 && f.Treasury == 7 && Balanced(f, 5), "levies accumulate from free cash only");
+            var tax = f.Journal[3];
+            check(tax.Kind == "Levy" && tax.EventId == "t" && tax.OrderId == null && tax.Home == 0 &&
+                tax.Seller == -1 && tax.Buyer == -1 && tax.Units == 0 && tax.Credits == 5 &&
+                tax.HouseholdPaid == 5 && tax.Aid == 0, "levy identifies the payer without inventing a sale");
+            Reject(check, f, () => f.Levy("t", 0, 5), "repeated levy");
+            Reject(check, f, () => f.SponsoredSale("t", "a", 1, 5, 1, 4), "reuse levy for sale");
+            Reject(check, f, () => f.SponsoredSale(" ", "a", 1, 5, 1, 4), "blank sale event");
+            Reject(check, f, () => f.SponsoredSale("s", null, 1, 5, 1, 4), "missing sale order");
+            Reject(check, f, () => f.SponsoredSale("s", "old", 1, 5, 1, 4), "reuse pending order");
+            Reject(check, f, () => f.SponsoredSale("s", "a", 2, 5, 1, 4), "unknown beneficiary");
+            Reject(check, f, () => f.SponsoredSale("s", "a", 1, 5, -1, 4), "unknown shop");
+            Reject(check, f, () => f.SponsoredSale("s", "a", 1, 5, 0, 4), "claim reserved or dispatched food");
+            Reject(check, f, () => f.SponsoredSale("s", "a", 1, 0, 1, 0), "zero price");
+            Reject(check, f, () => f.SponsoredSale("s", "a", 1, -1, 1, 0), "negative price");
+            Reject(check, f, () => f.SponsoredSale("s", "a", 0, 5, 1, -1), "negative aid");
+            Reject(check, f, () => f.SponsoredSale("s", "a", 1, 5, 1, 6), "aid above price");
+            Reject(check, f, () => f.SponsoredSale("s", "a", 1, 9, 1, 8), "insufficient treasury");
+            Reject(check, f, () => f.SponsoredSale("s", "a", 1, 5, 1, 3), "insufficient household contribution");
+            check(f.SponsoredSale("s", "a", 1, 5, 1, 4) && f.Cash(1) == 0 && f.Aid(1) == 4 &&
+                f.Treasury == 3 && f.Till(1) == 8 && f.Stock(1) == 2 && f.Pantry(1) == 1 &&
+                f.OrderCount == 3 && f.Held("a") == 0 && f.Escrow == 11 && Balanced(f, 6),
+                "one immediate handoff pays the full price without touching existing escrow");
+            var sale = f.Journal[5];
+            check(sale.Kind == "SponsoredSale" && sale.EventId == "s" && sale.OrderId == "a" && sale.Home == 1 &&
+                sale.Seller == 1 && sale.Buyer == -1 && sale.Units == 1 && sale.Credits == 5 &&
+                sale.HouseholdPaid == 1 && sale.Aid == 4, "one receipt separates household and public payment");
+            Reject(check, f, () => f.SponsoredSale("s", "next", 0, 2, 1, 1), "repeat sale event");
+            Reject(check, f, () => f.SponsoredSale("next", "a", 0, 2, 1, 1), "repeat sale order");
+            Reject(check, f, () => f.Levy("s", 0, 1), "reuse sale event for tax");
+            Reject(check, f, () => f.Reserve("next", "a", 0, 1, 1, 1), "reserve a settled order");
+            Reject(check, f, () => f.Dispatch("next", "a"), "dispatch immediate sale");
+            Reject(check, f, () => f.Deliver("next", "a", 1), "redeliver immediate sale");
+            Reject(check, f, () => f.Fail("next", "a", 0), "fail immediate sale");
+            Reject(check, f, () => f.Refund("next", "a"), "refund immediate sale");
+            check(f.SponsoredSale("next", "full", 1, 3, 1, 3) && f.Treasury == 0 &&
+                f.Journal[6].HouseholdPaid == 0 && f.Aid(1) == 7 && f.Pantry(1) == 2 && Balanced(f, 7),
+                "fully funded sale to a cashless household exhausts the treasury");
+            Reject(check, f, () => f.SponsoredSale("last", "c", 0, 2, 1, 1), "reuse spent subsidy");
+            check(f.SponsoredSale("last", "c", 0, 2, 1, 0) && f.Journal[7].HouseholdPaid == 2 &&
+                f.Cash(0) == 10 && f.Aid(0) == 0 && f.Available == 0 && f.Till(1) == 13 && Balanced(f, 8),
+                "ordinary immediate payment can take the last unit without public funds");
+            Reject(check, f, () => f.SponsoredSale("extra", "x", 0, 1, 1, 0), "exhausted inventory");
+            check(f.Fail("fail", "old", 1) && f.Refund("refund", "old") && f.Cash(1) == 8 &&
+                f.Dispatch("send", "block") && f.Deliver("pay", "block", 1) && f.Escrow == 0 &&
+                f.Journal[11].HouseholdPaid == 0 && f.Till(0) == 10 && f.Stock(0) == 1 && f.Lost == 1 &&
+                f.Eat("a0", 0, 3) && f.Eat("a1", 1, 3) && f.Eaten == 4 && f.Unmet == 2 && Balanced(f, 14),
+                "legacy refunds and deliveries reconcile alongside three immediate meals");
+
+            f = new FoodLedger(new[] { int.MaxValue - 1, 0 }, new[] { 0, 2 }, int.MaxValue, 2);
+            check(f.Levy("t", 0, int.MaxValue) && f.Audit(), "treasury can reach its limit");
+            Reject(check, f, () => f.Levy("u", 1, 1), "treasury overflow");
+            Reject(check, f, () => f.SponsoredSale("s", "a", 1, 2, 1, 1), "full price exceeds aggregate till capacity");
+            check(f.SponsoredSale("s", "a", 1, 1, 1, 1) && f.SellerCash == int.MaxValue &&
+                f.Levy("u", 1, 1) && f.Treasury == int.MaxValue && f.Taxed(1) == 1 && f.Aid(1) == 1 &&
+                f.Audit(), "credits collected across households can exceed the treasury's peak balance");
+        }
+
         internal static void Run(Action<bool, string> check)
         {
             Competition(check);
             Wholesale(check);
+            PublicPayments(check);
             var f = new FoodLedger(10, 6, 22, 9);
             check(Balanced(f, 0) && f.Reserve("ra", "a", 0, 4, 5) && Balanced(f, 1) &&
                 f.Available == 2 && f.Reserved == 4 && f.Cash(0) == 2 && f.Cash(1) == 9 &&
