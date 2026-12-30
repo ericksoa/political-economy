@@ -28,6 +28,7 @@ namespace CivicObserver
 
         internal void ClearRequest()
         {
+            ClearRecovery();
             StartTrace = FollowOrder = CheckRefunds = receiptDetail = false;
             ClearRefundView();
             ClearAccessView();
@@ -158,7 +159,7 @@ namespace CivicObserver
                 GUI.Label(new Rect(155, 6, Width - 175, 29), Status ?? "Select a citizen", small);
             else
             {
-                string mode = Trace != null ? "Trace" : Group != null ? (Group.Model == DecisionClient.Model ? "Decision 8B" : "Society") :
+                string mode = Recovery != null ? "Recovery" : Trace != null ? "Trace" : Group != null ? (Group.Model == DecisionClient.Model ? "Decision 8B" : "Society") :
                     Purchases.Lab.Session != null && !Purchases.Lab.Session.Finished ? "Nemotron" :
                     Data.Pinned ? "Pinned" : "Selected";
                 if (Data.Pinned)
@@ -206,9 +207,23 @@ namespace CivicObserver
                     "These counts include plans that may never be used. Check the action and payment separately.", prose);
                 return;
             }
+            if (Recovery != null)
+            {
+                DrawRecovery();
+                return;
+            }
             if (Trace != null)
             {
-                if (Trace.Supply != null) DrawSupplyStudy();
+                if (Trace.Supply != null)
+                {
+                    DrawSupplyStudy();
+                    if (CanRecover(Trace))
+                    {
+                        Fill(new Rect(16, 100, 398, 35), Ink);
+                        if (Click(16, 398, "Replay this failure with Decision 8B", 102))
+                            StartRecovery = true;
+                    }
+                }
                 else if (Trace.Access != null) DrawAccessTrial();
                 else if (Trace.Refunds != null) DrawRefunds();
                 else if (Trace.Order != null) DrawOrderTrail();
@@ -652,11 +667,18 @@ namespace CivicObserver
         private void DrawAccessChoice()
         {
             Section(540, "ACCESS EXPERIMENT   /   DISPOSABLE LAB ONLY");
-            GUI.Label(new Rect(16, 575, 398, 35), "One paid shopping trip", title);
+            GUI.Label(new Rect(16, 575, 398, 35), "Shopping experiments", title);
             GUI.Label(new Rect(16, 620, 398, 198),
                 "Watch the first matched local debit and queued shopping trip in the two buildings. Unchanged observes the game.\n\n" +
                 "Route control and Deny once can refresh one cached route. Deny once removes all ends of one search. The game may retry.\n\n" +
                 "Supplies and Food ledger screen 384 homes and deny one later trip for the same item and shop. Food adds fictional rations and credits. Keep autosave off. Exit without saving.", prose);
+            if (Click(16, 398, "Recovery replay  /  Decision 8B  /  no city edits", 807))
+            {
+                ClearRequest();
+                StartRecovery = true;
+                RequestFrame = SampleFrame;
+                return;
+            }
             bool food = Click(268, 146, "Food ledger", 900);
             if (Click(126, 130, "Supplies", 900) || food)
             {

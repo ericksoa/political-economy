@@ -38,10 +38,12 @@ namespace CivicObserver
             foreach (Question q in Enum.GetValues(typeof(Question)))
             {
                 var labels = LocalModel.Options(q);
+                string key = q == Question.RecoveryReverse ? "Recovery" :
+                    q == Question.FastReverse ? "FastOnly" : q == Question.SaverReverse ? "SaverOnly" : q.ToString();
                 string json = DecisionClient.Payload("A \"snapshot\".\nGive your main reason in 5 to 10 words. " +
                     "Then choose a label. Give a reason in 5 to 10 words. Give a short reason.", q);
                 check(json.Contains("\"model\":\"" + DecisionClient.Model + "\"") &&
-                    json.Contains("\"questions\":{\"" + q + "\":{") && json.Contains("\"type\":\"choice\"") &&
+                    json.Contains("\"questions\":{\"" + key + "\":{") && json.Contains("\"type\":\"choice\"") &&
                     json.Contains("\"state\":\"A \\\"snapshot\\\".") && json.Contains("Choose a label.\"") &&
                     !json.Contains("\n") && !json.Contains("reason"),
                     "one named question with escaped state and no prose request for " + q);
@@ -49,7 +51,7 @@ namespace CivicObserver
                 {
                     string probabilities = string.Join(",", Array.ConvertAll(labels, label =>
                         "\"" + label + "\":" + (label == selected ? "1" : "0")));
-                    string wire = "{\"model\":\"" + DecisionClient.Model + "\",\"answers\":{\"" + q + "\":{" +
+                    string wire = "{\"model\":\"" + DecisionClient.Model + "\",\"answers\":{\"" + key + "\":{" +
                         "\"type\":\"choice\",\"choice\":\"" + selected + "\",\"probabilities\":{" + probabilities + "}}}}";
                     var parsed = DecisionClient.Parse(Encoding.UTF8.GetBytes(wire), q);
                     Choice action = q != Question.Shop ? Choice.Unchanged :

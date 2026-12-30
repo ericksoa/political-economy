@@ -173,6 +173,7 @@ namespace CivicObserver
                     system.purchases.Clear("Resident unavailable");
                     return;
                 }
+                if (system.panel != null && system.panel.Recovery != null) return;
                 if (system.audit != null)
                 {
                     if (!system.watch.Pinned || system.audit.Stopping) system.EndTrace();
@@ -370,6 +371,32 @@ namespace CivicObserver
                     frame, (int)simulation.selectedSpeed);
             }
             else Inference.Current = null;
+            if (panel.StartRecovery)
+            {
+                panel.StartRecovery = false;
+                bool replay = audit == null && panel.RequestFrame == frame && simulation.selectedSpeed == 0 &&
+                    purchases.Lab.Manual && purchases.Lab.Buttons && !purchases.Lab.Holding &&
+                    purchases.Lab.Trial.Mode == Choice.Unchanged && !purchases.Lab.Trial.Started;
+                if (watch.Pinned && society == null && panel.Recovery == null && LabChoice.ManualLab(World) &&
+                    (replay || ObserverPanel.CanRecover(audit)))
+                {
+                    uint delay = replay ? RecoveryMarket.RecordedDelay :
+                        audit.Supply.Treatment.Ledger.MarkFrame.Value - audit.Supply.Treatment.Ledger.Paid;
+                    panel.BeginRecovery(delay);
+                    Inference.Current = new SessionTiming();
+                }
+            }
+            if (panel.Recovery != null)
+            {
+                if (!watch.Pinned || panel.StopRecovery || !LabChoice.ManualLab(World))
+                    panel.ClearRecovery();
+                else
+                {
+                    panel.Recovery.Tick();
+                    panel.SampleFrame = frame;
+                    return;
+                }
+            }
             if (now < nextRead && !panel.StartBuilding && !panel.StartTrace) return;
             nextRead = now + (society == null ? 0.5f : 0.25f);
             if (reader == null)

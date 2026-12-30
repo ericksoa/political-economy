@@ -65,6 +65,19 @@ namespace CivicObserver
                 UseSimpleDictionaryFormat = true, MaxItemsInObjectGraph = 128 });
         }
 
+        // Keep the question key fixed in menu-order probes. Only option
+        // presentation changes. Other studies retain their original keys.
+        internal static string Key(Question q)
+        {
+            switch (q)
+            {
+                case Question.RecoveryReverse: return Question.Recovery.ToString();
+                case Question.FastReverse: return Question.FastOnly.ToString();
+                case Question.SaverReverse: return Question.SaverOnly.ToString();
+                default: return q.ToString();
+            }
+        }
+
         internal static string Payload(string prompt, Question q)
         {
             if (string.IsNullOrWhiteSpace(prompt) || prompt.Length > Limit) throw new InvalidDataException();
@@ -77,7 +90,7 @@ namespace CivicObserver
             var query = new Query { type = "choice", criteria = criteria,
                 instructions = "Which option would the decision maker in this state choose?" };
             var request = new Request { model = Model, state = state,
-                questions = new Dictionary<string, Query> { { q.ToString(), query } } };
+                questions = new Dictionary<string, Query> { { Key(q), query } } };
             using (var buffer = new MemoryStream())
             {
                 Serializer(typeof(Request)).WriteObject(buffer, request);
@@ -113,7 +126,7 @@ namespace CivicObserver
             Answer answer;
             string[] labels = LocalModel.Options(q);
             if (reply == null || reply.error != null || reply.model != Model || reply.answers == null ||
-                reply.answers.Count != 1 || !reply.answers.TryGetValue(q.ToString(), out answer) ||
+                reply.answers.Count != 1 || !reply.answers.TryGetValue(Key(q), out answer) ||
                 answer == null || answer.type != "choice" || !LocalModel.Permitted(q, answer.choice) ||
                 answer.probabilities == null || answer.probabilities.Count != labels.Length)
                 throw new InvalidDataException();

@@ -3,22 +3,30 @@ using System.Collections.Generic;
 
 namespace CivicObserver
 {
-    // One merchant, one kind of ration. All balances here are experimental.
+    // One kind of ration. Each merchant owns its stock and till. A household
+    // has one purse and pantry across merchants. All balances are experimental.
     // The caller supplies evidence of handoff separately from checkout or a visit.
     internal sealed class FoodLedger
     {
         internal sealed class Receipt
         {
             internal readonly string EventId, OrderId, Kind;
-            internal readonly int Home, Units, Credits, Loss, Shortfall;
+            internal readonly int Home, Seller, Units, Credits, Loss, Shortfall;
 
             internal Receipt(string eventId, string orderId, string kind, int home,
                 int units, int credits, int loss = 0, int shortfall = 0)
+                : this(eventId, orderId, kind, home, units, credits, loss, shortfall, kind == "Eat" ? -1 : 0)
+            {
+            }
+
+            internal Receipt(string eventId, string orderId, string kind, int home,
+                int units, int credits, int loss, int shortfall, int seller)
             {
                 EventId = eventId;
                 OrderId = orderId;
                 Kind = kind;
                 Home = home;
+                Seller = seller;
                 Units = units;
                 Credits = credits;
                 Loss = loss;
@@ -28,16 +36,22 @@ namespace CivicObserver
 
         private sealed class Order
         {
-            internal int Home, Quantity, Price, Held, Delivered, Returned, Loss;
+            internal int Home, Seller, Quantity, Price, Held, Delivered, Returned, Loss;
             internal bool Dispatched;
             internal int Remainder { get { return Quantity - Delivered; } }
             internal bool Failed { get { return Returned > 0 || Loss > 0; } }
+
+            internal Receipt Entry(string eventId, string orderId, string kind, int units, int credits, int loss = 0)
+            {
+                return new Receipt(eventId, orderId, kind, Home, units, credits, loss, 0, Seller);
+            }
         }
 
         private readonly Dictionary<string, Order> orders = new Dictionary<string, Order>(StringComparer.Ordinal);
         private readonly HashSet<string> events = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<Receipt> journal = new List<Receipt>();
-        private readonly int openingSeller, openingStock;
+        private readonly int openingUnits;
+        private readonly int[] openingTill, openingStock, till, stock;
         private readonly int[] openingCash, cash, pantry;
 
         internal int SellerCash { get; private set; }
@@ -53,17 +67,47 @@ namespace CivicObserver
         internal IList<Receipt> Journal { get; private set; }
         internal int Cash(int home) { return cash[home]; }
         internal int Pantry(int home) { return pantry[home]; }
+        internal int Stock(int seller) { return stock[seller]; }
+        internal int Till(int seller) { return till[seller]; }
+
+        internal int Held(string orderId)
+        {
+            Order order;
+            return orderId != null && orders.TryGetValue(orderId, out order) ? order.Held : 0;
+        }
 
         internal FoodLedger(int merchantCash, int merchantStock, params int[] householdCash)
+            : this(new[] { merchantCash }, new[] { merchantStock }, householdCash)
         {
-            if (merchantCash < 0) throw new ArgumentOutOfRangeException("merchantCash");
-            if (merchantStock < 0) throw new ArgumentOutOfRangeException("merchantStock");
+        }
+
+        private static int Total(int[] amounts, string parameter)
+        {
+            int total = 0;
+            foreach (int amount in amounts)
+            {
+                if (amount < 0 || amount > int.MaxValue - total) throw new ArgumentOutOfRangeException(parameter);
+                total += amount;
+            }
+            return total;
+        }
+
+        internal FoodLedger(int[] merchantCash, int[] merchantStock, params int[] householdCash)
+        {
+            if (merchantCash == null || merchantCash.Length == 0)
+                throw new ArgumentException("Supply at least one merchant.", "merchantCash");
+            if (merchantStock == null || merchantStock.Length != merchantCash.Length)
+                throw new ArgumentException("Supply stock for each merchant.", "merchantStock");
+            SellerCash = Total(merchantCash, "merchantCash");
+            openingUnits = Available = Total(merchantStock, "merchantStock");
             if (householdCash == null || householdCash.Length == 0)
                 throw new ArgumentException("Supply at least one household.", "householdCash");
             foreach (int amount in householdCash)
                 if (amount < 0) throw new ArgumentOutOfRangeException("householdCash");
-            openingSeller = SellerCash = merchantCash;
-            openingStock = Available = merchantStock;
+            openingTill = (int[])merchantCash.Clone();
+            openingStock = (int[])merchantStock.Clone();
+            till = (int[])openingTill.Clone();
+            stock = (int[])openingStock.Clone();
             openingCash = (int[])householdCash.Clone();
             cash = (int[])openingCash.Clone();
             pantry = new int[cash.Length];
@@ -90,21 +134,29 @@ namespace CivicObserver
 
         internal bool Reserve(string eventId, string orderId, int home, int quantity, int price)
         {
+            return Reserve(eventId, orderId, home, quantity, price, 0);
+        }
+
+        internal bool Reserve(string eventId, string orderId, int home, int quantity, int price, int seller)
+        {
             if (!Fresh(eventId) || string.IsNullOrWhiteSpace(orderId) || orders.ContainsKey(orderId) ||
-                home < 0 || home >= cash.Length || quantity <= 0 || price <= 0 || quantity > Available)
+                home < 0 || home >= cash.Length || quantity <= 0 || price <= 0 ||
+                seller < 0 || seller >= stock.Length || quantity > stock[seller])
                 return false;
             long cost = (long)quantity * price;
             if (cost > cash[home] || cost > int.MaxValue - Escrow) return false;
             int held = (int)cost;
-            orders.Add(orderId, new Order { Home = home, Quantity = quantity, Price = price, Held = held });
+            var order = new Order { Home = home, Seller = seller, Quantity = quantity, Price = price, Held = held };
+            orders.Add(orderId, order);
             checked
             {
+                stock[seller] -= quantity;
                 Available -= quantity;
                 Reserved += quantity;
                 cash[home] -= held;
                 Escrow += held;
             }
-            return Record(new Receipt(eventId, orderId, "Reserve", home, quantity, held));
+            return Record(order.Entry(eventId, orderId, "Reserve", quantity, held));
         }
 
         internal bool Dispatch(string eventId, string orderId)
@@ -117,7 +169,7 @@ namespace CivicObserver
                 Reserved -= order.Quantity;
                 Transit += order.Quantity;
             }
-            return Record(new Receipt(eventId, orderId, "Dispatch", order.Home, order.Quantity, 0));
+            return Record(order.Entry(eventId, orderId, "Dispatch", order.Quantity, 0));
         }
 
         internal bool Deliver(string eventId, string orderId, int quantity)
@@ -135,9 +187,10 @@ namespace CivicObserver
                 pantry[order.Home] += quantity;
                 order.Held -= paid;
                 Escrow -= paid;
+                till[order.Seller] += paid;
                 SellerCash += paid;
             }
-            return Record(new Receipt(eventId, orderId, "Deliver", order.Home, quantity, paid));
+            return Record(order.Entry(eventId, orderId, "Deliver", quantity, paid));
         }
 
         internal bool Fail(string eventId, string orderId, int lost)
@@ -152,11 +205,12 @@ namespace CivicObserver
                 else Reserved -= units;
                 order.Returned = units - lost;
                 order.Loss = lost;
+                stock[order.Seller] += order.Returned;
                 Available += order.Returned;
                 Lost += lost;
             }
             // The failed portion remains in escrow until a separate refund posts.
-            return Record(new Receipt(eventId, orderId, "Fail", order.Home, units, 0, lost));
+            return Record(order.Entry(eventId, orderId, "Fail", units, 0, lost));
         }
 
         internal bool Refund(string eventId, string orderId)
@@ -172,7 +226,7 @@ namespace CivicObserver
                 cash[order.Home] += amount;
                 Refunded += amount;
             }
-            return Record(new Receipt(eventId, orderId, "Refund", order.Home, 0, amount));
+            return Record(order.Entry(eventId, orderId, "Refund", 0, amount));
         }
 
         internal bool Eat(string eventId, int home, int demand)
@@ -192,10 +246,11 @@ namespace CivicObserver
 
         internal bool Audit()
         {
-            // Reconstruct each payer's net expense and each pantry separately.
+            // Reconstruct both sides of each order, including stock still out for delivery.
             // Refunds and returns may turn over the same credits and stock many times.
             long[] expense = new long[cash.Length], food = new long[cash.Length];
-            long reserved = 0, transit = 0, lost = 0, held = 0, sales = 0, refunds = 0;
+            long[] sales = new long[till.Length], drawn = new long[stock.Length];
+            long reserved = 0, transit = 0, lost = 0, held = 0, refunds = 0;
             foreach (Order order in orders.Values)
             {
                 int rest = order.Remainder;
@@ -214,14 +269,22 @@ namespace CivicObserver
                     return false;
                 long paid = (long)order.Delivered * order.Price;
                 held += order.Held;
-                sales += paid;
+                sales[order.Seller] += paid;
+                drawn[order.Seller] += order.Quantity - order.Returned;
                 expense[order.Home] += paid + order.Held;
                 food[order.Home] += order.Delivered;
             }
             long eaten = 0, unmet = 0;
             foreach (Receipt receipt in journal)
             {
-                if (receipt.Kind != "Eat") continue;
+                if (receipt.Kind != "Eat")
+                {
+                    Order order;
+                    if (!orders.TryGetValue(receipt.OrderId, out order) ||
+                        order.Seller != receipt.Seller || order.Home != receipt.Home) return false;
+                    continue;
+                }
+                if (receipt.Seller != -1) return false;
                 food[receipt.Home] -= receipt.Units;
                 eaten += receipt.Units;
                 unmet += receipt.Shortfall;
@@ -233,9 +296,17 @@ namespace CivicObserver
                     pantry[home] < 0 || pantry[home] != food[home]) return false;
                 units += pantry[home];
             }
-            return Available >= 0 && units == openingStock && reserved == Reserved &&
+            long available = 0, sellerCash = 0;
+            for (int seller = 0; seller < stock.Length; seller++)
+            {
+                if (stock[seller] < 0 || stock[seller] + drawn[seller] != openingStock[seller] ||
+                    till[seller] < 0 || till[seller] != openingTill[seller] + sales[seller]) return false;
+                available += stock[seller];
+                sellerCash += till[seller];
+            }
+            return available == Available && units == openingUnits && reserved == Reserved &&
                 transit == Transit && lost == Lost && eaten == Eaten && unmet == Unmet &&
-                held == Escrow && openingSeller + sales == SellerCash && refunds == Refunded;
+                held == Escrow && sellerCash == SellerCash && refunds == Refunded;
         }
     }
 }

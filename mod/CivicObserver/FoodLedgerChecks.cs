@@ -30,11 +30,63 @@ namespace CivicObserver
             int home, int units, int credits = 0, int loss = 0, int shortfall = 0)
         {
             return r.EventId == id && r.Kind == kind && (r.OrderId ?? "") == order && r.Home == home &&
+                r.Seller == (kind == "Eat" ? -1 : 0) &&
                 r.Units == units && r.Credits == credits && r.Loss == loss && r.Shortfall == shortfall;
+        }
+
+        private static bool InvalidMerchants(int[] cash, int[] stock)
+        {
+            try { new FoodLedger(cash, stock, 9); }
+            catch (ArgumentException) { return true; }
+            return false;
+        }
+
+        private static void Competition(Action<bool, string> check)
+        {
+            var tills = new[] { 7, 3 };
+            var stocks = new[] { 2, 4 };
+            var f = new FoodLedger(tills, stocks, 22, 9);
+            tills[0] = stocks[1] = 0;
+            check(Balanced(f, 0) && f.Stock(1) == 4 && f.Till(0) == 7 && f.Held(null) == 0 &&
+                f.Held("a") == 0, "opening seller balances are independent of caller arrays");
+            Reject(check, f, () => f.Reserve("ra", "a", 0, 4, 5, -1), "negative seller");
+            Reject(check, f, () => f.Reserve("ra", "a", 0, 4, 5, 2), "unknown seller");
+            check(f.Reserve("ra", "a", 0, 4, 5, 1) && f.Stock(1) == 0 && f.Stock(0) == 2 &&
+                f.Held("a") == 20 && Balanced(f, 1), "buyer takes the second seller's entire stock");
+            Reject(check, f, () => f.Reserve("rb", "a", 1, 1, 4, 0), "move an existing order to another seller");
+            Reject(check, f, () => f.Reserve("rb", "b", 1, 1, 4, 1), "another merchant cannot fill this order");
+            check(f.Reserve("rb", "b", 1, 1, 4) && f.Stock(0) == 1 && f.Stock(1) == 0 &&
+                f.Held("b") == 4 && Balanced(f, 2), "competing buyer diverts to the default seller");
+            check(f.Dispatch("da", "a") && f.Deliver("pa", "a", 2) && f.Held("a") == 10 &&
+                f.Till(0) == 7 && f.Till(1) == 13 && f.Fail("fa", "a", 1) && f.Lost == 1 &&
+                f.Stock(0) == 1 && f.Stock(1) == 1 && f.Held("a") == 10 && Balanced(f, 5),
+                "partial delivery pays the original seller and returns only the surviving remainder");
+            Reject(check, f, () => f.Reserve("rc", "c", 0, 1, 3, 0), "spend pending refund at another seller");
+            check(f.Refund("qa", "a") && f.Cash(0) == 12 && f.Cash(1) == 5 && f.Held("a") == 0 &&
+                f.Held("b") == 4 && Balanced(f, 6), "refund follows the original payer across sellers");
+            check(f.Reserve("rc", "c", 0, 1, 3, 0) && f.Dispatch("db", "b") && f.Dispatch("dc", "c") &&
+                f.Deliver("pb", "b", 1) && f.Deliver("pc", "c", 1) && f.Till(0) == 14 && f.Till(1) == 13 &&
+                f.Stock(0) == 0 && f.Stock(1) == 1 && f.Cash(0) == 9 && f.Pantry(0) == 3 && f.Pantry(1) == 1 &&
+                f.Eat("meal", 0, 3) && f.Pantry(0) == 0 && f.Unmet == 0 && Balanced(f, 12),
+                "one budget and pantry span sellers while tills and remaining stocks stay separate");
+            check(f.Journal.All(r => r.Seller == (r.Kind == "Eat" ? -1 : r.OrderId == "a" ? 1 : 0)),
+                "each order retains its seller through dispatch, delivery, failure and refund");
+
+            check(InvalidMerchants(new int[0], new int[0]) && InvalidMerchants(tills, new[] { 1 }) &&
+                InvalidMerchants(new[] { 3, -1 }, stocks) && InvalidMerchants(tills, new[] { 1, -1 }) &&
+                InvalidMerchants(new[] { int.MaxValue, 1 }, stocks) && InvalidMerchants(tills, new[] { int.MaxValue, 1 }),
+                "reject missing, mismatched, negative or overflowing merchant balances");
+            f = new FoodLedger(new[] { int.MaxValue - 1, 0 }, new[] { 1, int.MaxValue - 1 }, int.MaxValue, 1);
+            check(f.Reserve("r", "max", 0, 2, 1, 1) && f.Dispatch("d", "max") && f.Audit(),
+                "multiple household balances can exceed the aggregate merchant limit");
+            Reject(check, f, () => f.Deliver("p", "max", 2), "aggregate till overflow despite room in this till");
+            check(f.Deliver("p", "max", 1) && f.Till(1) == 1 && f.SellerCash == int.MaxValue &&
+                f.Held("max") == 1 && f.Audit(), "rejected delivery leaves its event and units available for retry");
         }
 
         internal static void Run(Action<bool, string> check)
         {
+            Competition(check);
             var f = new FoodLedger(10, 6, 22, 9);
             check(Balanced(f, 0) && f.Reserve("ra", "a", 0, 4, 5) && Balanced(f, 1) &&
                 f.Available == 2 && f.Reserved == 4 && f.Cash(0) == 2 && f.Cash(1) == 9 &&
