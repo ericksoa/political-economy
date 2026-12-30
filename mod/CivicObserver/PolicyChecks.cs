@@ -11,7 +11,7 @@ namespace CivicObserver
 
         // Give the two managers distinguishable histories. Buy from physical
         // north first, then accept a retry regardless of the visible labels.
-        private static string Pick(FirmBatch b, int run, bool expensive, bool flip)
+        internal static string Pick(FirmBatch b, int run, bool expensive, bool flip)
         {
             var r = b.Current;
             if (r.Question == LocalModel.Question.FoodVote)
@@ -36,7 +36,7 @@ namespace CivicObserver
             return b;
         }
 
-        private static bool Accounts(FirmMarket m)
+        internal static bool Accounts(FirmMarket m)
         {
             var book = m.Book;
             int[] cash = (int[])opening.Clone(), aid = new int[4];

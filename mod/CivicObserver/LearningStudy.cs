@@ -30,7 +30,7 @@ namespace CivicObserver
 
     internal sealed partial class FirmMarket
     {
-        internal readonly string Policy = "reset";
+        internal string Policy { get; private set; }
         internal readonly int Cycle;
         internal readonly string[] Memory = { "", "" };
         private readonly int priorityOffset;

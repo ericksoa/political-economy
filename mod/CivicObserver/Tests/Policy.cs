@@ -5,28 +5,38 @@ using System.Threading;
 
 namespace CivicObserver
 {
+    internal static class ElectionRunner
+    {
+        private static int Main(string[] args) { return PolicyRunner.Run(args, true); }
+    }
+
     internal static class PolicyRunner
     {
-        private static int Main(string[] args)
+        private static int Main(string[] args) { return Run(args, false); }
+
+        internal static int Run(string[] args, bool binding)
         {
+            string name = binding ? "election" : "policy";
+            string columns = binding ? "run,term,path," : "run,arm,";
             Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
             if (args.Length != 1 || !Directory.Exists(args[0])) return 2;
-            string decisions = Path.Combine(args[0], "policy-choices.csv");
-            string results = Path.Combine(args[0], "policy-days.csv");
-            string votes = Path.Combine(args[0], "policy-votes.csv");
+            string decisions = Path.Combine(args[0], name + "-choices.csv");
+            string results = Path.Combine(args[0], name + "-days.csv");
+            string votes = Path.Combine(args[0], name + "-votes.csv");
             if (File.Exists(decisions) || File.Exists(results) || File.Exists(votes)) return 3;
             using (var calls = new StreamWriter(new FileStream(decisions, FileMode.CreateNew)))
             using (var days = new StreamWriter(new FileStream(results, FileMode.CreateNew)))
             using (var polls = new StreamWriter(new FileStream(votes, FileMode.CreateNew)))
             {
-                calls.WriteLine("run,arm,policy,day,stage,actor,menu,pick,call,ms,input,output");
-                days.WriteLine("run,arm,policy,day,cap,warehouse,wholesale,treasury," +
+                calls.WriteLine(columns + "policy,day,stage,actor,menu,pick,call,ms,input,output");
+                days.WriteLine(columns + "policy,day,cap,warehouse,wholesale,treasury," +
                     "n_price,n_forecast,n_order,n_in,n_open,n_stock,n_sold,n_wanted,n_cash,n_revenue," +
                     "s_price,s_forecast,s_order,s_in,s_open,s_stock,s_sold,s_wanted,s_cash,s_revenue,h0,h1,h2,h3");
-                polls.WriteLine("run,arm,policy,home,prior,info,after");
+                polls.WriteLine(binding ? columns + "home,source,incumbent,pick,call" :
+                    columns + "policy,home,prior,info,after");
                 for (int run = 1; run <= 6; ++run)
                 {
-                    var batch = PolicyStudy.Create(run);
+                    var batch = binding ? ElectionStudy.Create(run) : PolicyStudy.Create(run);
                     while (!batch.Done)
                     {
                         var q = batch.Current;
@@ -42,7 +52,9 @@ namespace CivicObserver
                     {
                         var m = batch.Markets[i];
                         string arm = i < 2 ? "warm" + (i+1) : m.Shock ? "shock" : "base";
-                        string prefix = run + "," + arm + "," + m.Policy + ",";
+                        string path = m.Election == null ? arm : m.Election.Path;
+                        string identity = run + "," + (binding ? m.TermNumber + "," : "") + path + ",";
+                        string prefix = identity + m.Policy + ",";
                         foreach (var use in batch.Uses[i])
                         {
                             var a = batch.Calls[use.Call - 1];
@@ -54,7 +66,13 @@ namespace CivicObserver
                                 d.Warehouse, d.Wholesale, d.Treasury, FirmRunner.Store(d.Shops[0]),
                                 FirmRunner.Store(d.Shops[1]), string.Join(",", Array.ConvertAll(d.Homes,
                                     h => FirmRunner.Household(h) + "/" + h.Aid)) }));
-                        if (m.Fiscal)
+                        if (binding && m.Election != null && m.Election.Elected)
+                        {
+                            for (int h = 0; h < 4; ++h)
+                                polls.WriteLine(identity + h + "," + m.Election.Source + "," +
+                                    m.Election.Incumbent + "," + m.Election.Votes[h] + "," + batch.Uses[i][h].Call);
+                        }
+                        if (!binding && m.Fiscal)
                             for (int h = 0; h < 4; ++h)
                                 polls.WriteLine(prefix + h + "," + m.Prior[h] + "," + m.Info[h] + "," + m.After[h]);
                     }

@@ -15,10 +15,10 @@ OPENING = (32, 40, 48, 56)
 LEVY = (0, 4, 12, 16)
 
 
-def simulate(run, arm, policy, ask, memory):
+def simulate(run, arm, policy, ask, memory, *, advisory=True):
     """Rebuild one fresh market. No reported balances enter the next decision."""
     homes = range(4)
-    prior = [] if policy == "memory" else [ask(0, "prior", h, BALLOT, OPENING[h]) for h in homes]
+    prior = [] if policy == "memory" or not advisory else [ask(0, "prior", h, BALLOT, OPENING[h]) for h in homes]
     tax = LEVY if policy in ("reserve", "target", "universal") else (0,) * 4
     discount = {"target": (4, 0, 0, 0), "universal": (1,) * 4}.get(policy, (0,) * 4)
     wallet = [OPENING[h] - tax[h] for h in homes]

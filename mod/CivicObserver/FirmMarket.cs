@@ -71,6 +71,7 @@ namespace CivicObserver
 
         internal FirmMarket(bool shock, int menu)
         {
+            Policy = "reset";
             Shock = shock;
             rotation = menu;
         }
@@ -191,10 +192,13 @@ namespace CivicObserver
 
         internal IEnumerable<FirmRequest> Run()
         {
+            if (Election != null && Election.Elected)
+                foreach (var ballot in Elect()) yield return ballot;
             LoadExperience();
             if (Fiscal)
             {
-                foreach (var ballot in PollBefore()) yield return ballot;
+                if (Election == null)
+                    foreach (var ballot in PollBefore()) yield return ballot;
                 Fund();
             }
             FirmDay last = null;
@@ -280,7 +284,7 @@ namespace CivicObserver
                 History.Add(day);
                 last = day;
             }
-            if (Fiscal)
+            if (Fiscal && Election == null)
                 foreach (var ballot in PollAfter()) yield return ballot;
         }
     }

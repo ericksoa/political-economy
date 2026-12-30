@@ -376,7 +376,8 @@ namespace CivicObserver
                 panel.StartFirms = false;
                 bool learning = panel.StartLearning;
                 bool policy = panel.StartPolicy;
-                panel.StartLearning = panel.StartPolicy = false;
+                bool election = panel.StartElection;
+                panel.StartLearning = panel.StartPolicy = panel.StartElection = false;
                 if (panel.Firms == null && panel.Recovery == null && audit == null && society == null &&
                     watch.Pinned && panel.RequestFrame == frame && simulation.selectedSpeed == 0 &&
                     purchases.Lab.Manual && purchases.Lab.Buttons && !purchases.Lab.Holding &&
@@ -384,7 +385,8 @@ namespace CivicObserver
                     LabChoice.ManualLab(World))
                 {
                     Inference.Current = new SessionTiming();
-                    panel.Firms = policy ? PolicyStudy.Create(1) : learning ? LearningStudy.Create(1) : new FirmBatch();
+                    panel.Firms = election ? ElectionStudy.Create(1) : policy ? PolicyStudy.Create(1) :
+                        learning ? LearningStudy.Create(1) : new FirmBatch();
                 }
             }
             if (panel.Firms != null)

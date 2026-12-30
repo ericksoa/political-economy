@@ -5,12 +5,14 @@ namespace CivicObserver
     public sealed partial class ObserverPanel
     {
         internal FirmBatch Firms;
-        internal bool StartFirms, StopFirms, StartLearning, StartPolicy;
+        internal bool StartFirms, StopFirms, StartLearning, StartPolicy, StartElection;
         private int firmTab, firmDay;
 
         internal void ClearFirms()
         {
-            StartFirms = StopFirms = StartLearning = StartPolicy = false;
+            StartFirms = StopFirms = StartLearning = StartPolicy = StartElection = false;
+            electionTerm = 2;
+            electionPath = 0;
             budgetCut = false;
             budgetView = 2;
             learningCycle = 2;
@@ -23,6 +25,11 @@ namespace CivicObserver
         private void DrawFirms()
         {
             var batch = Firms;
+            if (batch.Markets.Length == ElectionStudy.Count)
+            {
+                DrawElection();
+                return;
+            }
             if (batch.Markets.Length == PolicyStudy.Count)
             {
                 DrawPolicy();
