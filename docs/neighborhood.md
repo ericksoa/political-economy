@@ -6,12 +6,12 @@ A neighborhood elects a representative, awards a hardship grant and offers paid 
 
 1. Open **Cities II + Nemotron**, load a city and pause. Keep the ordinary selection tool active. Code mods disable achievements.
 2. Pin a resident in an occupied building. In Civic Observer Lab, choose 312 Ashridge Street, the Martin family and Todd.
-3. Select **Neighborhood**. Review the transfers. **Start with transfers** authorizes the council to collect assessments and disburse up to 60 every three game hours while the session remains active. An individual payer contributes at most 40 per term. Players who want to observe or use the earlier shopping modes can leave this off.
+3. Select **Neighborhood**. Review the transfers. **Council only** authorizes the council to collect assessments and disburse up to 60 every three game hours while the session remains active. An individual payer contributes at most 40 per term. Choose [Council and labor market](labor-market.md) to also authorize two firms to pay for contracts. The earlier shopping modes remain available.
 4. Watch the election. While paused, the council can decide how to spend money. The amounts are unpaid until the simulation runs. Resume and check the payer and recipient rows for actual changes.
 5. Use **Explore homes** to inspect the two buildings. A and B identify the buildings. Each button identifies one enrolled home. Gold represents Relief, green represents Jobs. An asterisk marks a home with a shopping request. An x marks an inactive seat. **Next adult** changes the person displayed. **Latest order** follows household requests. **Budget** returns to the accounts.
 6. **Stop** ends the mandate. **Release** also unpins the person. Reloading clears the association. Only normal in-game consequences such as cash transfers can persist through a save. Exiting the game stops the private launcher’s model service. If a failed transfer reports an unverified rollback, reload without saving.
 
-## Installed version in Cities II
+## Neighborhood build in Cities II
 
 We tested on the owner’s Windows 11 RTX 5090 using Nemotron Mini 4.2B through the existing private launcher. In the separate lab city, we pinned Todd Martin at 312 Ashridge Street. The game showed 17 households in the first building. Our bounded sample linked 12 households there and eight in a second building. Together the enrolled homes contained **30 people**. Neither the 20 homes nor the available choices represent the entire city.
 
@@ -107,11 +107,11 @@ The wage response in profile 2 runs counter to a simple monotonic labor-supply m
 
 ## Build and verification
 
-Build with [Build.cmd](../mod/CivicObserver/Build.cmd) and the installed game’s managed assemblies. The tested game was Cities II 1.7.0f1, Steam build 26983845. The installed build passed 231 synthetic checks, including split budgets, stale replies, case-specific model output, duplicate votes, membership conflicts, reserve floors and recovery from failed or partial account writes. The separate [rehearsal](../mod/CivicObserver/Tests/Run.cmd) executes the same neighborhood implementation with fake accounts and scripted answers. It covers both mandates, a completed job, rotation, an absent representative, a move, declined work and expiry. It verifies that settlement cannot run twice. [Tests/Behavior.cmd](../mod/CivicObserver/Tests/Behavior.cmd) exercises the local model separately. The six-profile results repeated after a model service restart.
+Build with [Build.cmd](../mod/CivicObserver/Build.cmd) and the installed game’s managed assemblies. The tested game was Cities II 1.7.0f1, Steam build 26983845. The neighborhood build passed 231 synthetic checks, including split budgets, stale replies, case-specific model output, duplicate votes, membership conflicts, reserve floors and recovery from failed or partial account writes. The separate [rehearsal](../mod/CivicObserver/Tests/Run.cmd) executes the same neighborhood implementation with fake accounts and scripted answers. It covers both mandates, a completed job, rotation, an absent representative, a move, declined work and expiry. It verifies that settlement cannot run twice. [Tests/Behavior.cmd](../mod/CivicObserver/Tests/Behavior.cmd) exercises the local model separately. The six-profile results repeated after a model service restart.
 
 Civic Observer and the private launcher ran on the 5090. The live tests used the separate lab city with autosave temporarily off. We observed the stop and cancel controls, ended play without saving, restored five-minute autosave with two slots, and verified the two original saves, the lab copy and all three companion files against their backups. The game and owned inference processes exited. The tests did not exercise saving during a transaction, injected live write failures or payment through a new game patch. Source and build output matched the installed version.
 
-- Installed DLL SHA-256 `D6AF75D41E78F93AEEA0DE34783770E44CF3096D39E7396B371F1080C4855EA9`
+- Neighborhood build DLL SHA-256 `D6AF75D41E78F93AEEA0DE34783770E44CF3096D39E7396B371F1080C4855EA9`
 - Pilot DLL SHA-256 `398BD6FC6DFF64F47AA43E9D8A6F442927F9FCD25F7E26A7EF2F33872E23BE99`
 
 See [the rules](../mod/CivicObserver/NeighborhoodRules.cs), [live implementation](../mod/CivicObserver/Neighborhood.cs), [transfer guard](../mod/CivicObserver/BalancedTransfer.cs) and [prompt assumptions](../mod/CivicObserver/CivicPriorities.cs).

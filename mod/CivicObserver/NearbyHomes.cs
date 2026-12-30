@@ -62,6 +62,13 @@ namespace CivicObserver
 
         internal static List<Entity> Find(EntityManager em, ResidentReader reader, Entity origin)
         {
+            var all = RentalBuildings(em, reader, origin);
+            all.RemoveAll(home => !Occupied(em, reader, home));
+            return all;
+        }
+
+        internal static List<Entity> RentalBuildings(EntityManager em, ResidentReader reader, Entity origin)
+        {
             var homes = new List<Entity>();
             if (!reader.Valid(origin) || !em.HasComponent<Building>(origin) ||
                 !em.HasComponent<Transform>(origin)) return homes;
@@ -82,7 +89,7 @@ namespace CivicObserver
                     var p = ComponentReads.Read<Transform>(em, home).m_Position;
                     double dx = (double)p.x - center.x, dz = (double)p.z - center.z;
                     double squared = dx * dx + dz * dz;
-                    if (squared <= Radius * Radius && Occupied(em, reader, home))
+                    if (squared <= Radius * Radius && em.HasBuffer<Renter>(home))
                     {
                         distances.Add(home, squared);
                         homes.Add(home);

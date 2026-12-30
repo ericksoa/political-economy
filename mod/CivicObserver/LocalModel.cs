@@ -27,7 +27,11 @@ namespace CivicObserver
             "\"choice\":{\"type\":\"string\",\"enum\":[\"allow\",\"defer\"]}}," +
             "\"required\":[\"reason\",\"choice\"],\"additionalProperties\":false}";
 
-        internal enum Question { Shop, Poll, Elect, Allocate, Offer, Report }
+        internal enum Question
+        {
+            Shop, Poll, Elect, Allocate, Offer, Report, Post, Join, Match, Choose,
+            LongOnly, ShortOnly, Compare, OriginalChoice, Bargain, Respond, Final, Forecast
+        }
 
         private static string[] Options(Question q)
         {
@@ -39,8 +43,25 @@ namespace CivicObserver
                 case Question.Elect: return new[] { "relief", "jobs" };
                 case Question.Allocate: return new[] { "cash", "supplies" };
                 case Question.Offer: return new[] { "accept", "decline" };
+                case Question.Post: return new[] { "regular", "premium", "pause" };
+                case Question.Join: return new[] { "join", "solo" };
+                case Question.Match: return new[] { "match", "hold" };
+                case Question.OriginalChoice: return new[] { "long", "short", "leave" };
+                case Question.Compare: return new[] { "area", "local" };
+                case Question.Choose: return new[] { "area", "local", "leave" };
+                case Question.LongOnly: return new[] { "area", "leave" };
+                case Question.ShortOnly: return new[] { "local", "leave" };
+                case Question.Bargain: return new[] { "request", "settle" };
+                case Question.Respond: return new[] { "raise", "stand" };
+                case Question.Final: return new[] { "accept", "decline" };
+                case Question.Forecast: return new[] { "strong", "weak" };
                 default: throw new ArgumentException("Unknown question");
             }
+        }
+
+        internal static bool Permitted(Question q, string selection)
+        {
+            return Array.IndexOf(Options(q), selection) >= 0;
         }
 
         [DataContract]
@@ -88,9 +109,7 @@ namespace CivicObserver
             if (reply == null || !reply.done || reply.done_reason != "stop" || reply.model != model ||
                 string.IsNullOrEmpty(reply.response)) throw new InvalidDataException("Incomplete model reply");
             var result = Decode<Selection>(Encoding.UTF8.GetBytes(reply.response));
-            string[] options = Options(q);
-            string first = options[0], second = options[1];
-            if (result == null || (result.choice != first && result.choice != second) ||
+            if (result == null || !Permitted(q, result.choice) ||
                 string.IsNullOrWhiteSpace(result.reason) || result.reason.Length > 120 ||
                 Array.Exists(result.reason.ToCharArray(), char.IsControl))
                 throw new InvalidDataException("Invalid choice or reason");
@@ -115,7 +134,7 @@ namespace CivicObserver
                 if (model != "qwen3:0.6b" && model != "qwen3:1.7b" && model != "nemotron-mini:latest")
                     throw new ArgumentException("Model outside trial");
                 var options = Options(q);
-                string schema = Schema.Replace("allow", options[0]).Replace("defer", options[1]);
+                string schema = Schema.Replace("\"allow\",\"defer\"", "\"" + string.Join("\",\"", options) + "\"");
                 string json = "{\"model\":" + Quote(model) + ",\"prompt\":" + Quote(prompt) +
                     ",\"stream\":false,\"think\":false,\"format\":" + schema +
                     ",\"options\":{\"temperature\":0,\"num_ctx\":2048,\"num_predict\":96}}";

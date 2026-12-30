@@ -4,12 +4,13 @@ using UnityEngine;
 namespace CivicObserver
 {
     // Drawing never queries the game world or changes the game's selection.
-    public sealed class ObserverPanel : MonoBehaviour
+    public sealed partial class ObserverPanel : MonoBehaviour
     {
         internal Watch Data;
         internal PurchaseProbe Purchases;
         internal string Status, BuildingNote;
-        internal bool StartBuilding, StartNeighborhood;
+        internal bool StartBuilding, StartNeighborhood, StartLabor;
+        private bool showLabor;
         private bool confirm, showHomes;
         internal uint SampleFrame, RequestFrame;
         internal Society Group;
@@ -19,6 +20,8 @@ namespace CivicObserver
         internal void ClearRequest()
         {
             StartBuilding = StartNeighborhood = confirm = showHomes = false;
+            inspectedBid = null;
+            StartLabor = showLabor = false;
             BuildingNote = null;
             home = member = 0;
             follow = false;
@@ -206,18 +209,22 @@ namespace CivicObserver
         private void DrawConsent()
         {
             Section(539, "NEIGHBORHOOD   /   TWO BUILDINGS");
-            GUI.Label(new Rect(16, 574, 398, 36), "Enable real household transfers?", title);
-            GUI.Label(new Rect(16, 622, 390, 216),
-                "Enroll up to 12 homes here and 12 in a nearby building. Each can shop with Nemotron. Every three game hours, residents elect a representative.\n\n" +
-                "Each term can move up to 60 in game cash. Two assessed households can each pay up to 40 to fund a hardship grant and a short survey job. Payments can persist in saves.\n\n" +
-                "This adds side jobs. The game retains regular employment. Stop or release to end future decisions. Reload clears session memory.", prose);
-            if (Click(16, 124, "Back", 852)) confirm = false;
-            if (Click(148, 262, "Start with transfers", 852))
-            {
-                ClearRequest();
-                RequestFrame = SampleFrame;
-                StartBuilding = StartNeighborhood = true;
-            }
+            GUI.Label(new Rect(16, 574, 398, 36), "Choose which accounts can pay", title);
+            GUI.Label(new Rect(16, 615, 398, 223),
+                "Both modes elect a council and let up to 24 households shop. Every three game hours, two homes can fund aid and a survey job (up to 40 each, 60 combined).\n\n" +
+                "Add labor to let two firms pay up to 120 each per term for demand reports. Adults may organize, negotiate or leave. Regular employment stays with Cities II.\n\n" +
+                "Transfers move game cash and can persist in saves. Stop or release ends future decisions. Reload clears session memory.", prose);
+            if (Click(16, 398, "Council and labor market", 843)) BeginNeighborhood(true);
+            if (Click(16, 246, "Council only", 883)) BeginNeighborhood(false);
+            if (Click(270, 144, "Back", 883)) confirm = false;
+        }
+
+        private void BeginNeighborhood(bool labor)
+        {
+            ClearRequest();
+            RequestFrame = SampleFrame;
+            StartBuilding = StartNeighborhood = true;
+            StartLabor = showLabor = labor;
         }
 
         private void DrawNeighborhood(Observation sample)
@@ -265,8 +272,19 @@ namespace CivicObserver
             GUI.Label(new Rect(219, 219, 195, 22), n.Delegate(poll.JobsSeat), value);
             GUI.Label(new Rect(16, 242, 398, 22), poll.Pending > 0 ? "Voting     " + poll.Pending + " pending" :
                 (poll.Leader < 0 ? "No mandate" : "Elected    " + n.Delegate(poll.Leader)) + "     Abstain " + poll.Abstain, accent);
-            if (Click(16, 193, showHomes ? "Budget" : "Budget   /   open", 270)) showHomes = false;
-            if (Click(217, 195, showHomes ? "Homes   /   open" : "Explore homes", 270)) showHomes = true;
+            if (g.Labor != null)
+            {
+                if (Click(16, 126, "Budget", 270)) showHomes = showLabor = false;
+                if (Click(151, 126, "Homes", 270)) { showHomes = true; showLabor = false; }
+                if (Click(286, 126, "Labor", 270)) { showLabor = true; showHomes = false; }
+                Fill(new Rect(showLabor ? 286 : showHomes ? 151 : 16, 296, 126, 3), Aqua);
+                if (showLabor) { DrawLabor(g.Labor.Market); return; }
+            }
+            else
+            {
+                if (Click(16, 193, showHomes ? "Budget" : "Budget   /   open", 270)) showHomes = false;
+                if (Click(217, 195, showHomes ? "Homes   /   open" : "Explore homes", 270)) showHomes = true;
+            }
             if (showHomes)
             {
                 for (int i = 0; i < g.Seats.Count; ++i)

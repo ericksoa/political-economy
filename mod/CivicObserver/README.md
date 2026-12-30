@@ -13,9 +13,19 @@ Civic Observer follows a pinned resident in Cities: Skylines II. You can let one
 
 ## Neighborhood council
 
-**Neighborhood → Start with transfers** enables a separate mode for the pin and a nearby building. The first vote can run while paused. The elected representative sets the aid rule. Residents can take or decline a paid survey assignment. When time runs, two assessed households can each pay up to 40 in game cash, with a combined ceiling of 60 every three game hours. Normal saves can retain these payments. The other two modes have no access to this fund.
+**Neighborhood → Council only** enables a separate mode for the pin and a nearby building. The first vote can run while paused. The elected representative sets the aid rule. Residents can take or decline a paid survey assignment. When time runs, two assessed households can each pay up to 40 in game cash, with a combined ceiling of 60 every three game hours. Normal saves can retain these payments. The other two modes have no access to this fund.
 
 **Budget** shows the two candidates, election, grant, job and checked game balances on both sides of each payment. **Explore homes** opens the household view. A and B identify the buildings. Check trust at the vote, personal plans and the net amount each home paid or received. Trust and plans last until the session ends. See [the neighborhood guide and measurements](../../docs/neighborhood.md) for the funding formula and limits. If a transfer reports an unverified rollback, reload without saving.
+
+## Labor market
+
+Select **Neighborhood → Council and labor market** to add paid work for two firms. This also enables the neighborhood assessments above. Both companies must have at least 2,000 cash at enrollment. The mod looks for employers of enrolled residents first, then nearby commercial tenants. If two cannot be found, try a pin near more businesses. It will not silently start a different mode.
+
+Watch the **Labor** tab while paused, then resume after reports arrive. Each company can pay up to 120 from its game account per three-hour term. The job is a short consumer demand forecast. It leaves the game’s regular employment relationships intact. **Posted pay** is the initial quote. **Offers** shows what the selected person can actually take after group negotiation, affordability and prior bookings. A dash means no available offer. A completed report can be marked **Due** before funds move. **Paid** requires a checked debit and credit. Firm cash and game payroll are snapshots. The contract ledger counts the mod’s separate payments.
+
+Click an applicant to inspect prior pay, membership, negotiations, report and receipt. Firms A and B are separate from building codes A and B. **Budget** shows the neighborhood grant and survey. Its call counts exclude the market’s own calls. **Homes** shows the resident view. These tabs do not change the order of decisions. Model text can contradict a choice. Read the decision and payment rows directly.
+
+See [the market record](../../docs/labor-market.md) for the first runs, assumptions and safety limits. Run [Tests/Labor.cmd](Tests/Labor.cmd) to exercise the market with scripted replies and test accounts. It uses no model or game service.
 
 ## Residents’ association
 

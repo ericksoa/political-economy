@@ -296,6 +296,17 @@ internal static class Checks
             catch (System.IO.InvalidDataException) { reject = true; }
             Check(reject, "only valid choices for " + q);
         }
+        foreach (var item in new[] { "regular", "premium", "pause" })
+        {
+            var offer = LocalModel.Parse("test", System.Text.Encoding.UTF8.GetBytes(wire.Replace("allow", item)),
+                LocalModel.Question.Post);
+            Check(offer.Selection == item && !offer.Valid, "firm output " + item);
+        }
+        bool invalidChoice = false;
+        try { LocalModel.Parse("test", System.Text.Encoding.UTF8.GetBytes(wire.Replace("allow", "local")),
+            LocalModel.Question.LongOnly); }
+        catch (System.IO.InvalidDataException) { invalidChoice = true; }
+        Check(invalidChoice, "cannot take an unfunded short job");
         var vote = LocalModel.Parse("test", System.Text.Encoding.UTF8.GetBytes(wire.Replace("allow", "reserve")), true);
         Check(vote.Vote == Ballot.Reserve && !vote.Valid, "votes cannot arm a purchase");
         bool refused = false;
@@ -389,6 +400,7 @@ internal static class Checks
         CouncilChecks.Run(Check);
         SharedSellerChecks.Run(Check);
         TransferChecks.Run(Check);
+        LaborBookChecks.Run(Check);
         NeighborhoodChecks.Run(Check);
         var isolated = Profile();
         var neighbors = Profile();

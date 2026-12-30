@@ -35,6 +35,8 @@ namespace CivicObserver
         private Question question;
         private int actor;
         private bool running;
+        internal bool Deliberating { get { return running; } }
+        internal string[] LaborHistory { get; set; }
         private Ballot advice;
         private int lastSurveyor = -1;
         private uint published;
@@ -148,7 +150,10 @@ namespace CivicObserver
             switch (question)
             {
                 case Question.Elect:
-                    return CivicPriorities.Ballot(seats[actor].Snapshot, BalanceChange[actor],
+                    string history = LaborHistory == null ? null : LaborHistory[actor];
+                    return (string.IsNullOrEmpty(history) ? "" : "Previous private contract in my household: " + history +
+                        ". Consider this experience alongside my other interests. ") +
+                        CivicPriorities.Ballot(seats[actor].Snapshot, BalanceChange[actor],
                         ReliefTrust[actor], JobsTrust[actor], true);
                 case Question.Allocate:
                     return "You were elected under the " + Poll.Winner + " plan. " + Needs(actor) +
@@ -317,7 +322,7 @@ namespace CivicObserver
             }
         }
 
-        private bool Eligible(EntityManager em, ResidentReader reader, int i, uint frame)
+        internal bool Eligible(EntityManager em, ResidentReader reader, int i, uint frame)
         {
             if (!Active(i)) return false;
             var seat = seats[i];

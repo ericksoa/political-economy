@@ -32,6 +32,7 @@ namespace CivicObserver
         private readonly Rotation plans = new Rotation();
         private readonly List<Purchase> batch = new List<Purchase>();
         internal Neighborhood District;
+        internal LaborSession Labor;
         private readonly Entity building;
         private Entity second;
         private uint opened, last;
@@ -54,7 +55,7 @@ namespace CivicObserver
         }
 
         internal static Society Start(EntityManager em, ResidentReader reader, Entity pinned, uint frame,
-            out string note, bool neighborhood)
+            out string note, bool neighborhood, bool labor)
         {
             note = "Pin a tenant in a shared building";
             Entity origin = reader.Family(pinned);
@@ -95,6 +96,16 @@ namespace CivicObserver
                 }
                 if (society.second == Entity.Null || society.Seats.Count < 6) return null;
                 society.District = new Neighborhood(society.Seats, firstCount);
+                if (labor)
+                {
+                    var firms = FirmPool.Find(em, reader, society.Seats);
+                    if (firms.Count < 2)
+                    {
+                        note = "Need two funded firms. Found " + firms.Count + ".";
+                        return null;
+                    }
+                    society.Labor = new LaborSession(society.Seats, society.District, firms);
+                }
             }
             if (society.Seats.Count < 3) return null;
             society.last = frame;
@@ -144,6 +155,7 @@ namespace CivicObserver
                 seat.Reason = null;
             }
             Round++;
+            if (Labor != null) Labor.Open(frame);
             if (District != null) District.Open(Round, frame);
         }
 
@@ -224,10 +236,11 @@ namespace CivicObserver
             {
                 if (frame - opened >= Neighborhood.Term) Open(frame);
                 District.Refresh(frame);
-                if (preferVote && District.Dispatch()) { preferVote = false; return; }
+                if (Labor != null) Labor.Refresh(em, reader);
+                if (preferVote && DispatchInstitution()) { preferVote = false; return; }
                 if (plans.Dispatch(adults.Count, i => homes[i].Session.TryPlan(frame, adults[i])))
                     preferVote = true;
-                else if (!preferVote && District.Dispatch()) preferVote = false;
+                else if (!preferVote && DispatchInstitution()) preferVote = false;
                 return;
             }
             bool collecting = Poll.Pending > 0;
@@ -245,6 +258,11 @@ namespace CivicObserver
             if (plans.Dispatch(adults.Count, i => homes[i].Session.TryPlan(frame, adults[i])))
                 preferVote = true;
             else if (!preferVote && TryVote()) preferVote = false;
+        }
+
+        private bool DispatchInstitution()
+        {
+            return District.Dispatch() || (Labor != null && Labor.Market.Dispatch());
         }
 
         internal bool Release(EntityManager em)
@@ -272,7 +290,7 @@ namespace CivicObserver
             var em = world.EntityManager;
             if (frame < last || !reader.Valid(building)) { Stop("Building or clock changed"); return; }
             last = frame;
-            if (before && District != null && District.Ready)
+            if (before && District != null && (District.Ready || (Labor != null && Labor.Market.Ready)))
             {
                 var pin = Seats[0];
                 if (!reader.Valid(second) || !em.HasBuffer<Renter>(second) || !em.HasBuffer<Renter>(building) ||
@@ -285,6 +303,11 @@ namespace CivicObserver
                 pin.Session.Refresh(em, reader, frame, false);
                 if (pin.Session.Finished) { Stop("Pinned household changed"); return; }
                 if (!District.Settle(em, reader, frame)) { Stop(District.Status); return; }
+                if (Labor != null && Labor.Market.Ready && !Labor.Settle(em, reader, frame))
+                {
+                    Stop(Labor.Market.Status);
+                    return;
+                }
             }
             batch.Clear();
             var time = before ? null : world.GetExistingSystemManaged<TimeSystem>();
