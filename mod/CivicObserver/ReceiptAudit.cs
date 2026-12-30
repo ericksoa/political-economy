@@ -35,7 +35,7 @@ namespace CivicObserver
             internal bool LaterRecord, OriginalPresent;
         }
 
-        private struct Snapshot
+        internal struct Snapshot
         {
             internal Entry Money, Stock;
             internal bool Buffer, Outside, Company, Commercial, Leased;
@@ -66,6 +66,7 @@ namespace CivicObserver
         internal uint Started { get { return clock.Start; } }
         internal uint Frame { get { return clock.Frame; } }
         internal bool Complete, Stopping;
+        internal OrderTrail Order;
         internal string Status;
 
         private static bool Linked(EntityManager em, ResidentReader reader, Entity family, Entity site)
@@ -75,7 +76,7 @@ namespace CivicObserver
                 em.HasComponent<Household>(family) && em.HasBuffer<HouseholdCitizen>(family);
         }
 
-        internal static ReceiptAudit Begin(EntityManager em, ResidentReader reader, Entity pin, uint frame)
+        internal static ReceiptAudit Begin(EntityManager em, ResidentReader reader, Entity pin, uint frame, bool followOrder = false)
         {
             Entity origin = reader.Family(pin);
             if (origin == Entity.Null || !em.HasComponent<Lease>(origin)) return null;
@@ -111,6 +112,11 @@ namespace CivicObserver
                 if (site != building && added > 0) break;
             }
             audit.Active = audit.Homes;
+            if (followOrder)
+            {
+                audit.Order = new OrderTrail(reader, pin, origin, audit.homes[0].Roster, frame);
+                audit.Status = "Paused / resume for the first request";
+            }
             return audit;
         }
 
@@ -123,7 +129,7 @@ namespace CivicObserver
             return money;
         }
 
-        private static Snapshot Read(EntityManager em, ResidentReader reader, Entity e, Resource item)
+        internal static Snapshot Read(EntityManager em, ResidentReader reader, Entity e, Resource item)
         {
             var s = new Snapshot();
             if (!reader.Valid(e)) return s;
@@ -325,6 +331,7 @@ namespace CivicObserver
             r.Verdict = ReceiptRules.Verdict(r.Gap, r.Channel, p.Bought, r.Debit, r.Credit,
                 r.StockOut, r.Shopping, r.Goods, r.Amount);
             CheckRecord(em, reader, h, r, frame);
+            if (Order != null) Order.Pair(r);
             Rows.Add(r);
         }
 
@@ -339,6 +346,7 @@ namespace CivicObserver
                 return;
             }
             var em = world.EntityManager;
+            if (Order != null) Order.Sample(em, reader, frame, before ? "Pre" : "After");
             if (before)
             {
                 batch.Clear();
@@ -374,6 +382,12 @@ namespace CivicObserver
             }
             if (Complete) return;
             Follow(em, reader, frame, false);
+            if (Order != null)
+            {
+                Complete = Order.Finished(frame);
+                Status = Complete ? Order.EndStatus : "First request / watch for two game hours";
+                return;
+            }
             if (!clock.Collecting && !Rows.Exists(r => r.Window != null && !r.Window.Done && !homes[r.Seat - 1].Lost))
             {
                 Complete = true;

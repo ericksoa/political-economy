@@ -16,6 +16,8 @@ namespace CivicObserver
             updates.UpdateAt<ResidentSystem>(SystemUpdatePhase.UIUpdate);
             updates.UpdateBefore<BeforeBuying, ResourceBuyerSystem>(SystemUpdatePhase.GameSimulation);
             updates.UpdateAfter<AfterBuying, ResourceBuyerSystem>(SystemUpdatePhase.GameSimulation);
+            updates.UpdateAt<OrderTick>(SystemUpdatePhase.GameSimulation);
+            updates.UpdateAt<OrderPost>(SystemUpdatePhase.PostSimulation);
             ResidentSystem.Active = true;
         }
 
@@ -24,6 +26,20 @@ namespace CivicObserver
             ResidentSystem.Active = false;
             ResidentSystem.Release();
         }
+    }
+
+    // Frame snapshots supplement the existing paired buying hooks. The game
+    // may batch several simulation updates before a PostSimulation callback.
+    public partial class OrderTick : GameSystemBase
+    {
+        public override int GetUpdateInterval(SystemUpdatePhase phase) { return 1; }
+        protected override void OnUpdate() { ResidentSystem.OrderSample(World, "Sim"); }
+    }
+
+    public partial class OrderPost : GameSystemBase
+    {
+        public override int GetUpdateInterval(SystemUpdatePhase phase) { return 1; }
+        protected override void OnUpdate() { ResidentSystem.OrderSample(World, "Post"); }
     }
 
     public partial class ResidentSystem : GameSystemBase
@@ -46,6 +62,26 @@ namespace CivicObserver
         {
             if (current != null) current.ResetCity();
             current = null;
+        }
+
+        internal static void OrderSample(World world, string phase)
+        {
+            var system = current;
+            if (!Active || system == null || system.World != world || !system.ready ||
+                !system.watch.Pinned || system.reader == null) return;
+            var trace = system.audit;
+            if (trace == null || trace.Order == null || trace.Stopping || trace.Complete) return;
+            try
+            {
+                var simulation = world.GetExistingSystemManaged<SimulationSystem>();
+                if (simulation != null)
+                    trace.Order.Sample(system.EntityManager, system.reader, simulation.frameIndex, phase);
+            }
+            catch (System.Exception ex)
+            {
+                trace.Status = "Interrupted / " + phase + " / " + ex.GetBaseException().GetType().Name;
+                trace.Complete = true;
+            }
         }
 
         internal static void BuyingStep(World world, bool before)
@@ -288,12 +324,14 @@ namespace CivicObserver
             if (panel.StartTrace)
             {
                 panel.StartTrace = false;
+                bool followOrder = panel.FollowOrder;
+                panel.FollowOrder = false;
                 var lab = purchases.Lab;
                 if (audit == null && society == null && watch.Pinned && simulation.selectedSpeed == 0 &&
                     panel.RequestFrame == frame && lab.Buttons && !lab.Holding &&
                     lab.Trial.Mode == Choice.Unchanged && !lab.Trial.Started)
                 {
-                    audit = ReceiptAudit.Begin(EntityManager, reader, person, frame);
+                    audit = ReceiptAudit.Begin(EntityManager, reader, person, frame, followOrder);
                     if (audit == null) panel.BuildingNote = "No stable household and lease for this pin.";
                     else
                     {

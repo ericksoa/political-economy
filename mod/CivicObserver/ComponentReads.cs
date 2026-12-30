@@ -31,6 +31,16 @@ namespace CivicObserver
             internal static readonly MethodInfo Get = Bind("GetComponentData", typeof(T), typeof(Entity));
         }
 
+        private static class EnableFlag<T> where T : struct
+        {
+            internal static readonly MethodInfo Get = Bind("IsComponentEnabled", typeof(T), typeof(Entity));
+        }
+
+        internal static bool Enabled<T>(EntityManager manager, Entity entity) where T : struct
+        {
+            return (bool)EnableFlag<T>.Get.Invoke(manager, new object[] { entity });
+        }
+
         private static class Buffer<T> where T : struct
         {
             internal static readonly MethodInfo Get = Bind("GetBuffer", typeof(T), typeof(Entity), typeof(bool));
@@ -97,6 +107,16 @@ namespace CivicObserver
             if (HouseholdFields.Balance == null) throw new MissingMethodException("EconomyUtils.GetResources");
             var buffer = ReadOnlyBuffer<Resources>(manager, entity);
             return (int)HouseholdFields.Balance.Invoke(null, new object[] { resource, buffer });
+        }
+
+        // GetResources returns zero for a missing entry. Report only an explicit, unique amount.
+        internal static int? ObservedAmount(EntityManager em, Entity entity, Resource resource)
+        {
+            if (!em.HasBuffer<Resources>(entity)) return null;
+            var entry = new Entry();
+            foreach (var value in Elements<Resources>(em, entity))
+                if (value.m_Resource == resource) entry.Observe(value.m_Amount);
+            return entry.Value;
         }
 
         // Called only by the neighborhood settlement step on two checked game accounts.

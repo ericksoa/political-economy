@@ -19,14 +19,15 @@ namespace CivicObserver
         private bool confirm, showHomes;
         internal uint SampleFrame, RequestFrame;
         internal Society Group;
-        internal bool StartTrace;
+        internal bool StartTrace, FollowOrder;
         internal ReceiptAudit Trace;
         private int home, member;
         private bool follow;
 
         internal void ClearRequest()
         {
-            StartTrace = receiptDetail = false;
+            StartTrace = FollowOrder = receiptDetail = false;
+            viewedOrder = null;
             receiptIndex = 0;
             StartBuilding = StartNeighborhood = confirm = showHomes = false;
             inspectedBid = null;
@@ -200,7 +201,8 @@ namespace CivicObserver
             }
             if (Trace != null)
             {
-                DrawReceipts(s);
+                if (Trace.Order != null) DrawOrderTrail();
+                else DrawReceipts(s);
                 return;
             }
             if (Group != null)
@@ -635,14 +637,20 @@ namespace CivicObserver
         {
             var lab = Purchases.Lab;
             var trial = lab.Trial;
-            Section(822, "HOUSEHOLD   /   CONTROLS");
-            if (lab.Buttons && Data.Pinned && trial.Mode == Choice.Unchanged && !trial.Started &&
-                !lab.Holding && Click(215, 199, "Trace payments / read only", 823))
+            bool canTrace = lab.Buttons && Data.Pinned && trial.Mode == Choice.Unchanged &&
+                !trial.Started && !lab.Holding;
+            Section(822, canTrace ? "READ ONLY" : "HOUSEHOLD   /   CONTROLS");
+            if (canTrace)
             {
-                ClearRequest();
-                RequestFrame = SampleFrame;
-                StartTrace = true;
-                return;
+                bool order = Click(103, 134, "Follow order", 823);
+                if (Click(245, 169, "Trace payments", 823) || order)
+                {
+                    ClearRequest();
+                    RequestFrame = SampleFrame;
+                    FollowOrder = order;
+                    StartTrace = true;
+                    return;
+                }
             }
             GUI.Label(new Rect(16, 850, Width - 32, 22),
                 trial.Mode + "   |   " + (trial.Stop ?? trial.Status ?? lab.Gate), value);

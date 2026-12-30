@@ -67,11 +67,11 @@ namespace CivicObserver
                 Shopping = state.m_ShoppedValuePerDay
             };
             if (manager.HasBuffer<Resources>(family)) data.Payer = ComponentReads.Money(manager, family);
-            if (seller != family && reader.Valid(seller) && manager.HasBuffer<Resources>(seller))
+            if (seller != family && reader.Valid(seller))
             {
-                data.Seller = ComponentReads.Money(manager, seller);
+                data.Seller = ComponentReads.ObservedAmount(manager, seller, Resource.Money);
                 if (resource != Resource.NoResource && resource != Resource.Money)
-                    data.Stock = ComponentReads.Amount(manager, seller, resource);
+                    data.Stock = ComponentReads.ObservedAmount(manager, seller, resource);
             }
             return data;
         }

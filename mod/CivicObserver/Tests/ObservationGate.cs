@@ -27,7 +27,11 @@ namespace Game.Citizens
     internal struct Student { }
 }
 namespace Game.Companies { internal struct ResourceBuyer { } }
-namespace Game.Economy { internal struct Resources { } }
+namespace Game.Economy
+{
+    internal enum Resource { Money }
+    internal struct Resources { }
+}
 namespace Game.Simulation { internal class TimeSystem { } }
 namespace Game.Buildings
 {
@@ -91,6 +95,11 @@ namespace CivicObserver
         internal static Entity[] Renters(EntityManager em, Entity e) { return em.Ids.Skip((e.Id - 6) * 3).Take(3).ToArray(); }
         internal static Entity[] People(EntityManager em, Entity e) { return e.Id == em.Missing ? new Entity[0] : new[] { e }; }
         internal static int Money(EntityManager em, Entity e) { return em.Cash[e.Id]; }
+        internal static int? ObservedAmount(EntityManager em, Entity e, Game.Economy.Resource resource)
+        {
+            return resource == Game.Economy.Resource.Money && em.HasBuffer<Game.Economy.Resources>(e)
+                ? (int?)Money(em, e) : null;
+        }
         internal static void SetMoney(EntityManager em, Entity e, int value)
         {
             em.Writes.Add(em.Frame + "/" + e.Id + "/" + em.Cash[e.Id] + ">" + value);

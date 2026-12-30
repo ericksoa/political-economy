@@ -206,8 +206,8 @@ namespace CivicObserver
             {
                 var h = Facts(em, reader, shopper, frame);
                 if (h == null) { Stop("Missing follow-up"); return false; }
-                int? companyCash = reader.Valid(destination) && em.HasBuffer<Resources>(destination)
-                    ? (int?)ComponentReads.Money(em, destination) : null;
+                int? companyCash = reader.Valid(destination)
+                    ? ComponentReads.ObservedAmount(em, destination, Resource.Money) : null;
                 long? net = trial.SharedTarget ? (long?)null : Purchase.Change(trial.First.Before.Seller, companyCash);
                 FollowUp = "F " + frame + "  cash " + h.Cash + "  resources " + h.Goods + "  target net " + Purchase.Signed(net);
                 string outcome = trial.Mode == Choice.Defer && !trial.DebitOnRetry ?

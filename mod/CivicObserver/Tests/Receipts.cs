@@ -31,6 +31,8 @@ namespace Unity.Entities
     public sealed class EntityManager
     {
         internal List<string> Samples;
+        public bool ArrivedEnabled;
+        public bool IsComponentEnabled<T>(Entity e) { return HasComponent<T>(e) && ArrivedEnabled; }
         public bool Exists(Entity e) { return e != null; }
         public bool HasComponent<T>(Entity e) { return e.Data.ContainsKey(typeof(T)); }
         public bool HasBuffer<T>(Entity e) { return HasComponent<T[]>(e); }
@@ -60,9 +62,9 @@ namespace Game
 }
 namespace Game.Simulation { public class TimeSystem { public int year = 2026; public float normalizedTime = .5f; } }
 namespace Game.UI { public class NameSystem { public string GetRenderedLabelName(Entity e) { return null; } } }
-namespace Game.Common { public struct Deleted { } }
+namespace Game.Common { public struct Deleted { } public struct Target { public Entity m_Target; } }
 namespace Game.Tools { public struct Temp { } }
-namespace Game.Creatures { public struct Resident { public Entity m_Citizen; } }
+namespace Game.Creatures { public struct Resident { public Entity m_Citizen; } public struct CurrentVehicle { public Entity m_Vehicle; } }
 namespace Game.Net
 {
     public struct ConnectedEdge { public Entity m_Edge; }
@@ -94,9 +96,11 @@ namespace Game.Citizens
     public struct HouseholdCitizen { public Entity m_Citizen; }
     public struct Worker { public Entity m_Workplace; public int m_Shift; }
     public struct Student { public Entity m_School; }
-    public struct TravelPurpose { public int m_Purpose; }
+    public enum Purpose { Shopping, GoingHome, PathFailed }
+    public struct Arrived { }
+    public struct TripNeeded { public Entity m_TargetAgent; public Purpose m_Purpose; public Resource m_Resource; }
+    public struct TravelPurpose { public Purpose m_Purpose; public Resource m_Resource; }
     public struct CurrentTransport { public Entity m_CurrentTransport; }
-    public struct CurrentVehicle { public Entity m_Vehicle; }
     public struct CurrentBuilding { public Entity m_CurrentBuilding; }
     public struct ResourceBought { public Entity m_Payer, m_Seller; public Resource m_Resource; public int m_Amount; }
 }
@@ -173,6 +177,17 @@ namespace CivicObserver
         private static bool Click(int x, int width, string text, int y)
         { return GUI.Button(new Rect(x, y, width, 28), text, button); }
 
+        internal void Orders(int want, int x = 0)
+        {
+            GUI.Labels.Clear();
+            Event.current.mousePosition = new Vector2 { x = x, y = 944 };
+            DrawOrderTrail();
+            Event.current.mousePosition = new Vector2();
+            if (orderFirst != want || !GUI.Labels.Contains(Trace.Order.Account) ||
+                !GUI.Labels.Contains(Trace.Order.Events[want].Text))
+                throw new Exception("Order panel lost state");
+        }
+
         internal void Browse(int index, int x = 0, int y = 0)
         {
             bool navigating = receiptDetail && index >= 0;
@@ -241,7 +256,7 @@ namespace CivicObserver
             Balance(family, 100);
         }
 
-        private Receipts()
+        private Receipts(bool order = false)
         {
             reader = new ResidentReader(world.EntityManager, null);
             var site = new Entity(6);
@@ -251,7 +266,7 @@ namespace CivicObserver
                 new Renter { m_Renter = neighbor } });
             seller.Put(new ResourceSeller());
             Balance(seller, 0, 5);
-            audit = ReceiptAudit.Begin(world.EntityManager, reader, pin, 0);
+            audit = ReceiptAudit.Begin(world.EntityManager, reader, pin, 0, order);
             Check(audit != null && audit.Homes == 2, "Duplicate renter entered cohort");
         }
 
@@ -385,8 +400,124 @@ namespace CivicObserver
             return string.Join("|", samples);
         }
 
+        private void CheckBalances()
+        {
+            var em = world.EntityManager;
+            Check(ComponentReads.ObservedAmount(em, pin, Resource.Money) == null, "Missing balance buffer");
+            Balance(seller, null, 0);
+            Check(ComponentReads.ObservedAmount(em, seller, Resource.Food) == 0 &&
+                ComponentReads.ObservedAmount(em, seller, Resource.Money) == null, "Stock zero implied cash");
+            var probe = new PurchaseProbe();
+            Record(pin, home);
+            probe.Before(world, em, reader, pin, 16, false);
+            Pay();
+            probe.After(em, reader, pin, 16, null);
+            Check(probe.Latest.Before.Seller == null && probe.Latest.Credit == null &&
+                probe.Latest.StockOut == 0, "Ordinary panel inferred missing credit");
+            var zero = new Resources { m_Resource = Resource.Money, m_Amount = 0 };
+            seller.Put(new[] { zero, zero });
+            Check(ComponentReads.ObservedAmount(em, seller, Resource.Money) == null, "Duplicate entry accepted");
+        }
+
+        private void Open()
+        {
+            pin.Put(new ResourceBuyer { m_Payer = home, m_ResourceNeeded = Resource.Food, m_AmountNeeded = 2 });
+            pin.Put(new PathInformation { m_Destination = seller });
+        }
+
+        private void Follow(bool display)
+        {
+            var m = world.EntityManager;
+            var order = audit.Order;
+            var shop = new Entity(7);
+            shop.Put(new Building());
+            shop.Put(new[] { new Renter { m_Renter = seller } });
+            seller.Put(new PropertyRenter { m_Property = shop });
+            seller.Put(new CompanyData());
+            Open();
+            pin.Put(new Arrived());
+            order.Sample(m, reader, 15, "Sim");
+            Step(delegate { Pay(); Balance(seller, 10, 3); });
+            Check(!order.Events.Exists(e => e.Text.Contains("Arrival marker")), "Disabled arrival counted");
+            Check(order.TargetCash.Contains("+10") && order.Stock.Contains("out +2") &&
+                order.Receipt.StartsWith("No purchase"), "Paired movement became a receipt");
+            pin.Remove<ResourceBuyer>();
+            pin.Put(new[] { new TripNeeded { m_TargetAgent = seller, m_Resource = Resource.Food, m_Purpose = Purpose.Shopping } });
+            order.Sample(m, reader, 16, "Post");
+            pin.Put(new TravelPurpose { m_Resource = Resource.Food, m_Purpose = Purpose.Shopping });
+            pin.Put(new Game.Common.Target { m_Target = shop });
+            order.Sample(m, reader, 16, "Sim");
+            pin.Remove<TripNeeded[]>();
+            pin.Put(new CurrentBuilding { m_CurrentBuilding = shop });
+            m.ArrivedEnabled = true;
+            Record(pin, home);
+            order.Sample(m, reader, 17, "Sim");
+            order.Sample(m, reader, 17, "Post");
+            Check(order.Events.Exists(e => e.Frame == 16 && e.Text == "Request absent") &&
+                order.Events.Exists(e => e.Text.Contains("Queued Food") && e.Text.Contains("match")) &&
+                order.Events.Exists(e => e.Frame == 17 && e.Text.Contains("Arrival marker")) &&
+                order.Outcome.Contains("at target") && order.Outcome.Contains("unknown"), "Lost trip evidence");
+            Check(order.Events.FindAll(e => e.Text.Contains("record x")).Count == 1 &&
+                order.Receipt.Contains("Food x2") && order.TargetCash.Contains("+10"), "Repeated record changed account");
+            pin.Remove<ResourceBought>();
+            order.Sample(m, reader, 18, "Sim");
+            Record(other, neighbor);
+            pin.Put(new TravelPurpose { m_Purpose = Purpose.GoingHome });
+            order.Sample(m, reader, 19, "Sim");
+            if (display)
+            {
+                var panel = new ObserverPanel { Trace = audit };
+                panel.Orders(0);
+                panel.Orders(12, 350);
+                panel.Orders(0, 55);
+            }
+            Check(!order.Finished(15 + OrderTrail.FollowFrames - 1) &&
+                order.Finished(15 + OrderTrail.FollowFrames) && audit.TotalDebit == 10 &&
+                !audit.Stopping && order.Coverage.Contains("Gaps 0"), "Follow-up horizon or display changed");
+        }
+
+        private void AvatarRecord()
+        {
+            var avatar = new Entity(8);
+            Open();
+            Step(Pay);
+            pin.Put(new CurrentTransport { m_CurrentTransport = avatar });
+            avatar.Put(new Game.Creatures.Resident { m_Citizen = other });
+            Record(avatar, home);
+            audit.Order.Sample(world.EntityManager, reader, 17, "Sim");
+            Check(audit.Order.Receipt.StartsWith("No purchase"), "Wrong avatar credited");
+            avatar.Put(new Game.Creatures.Resident { m_Citizen = pin });
+            audit.Order.Sample(world.EntityManager, reader, 18, "Sim");
+            Check(audit.Order.Receipt.Contains("Food x2") && audit.Order.Outcome.Contains("unknown"),
+                "Linked avatar record missed or promoted to settlement");
+        }
+
+        private void NoDelivery()
+        {
+            var order = audit.Order;
+            Open();
+            Step();
+            pin.Remove<ResourceBuyer>();
+            pin.Put(new TravelPurpose { m_Purpose = Purpose.PathFailed });
+            Step();
+            Check(order.Account.StartsWith("No paired") && order.Outcome.Contains("Cleared") &&
+                order.Events.Exists(e => e.Text.Contains("PathFailed")), "Failed path treated as delivery");
+            Open();
+            Step(Pay);
+            Check(audit.Complete && order.Outcome.Contains("New request") && order.Account.StartsWith("No paired"),
+                "Fresh request silently joined to first one");
+        }
+
         private static void Main()
         {
+            new Receipts().CheckBalances();
+            new Receipts(true).Follow(false);
+            new Receipts(true).Follow(true);
+            new Receipts(true).NoDelivery();
+            new Receipts(true).AvatarRecord();
+            var empty = new Receipts(true);
+            Check(!empty.audit.Order.Finished(OrderTrail.WaitFrames - 1) &&
+                empty.audit.Order.Finished(OrderTrail.WaitFrames), "Missing request deadline");
             new Receipts().SixHours();
             new Receipts().Outside(null);
             new Receipts().Outside(0);
@@ -414,7 +545,7 @@ namespace CivicObserver
             stop.audit.Stopping = true;
             stop.Step(stop.Pay);
             Check(stop.audit.Paired == 0 && stop.audit.TotalDebit == 0, "Stopping audit kept collecting");
-            Console.WriteLine("Receipts passed: 4096 + 115 pairs, unlinked, matched, retained, outside absent/zero, shared, conflict, roster loss, skip, stop. Display off/on matched. No controls.");
+            Console.WriteLine("Receipts passed: 4096 + 115 pairs, unlinked, matched, retained, outside absent/zero, shared, conflict, roster loss, skip, stop. Order, enabled arrival, cleared request, later record and missing balance checks passed. Display off/on matched. No controls.");
         }
     }
 }
