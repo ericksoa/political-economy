@@ -19,11 +19,15 @@ namespace CivicObserver
         private bool confirm, showHomes;
         internal uint SampleFrame, RequestFrame;
         internal Society Group;
+        internal bool StartTrace;
+        internal ReceiptAudit Trace;
         private int home, member;
         private bool follow;
 
         internal void ClearRequest()
         {
+            StartTrace = receiptDetail = false;
+            receiptIndex = 0;
             StartBuilding = StartNeighborhood = confirm = showHomes = false;
             inspectedBid = null;
             timing = false;
@@ -146,7 +150,7 @@ namespace CivicObserver
                 GUI.Label(new Rect(155, 6, Width - 175, 29), Status ?? "Select a citizen", small);
             else
             {
-                string mode = Group != null ? (Group.Model == DecisionClient.Model ? "Decision 8B" : "Society") :
+                string mode = Trace != null ? "Trace" : Group != null ? (Group.Model == DecisionClient.Model ? "Decision 8B" : "Society") :
                     Purchases.Lab.Session != null && !Purchases.Lab.Session.Finished ? "Nemotron" :
                     Data.Pinned ? "Pinned" : "Selected";
                 if (Data.Pinned)
@@ -160,6 +164,7 @@ namespace CivicObserver
                     if (!Data.Pinned)
                     {
                         if (Group != null) Group.Stopping = true;
+                        if (Trace != null) Trace.Stopping = true;
                         ClearRequest();
                         Purchases.Lab.Reset();
                     }
@@ -191,6 +196,11 @@ namespace CivicObserver
                     "Percentiles use up to 4,096 recent Unity frame samples and 512 calls. " +
                     "Speed changes reset frame statistics. Call times exclude the queue. " +
                     "These counts include plans that may never be used. Check the action and payment separately.", prose);
+                return;
+            }
+            if (Trace != null)
+            {
+                DrawReceipts(s);
                 return;
             }
             if (Group != null)
@@ -625,8 +635,16 @@ namespace CivicObserver
         {
             var lab = Purchases.Lab;
             var trial = lab.Trial;
-            Section(822, "HOUSEHOLD   /   DECISION CONTROLS");
-            GUI.Label(new Rect(16, 845, Width - 32, 22),
+            Section(822, "HOUSEHOLD   /   CONTROLS");
+            if (lab.Buttons && Data.Pinned && trial.Mode == Choice.Unchanged && !trial.Started &&
+                !lab.Holding && Click(215, 199, "Trace payments / read only", 823))
+            {
+                ClearRequest();
+                RequestFrame = SampleFrame;
+                StartTrace = true;
+                return;
+            }
+            GUI.Label(new Rect(16, 850, Width - 32, 22),
                 trial.Mode + "   |   " + (trial.Stop ?? trial.Status ?? lab.Gate), value);
             if (trial.Started && !(lab.Buttons && trial.Mode == Choice.Unchanged))
             {
@@ -658,7 +676,7 @@ namespace CivicObserver
                     }
                     if (Click(282, 130, "Neighborhood", 908)) confirm = true;
                     GUI.Label(new Rect(16, 938, 398, 21), BuildingNote ??
-                        "Neighborhood includes household transfers. Review first.", small);
+                        "Trace is read only. Neighborhood can transfer money.", small);
                 }
             }
         }

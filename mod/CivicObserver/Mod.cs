@@ -34,6 +34,7 @@ namespace CivicObserver
         private readonly PurchaseProbe purchases = new PurchaseProbe();
         private ResidentReader reader;
         private Society society;
+        private ReceiptAudit audit;
         private ObserverPanel panel;
         private Entity observed;
         private Entity lastSelection;
@@ -62,9 +63,16 @@ namespace CivicObserver
                 var person = system.observed;
                 if (simulation == null || !system.reader.IsCitizen(person))
                 {
+                    system.EndTrace();
                     system.EndSociety();
                     system.purchases.Lab.Reset();
                     system.purchases.Clear("Resident unavailable");
+                    return;
+                }
+                if (system.audit != null)
+                {
+                    if (!system.watch.Pinned || system.audit.Stopping) system.EndTrace();
+                    else system.audit.Step(world, system.reader, simulation.frameIndex, before);
                     return;
                 }
                 if (system.society != null)
@@ -81,6 +89,12 @@ namespace CivicObserver
             }
             catch (System.Exception ex)
             {
+                if (system.audit != null)
+                {
+                    system.audit.Complete = true;
+                    system.audit.Status = "Interrupted / " + ex.GetBaseException().GetType().Name;
+                    return;
+                }
                 if (system.society != null)
                 {
                     system.society.Release(system.EntityManager);
@@ -124,8 +138,22 @@ namespace CivicObserver
             purchases.Lab.Reset();
         }
 
+        private void EndTrace()
+        {
+            if (audit == null) return;
+            audit = null;
+            if (panel != null)
+            {
+                panel.Trace = null;
+                panel.ClearRequest();
+            }
+            purchases.Clear(null);
+            purchases.Lab.Reset();
+        }
+
         private void Forget()
         {
+            EndTrace();
             EndSociety();
             Inference.Current = null;
             if (panel != null) panel.ClearRequest();
@@ -221,6 +249,11 @@ namespace CivicObserver
                 panel.Status = "Resident no longer available";
                 return;
             }
+            if (audit != null && (audit.Stopping || !watch.Pinned))
+            {
+                EndTrace();
+                nextRead = 0;
+            }
             if (society != null && (society.Stopping || !watch.Pinned))
             {
                 EndSociety();
@@ -233,7 +266,7 @@ namespace CivicObserver
                     frame, (int)simulation.selectedSpeed);
             }
             else Inference.Current = null;
-            if (now < nextRead && !panel.StartBuilding) return;
+            if (now < nextRead && !panel.StartBuilding && !panel.StartTrace) return;
             nextRead = now + (society == null ? 0.5f : 0.25f);
             if (reader == null)
                 reader = new ResidentReader(EntityManager, World.GetExistingSystemManaged<NameSystem>());
@@ -252,6 +285,30 @@ namespace CivicObserver
             var sample = reader.Read(person, stamp);
             if (watch.Latest != null && watch.Latest.HouseholdId != sample.HouseholdId) purchases.Clear(null);
             watch.Observe(sample);
+            if (panel.StartTrace)
+            {
+                panel.StartTrace = false;
+                var lab = purchases.Lab;
+                if (audit == null && society == null && watch.Pinned && simulation.selectedSpeed == 0 &&
+                    panel.RequestFrame == frame && lab.Buttons && !lab.Holding &&
+                    lab.Trial.Mode == Choice.Unchanged && !lab.Trial.Started)
+                {
+                    audit = ReceiptAudit.Begin(EntityManager, reader, person, frame);
+                    if (audit == null) panel.BuildingNote = "No stable household and lease for this pin.";
+                    else
+                    {
+                        lab.Reset();
+                        purchases.Clear(null);
+                        panel.Trace = audit;
+                        Inference.Current = new SessionTiming();
+                    }
+                }
+            }
+            if (audit != null)
+            {
+                panel.SampleFrame = frame;
+                return;
+            }
             if (panel.StartBuilding)
             {
                 panel.StartBuilding = false;

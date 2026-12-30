@@ -35,6 +35,10 @@ namespace CivicObserver
         private string sellerLabel;
         private int samples;
         internal Purchase Pending { get { return pending; } }
+        internal Entity Source { get { return holder; } }
+        internal Entity Destination { get { return seller; } }
+        internal Resource Item { get { return resource; } }
+        internal bool RetainedRecord { get; private set; }
         internal Purchase Latest { get; private set; }
         internal string SellerLabel { get; private set; }
         internal string Status { get; private set; }
@@ -48,6 +52,7 @@ namespace CivicObserver
             Latest = null;
             family = holder = seller = Entity.Null;
             retainedHolder = Entity.Null;
+            RetainedRecord = false;
             SellerLabel = sellerLabel = null;
             members = null;
             samples = 0;
@@ -202,6 +207,7 @@ namespace CivicObserver
             bool continuing = retainedHolder != Entity.Null && retainedHolder == holder &&
                 Latest != null && Latest.Seller == result.Seller && Latest.Product == result.Product &&
                 Latest.Quantity == result.Quantity && Latest.Bought && !Latest.Competing;
+            RetainedRecord = continuing;
             retainedHolder = Entity.Null;
             if (!SameEvidence(manager, family, result)) result.Competing = true;
             foreach (var member in current)

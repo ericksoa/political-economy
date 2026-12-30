@@ -399,6 +399,8 @@ internal static class Checks
         CheckAgency();
         CouncilChecks.Run(Check);
         SharedSellerChecks.Run(Check);
+        ReceiptWindowChecks.Run(Check);
+        ReceiptRuleChecks.Run(Check);
         TransferChecks.Run(Check);
         LaborBookChecks.Run(Check);
         CapitalAccountChecks.Run(Check);
