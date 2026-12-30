@@ -2,7 +2,7 @@
 
 A factory installs a machine. A worker loses hours, buys cheaper goods and might still collect a dividend. **What changes for that household, and how would we know?** Following the money led from a paper factory to neighborhood elections and eventually to a shopper whose household paid for goods 84 game minutes before the visit.
 
-[First experiments](#27-december-2026) · [Inside Cities II](#28-december-2026) · [Household decisions and elections](#29-december-2026) · [Work and ownership](#30-december-2026) · [Following a payment](#who-got-the-money) · [Food and competing shops](#when-does-food-reach-the-pantry) · [Shop memory](#can-shops-learn-from-an-earlier-market)
+[First experiments](#27-december-2026) · [Inside Cities II](#28-december-2026) · [Household decisions and elections](#29-december-2026) · [Work and ownership](#30-december-2026) · [Following a payment](#who-got-the-money) · [Food and competing shops](#when-does-food-reach-the-pantry) · [Shop memory](#can-shops-learn-from-an-earlier-market) · [Food aid and votes](#who-benefited-from-food-aid)
 
 Dates follow the commits in UTC. Each short code links to the change itself. You can also [browse every commit](https://github.com/ericksoa/political-economy/commits/main/). The [work map](work.md) tracks open questions. Throughout this history, **native** means the game supplied the event. Civic Observer can add rules that transfer game cash. Some experiments run entirely on fictional accounts, even when their results appear inside the game.
 
@@ -121,3 +121,11 @@ We let each manager consult its own earlier results, then reset cash and invento
 In the original menu, shops with memory served **26 meals versus 20** in the third cycle. The smallest household budget still bought five meals, now costing 32 credits instead of 24. A simple rule that restocked each shop to three units also served 26 meals. The model weights stayed fixed. Independent pricing and a shared price each performed better in some settings.
 
 [Study design](studies/2026-12-30-learning.md) · [Interrupted run and amendment](studies/2026-12-30-learning-amendment.md) · [Results and household evidence](studies/2026-12-30-learning-results.md) · [Independent checker](../research/verify_learning.py) · [`96fc0eb`](https://github.com/ericksoa/political-economy/commit/96fc0ebcbd77551e07c7d0ac7dc8c5a60db35bf4)
+
+### Who benefited from food aid?
+
+We added a public treasury, household taxes, targeted and universal food subsidies, and advisory ballots. With normal deliveries in the original setting, the two aid programs each served **24 meals**. The home with the smallest budget got eight meals with targeting and five with universal aid. Each other home lost one meal under targeting. Both plans could spend 32 credits. Targeted aid spent 32 and universal aid spent 24.
+
+The prediction held in three of five normal-supply settings. In the first setting all eight markets gave the same final vote split, even though household outcomes differed. The paused game reproduced the fictional accounts and votes. No city law changed.
+
+[Study and results](studies/2026-12-30-policy-results.md) · [Household records](../research/policy-days.csv) · [Ballots](../research/policy-votes.csv) · [Independent checker](../research/verify_policy.py) · [`c2a97bf`](https://github.com/ericksoa/political-economy/commit/c2a97bfe8aa4d02d16f27042de83dd4633f70a3d)

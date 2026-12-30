@@ -50,7 +50,9 @@ The [food ledger pilot](studies/2026-12-30-food-results.md) for #9 reconciled re
 
 The [adaptive firms pilot](studies/2026-12-30-firms-results.md) added pricing, demand forecasts, wholesale orders and two days of restricted deliveries. Meals served during the cut fell from four to two in each matched run. Rotating menus changed ordering, and changing the rival's quote alone never changed a diagnostic price. Keep all simulated income and spending separate from the native evidence.
 
-The [learning and competition study](studies/2026-12-30-learning-results.md) compared prior records, fresh starts, two inventory targets and shared pricing. Memory improved total meals in all five primary settings, but the lowest-budget household gained none in cycle 3. Next, test a targeted food credit and a price subsidy on equal public budgets. Check the distribution of meals, tax or funding costs and the effect on prices. Include a separate control for the length of the manager's memory prompt.
+The [learning and competition study](studies/2026-12-30-learning-results.md) compared prior records, fresh starts, two inventory targets and shared pricing. Memory improved total meals in all five primary settings, but the lowest-budget household gained none in cycle 3. A separate control for the length of the manager's memory prompt remains open.
+
+The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a targeted food credit and universal subsidy against no intervention and a tax-only control. Targeting shifted meals to the lowest-budget home, with mixed overall results. Next, compare programs with the same realized outlay, isolate response to receipts with matched text and menu controls, and distinguish a nonbinding ballot from a binding electoral decision. Keep welfare, seller receipts and unspent funds separate.
 
 The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 

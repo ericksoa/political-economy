@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Who benefits from food aid?
+
+[Four households and two shops tested two food programs](docs/studies/2026-12-30-policy-results.md) with the same 32-credit public budget. In the main comparison both programs delivered 24 meals. Targeting the lowest-budget home gave it eight meals instead of five. The other three homes each lost one meal. Targeted aid used all 32 credits, while universal aid spent 24.
+
+The result depended on the order of choices and who got first claim on stock. The advisory ballots were sensitive to presentation too. These are model responses in a simulated market. The experiment never taxed a Cities II household.
+
+[Open Food aid in Civic Observer](mod/CivicObserver/README.md#food-aid-and-household-votes) or run `python3 -B research/verify_policy.py --test` to reconstruct [the accounts](research/policy-days.csv) and [ballots](research/policy-votes.csv).
+
 ### Do shops learn from earlier markets?
 
 Giving managers a record of their earlier trades increased meals served from **20 to 26** in the third cycle of the [main comparison](docs/studies/2026-12-30-learning-results.md). The shop shelves opened empty six times without memory and never with it. A simple rule that restocked each shop to three units also served 26 meals.

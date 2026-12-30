@@ -64,6 +64,18 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Food aid and household votes
+
+Start with **Cities II + Decision 8B**, the [lab precautions](#access-lab) and the original disposable save. With autosave off and the city paused, pin a resident and choose **Access lab → Food aid**. The pin opens the interface. No resident's actual account is taxed. The [study](../../docs/studies/2026-12-30-policy.md) runs on fictional budgets inside the observer.
+
+1. Wait for two practice cycles and **Eight paths complete**. A missing, late or invalid answer stops the run. The managers use the same earlier records in each path. The model's weights stay fixed.
+2. Compare **Normal supply** with **Delivery cut**. Each of the four policy buttons shows total meals, meals for Home 1 and aid spent. **No tax** is untreated. **Tax only** raises 32 credits without spending them. **Target** pays up to four per meal for Home 1. **Universal** pays one per meal for any home.
+3. Select a policy. **Paid** is food spending out of pocket after aid, excluding taxes. **Left** is closing cash. A completed meal can cost the household zero. The seller receives the full posted price and unclaimed aid stays in the treasury.
+4. Read each home's preference for next term. **Before** has no current policy result. **Name** supplies the policy name only. **Receipt** adds the home's results. The vote labels none, target and all correspond to no intervention, targeted support and universal support. Tax only is a comparison, not a ballot option. No vote changes the experiment.
+5. The header opens timing. Browsing does not call the model. Close or release to discard the in-memory series. Exit without saving and restore autosave. The local launcher shuts down its service when the game closes.
+
+[Tests/Policy.cmd](Tests/Policy.cmd) compiles the standalone Windows runner without game assemblies. With the verified service running, pass an existing directory free of the three export filenames to run six independent launches of the study logic in one process. See the [results and data guide](../../docs/studies/2026-12-30-policy-results.md) for the exports and offline checks.
+
 ## Learning and competition
 
 Use the **Cities II + Decision 8B** launcher, the original disposable save and [lab precautions](#access-lab). Turn off autosave and keep the city paused. Pin a citizen and choose **Access lab → Learning**. The pin opens the panel. The accounts, four households and two shops are fictional. No native orders are created.
