@@ -19,14 +19,15 @@ namespace CivicObserver
         private bool confirm, showHomes;
         internal uint SampleFrame, RequestFrame;
         internal Society Group;
-        internal bool StartTrace, FollowOrder;
+        internal bool StartTrace, FollowOrder, CheckRefunds;
         internal ReceiptAudit Trace;
         private int home, member;
         private bool follow;
 
         internal void ClearRequest()
         {
-            StartTrace = FollowOrder = receiptDetail = false;
+            StartTrace = FollowOrder = CheckRefunds = receiptDetail = false;
+            ClearRefundView();
             viewedOrder = null;
             receiptIndex = 0;
             StartBuilding = StartNeighborhood = confirm = showHomes = false;
@@ -201,7 +202,8 @@ namespace CivicObserver
             }
             if (Trace != null)
             {
-                if (Trace.Order != null) DrawOrderTrail();
+                if (Trace.Refunds != null) DrawRefunds();
+                else if (Trace.Order != null) DrawOrderTrail();
                 else DrawReceipts(s);
                 return;
             }
@@ -639,15 +641,17 @@ namespace CivicObserver
             var trial = lab.Trial;
             bool canTrace = lab.Buttons && Data.Pinned && trial.Mode == Choice.Unchanged &&
                 !trial.Started && !lab.Holding;
-            Section(822, canTrace ? "READ ONLY" : "HOUSEHOLD   /   CONTROLS");
+            if (!canTrace) Section(822, "HOUSEHOLD   /   CONTROLS");
             if (canTrace)
             {
-                bool order = Click(103, 134, "Follow order", 823);
-                if (Click(245, 169, "Trace payments", 823) || order)
+                bool order = Click(16, 115, "Follow order", 823);
+                bool refunds = Click(137, 128, "Trip outcomes", 823);
+                if (Click(271, 143, "Trace payments", 823) || order || refunds)
                 {
                     ClearRequest();
                     RequestFrame = SampleFrame;
                     FollowOrder = order;
+                    CheckRefunds = refunds;
                     StartTrace = true;
                     return;
                 }
@@ -684,7 +688,7 @@ namespace CivicObserver
                     }
                     if (Click(282, 130, "Neighborhood", 908)) confirm = true;
                     GUI.Label(new Rect(16, 938, 398, 21), BuildingNote ??
-                        "Trace is read only. Neighborhood can transfer money.", small);
+                        "Top row is read only. Neighborhood can transfer money.", small);
                 }
             }
         }

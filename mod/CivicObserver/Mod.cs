@@ -70,11 +70,14 @@ namespace CivicObserver
             if (!Active || system == null || system.World != world || !system.ready ||
                 !system.watch.Pinned || system.reader == null) return;
             var trace = system.audit;
-            if (trace == null || trace.Order == null || trace.Stopping || trace.Complete) return;
+            if (trace == null || (trace.Order == null && trace.Refunds == null) || trace.Stopping || trace.Complete) return;
             try
             {
                 var simulation = world.GetExistingSystemManaged<SimulationSystem>();
-                if (simulation != null)
+                if (simulation == null) return;
+                if (trace.Refunds != null && phase == "Sim")
+                    trace.SimStep(system.EntityManager, system.reader, simulation.frameIndex);
+                if (trace.Order != null)
                     trace.Order.Sample(system.EntityManager, system.reader, simulation.frameIndex, phase);
             }
             catch (System.Exception ex)
@@ -325,13 +328,14 @@ namespace CivicObserver
             {
                 panel.StartTrace = false;
                 bool followOrder = panel.FollowOrder;
-                panel.FollowOrder = false;
+                bool refunds = panel.CheckRefunds;
+                panel.FollowOrder = panel.CheckRefunds = false;
                 var lab = purchases.Lab;
                 if (audit == null && society == null && watch.Pinned && simulation.selectedSpeed == 0 &&
                     panel.RequestFrame == frame && lab.Buttons && !lab.Holding &&
                     lab.Trial.Mode == Choice.Unchanged && !lab.Trial.Started)
                 {
-                    audit = ReceiptAudit.Begin(EntityManager, reader, person, frame, followOrder);
+                    audit = ReceiptAudit.Begin(EntityManager, reader, person, frame, followOrder, refunds);
                     if (audit == null) panel.BuildingNote = "No stable household and lease for this pin.";
                     else
                     {

@@ -67,6 +67,7 @@ namespace CivicObserver
         internal uint Frame { get { return clock.Frame; } }
         internal bool Complete, Stopping;
         internal OrderTrail Order;
+        internal RefundAudit Refunds;
         internal string Status;
 
         private static bool Linked(EntityManager em, ResidentReader reader, Entity family, Entity site)
@@ -76,7 +77,7 @@ namespace CivicObserver
                 em.HasComponent<Household>(family) && em.HasBuffer<HouseholdCitizen>(family);
         }
 
-        internal static ReceiptAudit Begin(EntityManager em, ResidentReader reader, Entity pin, uint frame, bool followOrder = false)
+        internal static ReceiptAudit Begin(EntityManager em, ResidentReader reader, Entity pin, uint frame, bool followOrder = false, bool refunds = false)
         {
             Entity origin = reader.Family(pin);
             if (origin == Entity.Null || !em.HasComponent<Lease>(origin)) return null;
@@ -112,7 +113,13 @@ namespace CivicObserver
                 if (site != building && added > 0) break;
             }
             audit.Active = audit.Homes;
-            if (followOrder)
+            if (refunds)
+            {
+                audit.Refunds = new RefundAudit();
+                foreach (var h in audit.homes) audit.Refunds.Enroll(h.Family, h.Roster);
+                audit.Status = "Paused / six hours of requests, three hours of follow-up";
+            }
+            else if (followOrder)
             {
                 audit.Order = new OrderTrail(reader, pin, origin, audit.homes[0].Roster, frame);
                 audit.Status = "Paused / resume for the first request";
@@ -184,6 +191,7 @@ namespace CivicObserver
 
         private void Retire(Home h)
         {
+            if (Refunds != null && !h.Lost) Refunds.Retire(homes.IndexOf(h), Frame);
             if (!h.Lost) { h.Lost = true; Active--; Rejected++; }
             h.Sample = null;
             foreach (var r in Rows)
@@ -266,7 +274,7 @@ namespace CivicObserver
                 if (debit > 0) UnlinkedDebit += debit.Value;
                 return;
             }
-            if (Rows.Count >= Capacity) { Dropped++; return; }
+            if (Refunds == null && Rows.Count >= Capacity) { Dropped++; return; }
             Entity target = h.Probe.Destination;
             Entity actor = h.Probe.Source;
             Resource item = h.Probe.Item;
@@ -309,6 +317,11 @@ namespace CivicObserver
                 Price = PriceNote(world, em, item),
                 Follow = target == Entity.Null ? "No valid destination" : "Tracking original target"
             };
+            if (Refunds != null)
+            {
+                Refunds.Pair(r, after);
+                return;
+            }
             if (!r.Gap)
             {
                 r.TargetCash = Change(before.Money, after.Money);
@@ -335,6 +348,12 @@ namespace CivicObserver
             Rows.Add(r);
         }
 
+        internal void SimStep(EntityManager em, ResidentReader reader, uint frame)
+        {
+            if (Refunds != null && !Complete && !Stopping)
+                Refunds.Sample(em, reader, frame, "Sim", clock.Collecting);
+        }
+
         internal void Step(World world, ResidentReader reader, uint frame, bool before)
         {
             if (Complete || Stopping) return;
@@ -347,6 +366,7 @@ namespace CivicObserver
             }
             var em = world.EntityManager;
             if (Order != null) Order.Sample(em, reader, frame, before ? "Pre" : "After");
+            if (Refunds != null) Refunds.Sample(em, reader, frame, before ? "Pre" : "After", collecting);
             if (before)
             {
                 batch.Clear();
@@ -354,7 +374,7 @@ namespace CivicObserver
                 {
                     if (h.Lost) continue;
                     if (!Stable(em, reader, h)) { Retire(h); continue; }
-                    if (!collecting) continue;
+                    if (!collecting && Refunds == null) continue;
                     h.Probe.Before(world, em, reader, h.Anchor, frame, false);
                     h.Sample = h.Probe.Pending;
                     if (h.Sample == null) { Retire(h); continue; }
@@ -367,7 +387,7 @@ namespace CivicObserver
                 }
                 if (Complete) return;
                 Purchase.MarkShared(batch);
-                Follow(em, reader, frame, true);
+                if (Refunds == null) Follow(em, reader, frame, true);
                 return;
             }
             for (int i = 0; i < homes.Count; ++i)
@@ -381,6 +401,14 @@ namespace CivicObserver
                 h.Sample = null;
             }
             if (Complete) return;
+            if (Refunds != null)
+            {
+                Complete = !clock.Collecting && Refunds.Finished;
+                Status = Complete ? "Complete / first request per home" :
+                    clock.Collecting ? "Watching first requests / six game hours" :
+                    "Enrollment closed / finishing three-hour windows";
+                return;
+            }
             Follow(em, reader, frame, false);
             if (Order != null)
             {

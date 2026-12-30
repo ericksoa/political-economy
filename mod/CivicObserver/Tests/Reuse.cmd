@@ -3,7 +3,7 @@ setlocal EnableExtensions DisableDelayedExpansion
 pushd "%~dp0.." || exit /b 2
 if not exist "out\" mkdir out
 "%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /noconfig /nologo /langversion:5 /warnaserror+ /r:System.dll /r:System.Core.dll /r:System.Xml.dll /r:System.Runtime.Serialization.dll /target:exe /main:CivicObserver.Reuse /out:out\Reuse.exe ^
- Observation.cs Purchase.cs Choice.cs Decision.cs CivicPriorities.cs HouseholdMind.cs LocalModel.cs DecisionClient.cs AdvanceChoice.cs Council.cs CouncilChecks.cs SharedSellerChecks.cs BalancedTransfer.cs TransferChecks.cs NeighborhoodRules.cs NeighborhoodChecks.cs LaborBook.cs LaborBookChecks.cs CapitalAccount.cs CapitalAccountChecks.cs DecisionClientChecks.cs ReceiptWindow.cs ReceiptWindowChecks.cs ReceiptRules.cs ReceiptRuleChecks.cs Checks.cs Tests\Reuse.cs
+ Observation.cs Purchase.cs Choice.cs Decision.cs CivicPriorities.cs HouseholdMind.cs LocalModel.cs DecisionClient.cs AdvanceChoice.cs Council.cs CouncilChecks.cs SharedSellerChecks.cs BalancedTransfer.cs TransferChecks.cs NeighborhoodRules.cs NeighborhoodChecks.cs LaborBook.cs LaborBookChecks.cs CapitalAccount.cs CapitalAccountChecks.cs DecisionClientChecks.cs ReceiptWindow.cs ReceiptWindowChecks.cs ReceiptRules.cs ReceiptRuleChecks.cs ReverseFlows.cs ReverseFlowsChecks.cs Checks.cs Tests\Reuse.cs
 if errorlevel 1 exit /b 1
 out\Reuse.exe %*
 exit /b %ERRORLEVEL%

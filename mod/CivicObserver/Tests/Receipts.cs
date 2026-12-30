@@ -96,7 +96,7 @@ namespace Game.Citizens
     public struct HouseholdCitizen { public Entity m_Citizen; }
     public struct Worker { public Entity m_Workplace; public int m_Shift; }
     public struct Student { public Entity m_School; }
-    public enum Purpose { Shopping, GoingHome, PathFailed }
+    public enum Purpose { None = 0, Shopping = 1, GoingHome, PathFailed }
     public struct Arrived { }
     public struct TripNeeded { public Entity m_TargetAgent; public Purpose m_Purpose; public Resource m_Resource; }
     public struct TravelPurpose { public Purpose m_Purpose; public Resource m_Resource; }
@@ -117,6 +117,7 @@ namespace Game.Companies
 namespace Game.Pathfind
 {
     public enum PathFlags { Pending = 1, Failed = 2, Obsolete = 4 }
+    public struct PathOwner { public PathFlags m_State; }
     public struct PathInformation { public Entity m_Destination; public PathFlags m_State; }
 }
 namespace Game.Prefabs
@@ -203,6 +204,20 @@ namespace CivicObserver
                 (receiptIndex != index || !GUI.Labels.Contains(Trace.Rows[index].Holder))))
                 throw new Exception("Wrong receipt view");
         }
+
+        internal void Trips(int index, int x = 0, int y = 0)
+        {
+            GUI.Labels.Clear();
+            Event.current.mousePosition = new Vector2 { x = x, y = y };
+            DrawRefunds();
+            Event.current.mousePosition = new Vector2();
+            GUI.Labels.Clear();
+            DrawRefunds();
+            if (viewedRefunds != Trace.Refunds || refundDetail != (index >= 0) ||
+                (index >= 0 && (refundIndex != index || !GUI.Labels.Contains(Trace.Refunds.Cases[index].Person) ||
+                !GUI.Labels.Contains("Unverified"))) || (index < 0 && !GUI.Labels.Contains("Outcome")))
+                throw new Exception("Trip panel lost selection, list or evidence qualification");
+        }
     }
 
     internal static class ResidentSystem
@@ -256,7 +271,7 @@ namespace CivicObserver
             Balance(family, 100);
         }
 
-        private Receipts(bool order = false)
+        private Receipts(bool order = false, bool refunds = false)
         {
             reader = new ResidentReader(world.EntityManager, null);
             var site = new Entity(6);
@@ -266,7 +281,7 @@ namespace CivicObserver
                 new Renter { m_Renter = neighbor } });
             seller.Put(new ResourceSeller());
             Balance(seller, 0, 5);
-            audit = ReceiptAudit.Begin(world.EntityManager, reader, pin, 0, order);
+            audit = ReceiptAudit.Begin(world.EntityManager, reader, pin, 0, order, refunds);
             Check(audit != null && audit.Homes == 2, "Duplicate renter entered cohort");
         }
 
@@ -508,8 +523,228 @@ namespace CivicObserver
                 "Fresh request silently joined to first one");
         }
 
+        private void Sim(uint tick)
+        {
+            audit.SimStep(world.EntityManager, reader, tick);
+        }
+
+        private RefundCase Checkout()
+        {
+            Open();
+            Step(delegate { Pay(); Balance(seller, 10, 3); });
+            pin.Remove<ResourceBuyer>();
+            var trip = audit.Refunds.Cases[0];
+            Check(trip.Seat == 1 && trip.Debit == 10 && !trip.Done, "Original checkout lost");
+            return trip;
+        }
+
+        private void Shopping()
+        {
+            pin.Put(new TravelPurpose { m_Purpose = Purpose.Shopping, m_Resource = Resource.Food });
+        }
+
+        private string TripReplay(bool display)
+        {
+            var panel = new ObserverPanel { Trace = audit };
+            var samples = world.EntityManager.Samples = new List<string>();
+            var trips = audit.Refunds;
+            if (display) panel.Trips(-1);
+            other.Put(new ResourceBuyer { m_Payer = neighbor, m_ResourceNeeded = Resource.Food, m_AmountNeeded = 1 });
+            var trip = Checkout();
+            if (display) panel.Trips(0, 30, 245);
+            pin.Put(new[] { new TripNeeded { m_TargetAgent = seller, m_Purpose = Purpose.Shopping, m_Resource = Resource.Food } });
+            Shopping();
+            Sim(17);
+            Check(trip.Trip.Contains("Queue 17") && trip.Trip.Contains("shopping 17") &&
+                trip.Trip.Contains("cleared request 17") && !trip.Failed && !trip.Done,
+                "Cleared request ended ongoing shopping");
+            if (display) panel.Trips(1, 350, 195);
+            pin.Remove<TripNeeded[]>();
+            pin.Put(new TravelPurpose { m_Purpose = Purpose.PathFailed });
+            Sim(18);
+            Check(trips.Failures == 1 && trip.Failure.Contains("18") && trip.Failure.Contains("after debit") &&
+                trips.Full == 0 && !trip.Visited, "Path failure lost or counted as a return");
+            if (display) panel.Trips(0, 155, 195);
+            Balance(home, 100);
+            Balance(seller, 0, 5);
+            Sim(19);
+            if (display) panel.Trips(-1, 35, 195);
+            Sim(20);
+            Check(trips.Cases.Count == 2 && trips.Full == 1 && trips.Partial == 0 && trips.UnknownCash == 1 &&
+                trip.Candidate.Contains("10 at 19") && trip.Candidate.Contains("stock +2") &&
+                trip.Evidence.Contains("unlinked") && trips.Ticks == 4 && trips.Gaps == 0 &&
+                audit.TotalDebit == 10 && audit.Paired == 1 && !audit.Stopping, "Delayed return evidence changed");
+            foreach (var c in trips.Cases)
+                samples.Add(string.Join("/", c.Seat, c.Request, c.Trip, c.Path, c.Failure, c.Visit, c.End,
+                    c.Cash, c.Stock, c.Coverage, c.Credits, c.Candidate, c.Evidence, c.Full, c.Partial));
+            if (display)
+            {
+                panel.Trips(1, 30, 290);
+                var next = new Receipts(refunds: true);
+                panel.Trace = next.audit;
+                panel.Trips(-1);
+                panel.Trips(-1, 350, 60);
+                next.Open();
+                next.Sim(1);
+                next.Step(next.Pay);
+                Check(next.audit.Stopping && next.audit.Refunds.Ticks == 0 && next.audit.Paired == 0 &&
+                    next.audit.Refunds.Cases.Count == 0 && !audit.Stopping, "Stop affected wrong trace or kept sampling");
+            }
+            return string.Join("|", samples);
+        }
+
+        private void ExitAndIncome()
+        {
+            var trip = Checkout();
+            Shopping();
+            Sim(17);
+            pin.Put(new TravelPurpose { m_Purpose = Purpose.GoingHome });
+            Balance(home, 100);
+            Sim(18);
+            Balance(seller, 0, 3);
+            Sim(19);
+            Check(!trip.Failed && !trip.Visited && trip.Result == "Exit / no visit" && trip.Observable &&
+                trip.Credits.Contains("Home rises 10") && trip.Full == 0 && trip.Partial == 0,
+                "Exit implied failure or unrelated income paired with a later seller loss");
+        }
+
+        private void ShopVisit()
+        {
+            var shop = new Entity(7);
+            shop.Put(new Building());
+            shop.Put(new[] { new Renter { m_Renter = seller } });
+            seller.Put(new PropertyRenter { m_Property = shop });
+            seller.Put(new CompanyData());
+            var trip = Checkout();
+            pin.Put(new CurrentBuilding { m_CurrentBuilding = shop });
+            pin.Put(new Arrived());
+            world.EntityManager.ArrivedEnabled = true;
+            pin.Put(new TravelPurpose { m_Purpose = Purpose.Shopping, m_Resource = Resource.NoResource });
+            Sim(17);
+            Check(!trip.Visited, "Unrelated item credited as visit");
+            Shopping();
+            world.EntityManager.ArrivedEnabled = false;
+            Sim(18);
+            Check(!trip.Visited, "Disabled marker credited as arrival");
+            world.EntityManager.ArrivedEnabled = true;
+            Sim(19);
+            Check(audit.Refunds.Visits == 1 && trip.Visit.Contains("19") && !trip.Failed && trip.Full == 0,
+                "Matching visit to leased site missed");
+        }
+
+        private void AvatarFailure()
+        {
+            var trip = Checkout();
+            Shopping();
+            var avatar = new Entity(8);
+            pin.Put(new CurrentTransport { m_CurrentTransport = avatar });
+            avatar.Put(new PathOwner { m_State = PathFlags.Failed });
+            avatar.Put(new Game.Creatures.Resident { m_Citizen = other });
+            Sim(17);
+            Check(!trip.Failed, "Wrong traveler's path flag credited");
+            avatar.Put(new Game.Creatures.Resident { m_Citizen = pin });
+            Sim(18);
+            Balance(home, 94);
+            Balance(seller, 6, 3);
+            Sim(19);
+            Check(trip.Failed && trip.Failure.Contains("18") && trip.Partial == 1 && trip.Full == 0 &&
+                trip.Candidate.Contains("4 at 19"), "Linked path failure or partial pair lost");
+        }
+
+        private void MissingOrZero(int? cash)
+        {
+            var trip = Checkout();
+            Balance(home, 100);
+            Balance(seller, cash, 3);
+            Sim(17);
+            Check(trip.Observable == cash.HasValue && trip.Full == (cash.HasValue ? 1 : 0) &&
+                audit.Refunds.UnknownCash == (cash.HasValue ? 0 : 1), "Missing seller entry treated as zero");
+            Balance(seller, 0, 3);
+            Sim(18);
+            Check(trip.Full == (cash.HasValue ? 1 : 0), "Restored account bridged missing cash");
+        }
+
+        private void RouteEvidence()
+        {
+            Open();
+            pin.Put(new PathInformation { m_State = PathFlags.Failed, m_Destination = seller });
+            Sim(1);
+            pin.Remove<ResourceBuyer>();
+            Sim(2);
+            var t = audit.Refunds.Cases[0];
+            Check(t.Failed && !t.Debit.HasValue && !t.Observable && !t.Visited && t.Full == 0,
+                "Path failure without a debit became a refund observation");
+
+            var switched = new Receipts(refunds: true);
+            switched.Open();
+            switched.Sim(1);
+            var replacement = new Entity(8);
+            replacement.Put(new ResourceSeller());
+            switched.pin.Put(new PathInformation { m_Destination = replacement });
+            switched.Sim(2);
+            Check(switched.audit.Refunds.Switched == 1 && switched.audit.Refunds.Failures == 0,
+                "Route change missed or called a failure");
+
+            var end = new Receipts(refunds: true);
+            var order = end.Checkout();
+            end.Shopping();
+            end.Sim(17);
+            end.pin.Put(new CurrentBuilding { m_CurrentBuilding = end.seller });
+            end.pin.Put(new TravelPurpose { m_Purpose = Purpose.GoingHome });
+            end.Sim(18);
+            Check(!order.Visited && order.Result == "Exit / no visit", "Unrelated arrival became a visit");
+        }
+
+        private void TripLimits()
+        {
+            var trip = Checkout();
+            Sim(17);
+            Open();
+            Balance(home, 100);
+            Balance(seller, 0, 5);
+            Sim(18);
+            Sim(19);
+            Check(trip.Truncated && trip.Full == 0 && audit.Refunds.Cases.Count == 1,
+                "Second identical request joined the first cash window");
+            var replaced = new Receipts(refunds: true);
+            replaced.Open();
+            replaced.Sim(1);
+            replaced.pin.Put(new ResourceBuyer { m_Payer = replaced.home, m_ResourceNeeded = Resource.Food, m_AmountNeeded = 3 });
+            replaced.Sim(2);
+            Check(replaced.audit.Refunds.Truncated == 1 && replaced.audit.Refunds.Cases[0].Debit == null,
+                "Changed quantity accepted on first request");
+            var loss = new Receipts(refunds: true);
+            var interrupted = loss.Checkout();
+            loss.home.Put(new HouseholdCitizen[0]);
+            loss.Step();
+            Check(interrupted.Truncated && loss.audit.Rejected == 1, "Roster loss left trip open");
+            var timed = new Receipts(refunds: true);
+            timed.Open();
+            timed.Sim(15);
+            var watched = timed.Checkout();
+            const uint end = 16 + RefundCase.Window;
+            for (uint t = 16; t < end; ++t) timed.Sim(t);
+            Check(!watched.Done, "Cash deadline counted from request instead of debit");
+            timed.Sim(end);
+            Balance(timed.home, 100);
+            Balance(timed.seller, 0, 5);
+            timed.Sim(end + 1);
+            Check(watched.Done && !watched.Truncated && watched.Full == 0 && timed.audit.Refunds.Finished &&
+                timed.audit.Refunds.Gaps == 0, "Window failed to close at deadline");
+        }
+
         private static void Main()
         {
+            Check(new Receipts(refunds: true).TripReplay(false) == new Receipts(refunds: true).TripReplay(true),
+                "Browsing changed trip samples or outcomes");
+            new Receipts(refunds: true).ExitAndIncome();
+            new Receipts(refunds: true).ShopVisit();
+            new Receipts(refunds: true).AvatarFailure();
+            new Receipts(refunds: true).MissingOrZero(null);
+            new Receipts(refunds: true).MissingOrZero(0);
+            new Receipts(refunds: true).TripLimits();
+            new Receipts(refunds: true).RouteEvidence();
+            Console.WriteLine("Trips passed: failure, visit, exit, unlinked full and partial movements, income, missing vs zero, replacement, roster, deadline, browsing and stop.");
             new Receipts().CheckBalances();
             new Receipts(true).Follow(false);
             new Receipts(true).Follow(true);

@@ -401,6 +401,7 @@ internal static class Checks
         SharedSellerChecks.Run(Check);
         ReceiptWindowChecks.Run(Check);
         ReceiptRuleChecks.Run(Check);
+        ReverseFlowsChecks.Run(Check);
         TransferChecks.Run(Check);
         LaborBookChecks.Run(Check);
         CapitalAccountChecks.Run(Check);
