@@ -78,14 +78,14 @@ namespace CivicObserver
             }
         }
 
-        internal static string Payload(string prompt, Question q)
+        internal static string Payload(string prompt, Question q, int rotation = 0)
         {
             if (string.IsNullOrWhiteSpace(prompt) || prompt.Length > Limit) throw new InvalidDataException();
             string state = prompt.Replace("Give your main reason in 5 to 10 words. Then choose", "Choose")
                 .Replace(" Give a reason in 5 to 10 words.", "").Replace(" Give a short reason.", "");
             // Keep the meaning of each label in the snapshot, including paired presentation probes.
             var criteria = new Dictionary<string, string>();
-            foreach (string label in LocalModel.Options(q))
+            foreach (string label in LocalModel.Menu(q, rotation))
                 criteria.Add(label, "Choose " + label + " as described in the state.");
             var query = new Query { type = "choice", criteria = criteria,
                 instructions = "Which option would the decision maker in this state choose?" };
@@ -153,12 +153,12 @@ namespace CivicObserver
                 Output = reply.usage == null ? -1 : Tokens(reply.usage.output_tokens) };
         }
 
-        internal static ModelAnswer Ask(string prompt, Question q)
+        internal static ModelAnswer Ask(string prompt, Question q, int rotation = 0)
         {
             var watch = Stopwatch.StartNew();
             try
             {
-                byte[] body = Encoding.UTF8.GetBytes(Payload(prompt, q));
+                byte[] body = Encoding.UTF8.GetBytes(Payload(prompt, q, rotation));
                 var request = (HttpWebRequest)WebRequest.Create(Endpoint);
                 request.Proxy = null;
                 request.AllowAutoRedirect = false;

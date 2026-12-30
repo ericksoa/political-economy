@@ -29,6 +29,7 @@ namespace CivicObserver
         internal void ClearRequest()
         {
             ClearRecovery();
+            ClearFirms();
             StartTrace = FollowOrder = CheckRefunds = receiptDetail = false;
             ClearRefundView();
             ClearAccessView();
@@ -159,7 +160,7 @@ namespace CivicObserver
                 GUI.Label(new Rect(155, 6, Width - 175, 29), Status ?? "Select a citizen", small);
             else
             {
-                string mode = Recovery != null ? "Recovery" : Trace != null ? "Trace" : Group != null ? (Group.Model == DecisionClient.Model ? "Decision 8B" : "Society") :
+                string mode = Firms != null ? "Firms" : Recovery != null ? "Recovery" : Trace != null ? "Trace" : Group != null ? (Group.Model == DecisionClient.Model ? "Decision 8B" : "Society") :
                     Purchases.Lab.Session != null && !Purchases.Lab.Session.Finished ? "Nemotron" :
                     Data.Pinned ? "Pinned" : "Selected";
                 if (Data.Pinned)
@@ -205,6 +206,11 @@ namespace CivicObserver
                     "Percentiles use up to 4,096 recent Unity frame samples and 512 calls. " +
                     "Speed changes reset frame statistics. Call times exclude the queue. " +
                     "These counts include plans that may never be used. Check the action and payment separately.", prose);
+                return;
+            }
+            if (Firms != null)
+            {
+                DrawFirms();
                 return;
             }
             if (Recovery != null)
@@ -669,10 +675,17 @@ namespace CivicObserver
             Section(540, "ACCESS EXPERIMENT   /   DISPOSABLE LAB ONLY");
             GUI.Label(new Rect(16, 575, 398, 35), "Shopping experiments", title);
             GUI.Label(new Rect(16, 620, 398, 198),
-                "Watch the first matched local debit and queued shopping trip in the two buildings. Unchanged observes the game.\n\n" +
-                "Route control and Deny once can refresh one cached route. Deny once removes all ends of one search. The game may retry.\n\n" +
-                "Supplies and Food ledger screen 384 homes and deny one later trip for the same item and shop. Food adds fictional rations and credits. Keep autosave off. Exit without saving.", prose);
-            if (Click(16, 398, "Recovery replay  /  Decision 8B  /  no city edits", 807))
+                "Firms compares a supply shock. Recovery replays a failed trip. Both use local AI and fictional accounts.\n\n" +
+                "Unchanged watches a trip. Route control can refresh it. Deny once removes all ends of one search.\n\n" +
+                "Supplies and Food ledger deny one later trip for the same item and shop. Keep autosave off. Exit without saving.", prose);
+            if (Click(211, 203, "Firms  /  Decision 8B", 807))
+            {
+                ClearRequest();
+                StartFirms = true;
+                RequestFrame = SampleFrame;
+                return;
+            }
+            if (Click(16, 187, "Recovery  /  Decision 8B", 807))
             {
                 ClearRequest();
                 StartRecovery = true;

@@ -1,0 +1,256 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Query = CivicObserver.LocalModel.Question;
+
+namespace CivicObserver
+{
+    internal sealed class FirmRequest
+    {
+        internal readonly int Day, Actor, Rotation;
+        internal readonly string Stage, Prompt;
+        internal readonly Query Question;
+        internal string Pick;
+        internal int Call;
+
+        internal FirmRequest(int day, string stage, int actor, int rotation, Query q, string state,
+            params string[] descriptions)
+        {
+            Day = day;
+            Actor = actor;
+            Stage = stage;
+            Rotation = rotation;
+            Question = q;
+            string[] labels = LocalModel.Options(q);
+            if (descriptions.Length != labels.Length) throw new ArgumentException("Missing action terms");
+            Prompt = "Day " + day + " of 8. " + state + " Choose one action.";
+            foreach (string label in LocalModel.Menu(q, rotation))
+                Prompt += " " + label + " " + descriptions[Array.IndexOf(labels, label)] + ".";
+        }
+
+        internal string Key { get { return Stage + "|" + Actor + "|" + Question + "|" + Prompt; } }
+        internal ModelAnswer Ask() { return DecisionClient.Ask(Prompt, Question, Rotation); }
+    }
+
+    internal sealed class FirmDay
+    {
+        internal sealed class Store
+        {
+            internal int Price, Forecast, Ordered, Received, Opening, Stock, Sold, Wanted, Cash, Revenue;
+        }
+        internal sealed class Home
+        {
+            internal string First, Retry = "-", Seller = "none";
+            internal int Spent, Ate, Cash;
+        }
+        internal readonly Store[] Shops = { new Store(), new Store() };
+        internal readonly Home[] Homes = { new Home(), new Home(), new Home(), new Home() };
+        internal int Day, Cap, Warehouse, Wholesale;
+        internal int Sales { get { return Shops[0].Sold + Shops[1].Sold; } }
+        internal int Revenue { get { return Shops[0].Revenue + Shops[1].Revenue; } }
+        internal int Arrivals { get { return Shops[0].Received + Shops[1].Received; } }
+        internal string Paid
+        {
+            get { return Sales == 0 ? "no sales" :
+                (Revenue / (double)Sales).ToString("0.00", CultureInfo.InvariantCulture); }
+        }
+    }
+
+    // Two independent shops. Only the loading dock knows the supply schedule.
+    // Each yield is an information boundary, before the next economic action.
+    internal sealed class FirmMarket
+    {
+        internal const int Days = 8;
+        private const int Dock = 2, Cost = 3;
+        private readonly int rotation;
+        internal readonly bool Shock;
+        internal readonly FoodLedger Book = new FoodLedger(new[] { 12, 12, 0 }, new[] { 2, 2, 28 }, 32, 40, 48, 56);
+        internal readonly List<FirmDay> History = new List<FirmDay>();
+        private readonly int[] missed = new int[4];
+
+        internal FirmMarket(bool shock, int menu)
+        {
+            Shock = shock;
+            rotation = menu;
+        }
+
+        private void Post(bool posted)
+        {
+            if (!posted || !Book.Audit()) throw new InvalidOperationException("Unbalanced market event");
+        }
+
+        // A capacity is a ceiling. Unfilled orders expire, and nothing is
+        // charged until a ration changes hands. Alternate the first shop.
+        private void Receive(FirmDay day, FirmDay last)
+        {
+            int[] target = new int[2];
+            for (int i = 0; i < 2; ++i)
+            {
+                day.Shops[i].Opening = Book.Stock(i);
+                target[i] = last == null ? 0 : last.Shops[i].Ordered;
+            }
+            int next = day.Day % 2;
+            for (int slot = 0; slot < day.Cap; ++slot)
+            {
+                if (target[next] == 0) next = 1 - next;
+                if (target[next] == 0) break;
+                Post(Book.Restock("load." + day.Day + "." + slot, Dock, next, 1, Cost));
+                day.Shops[next].Received++;
+                target[next]--;
+                next = 1 - next;
+            }
+        }
+
+        internal FirmRequest Price(FirmDay day, FirmDay last, int i, int available, int cash)
+        {
+            string state = "Run a food shop competing for four households, each buying at most one ration daily. " +
+                "Earn profit and avoid unsold stock. Replacement cost is 3. You have " + available +
+                " rations and " + cash + " credits. ";
+            if (last == null) state += "No sales history. The two stores sell identical goods.";
+            else
+            {
+                var own = last.Shops[i];
+                state += "Yesterday you priced at " + own.Price + ", received " + own.Wanted +
+                    " first choices and sold " + own.Sold + ". Your rival quoted " + last.Shops[1-i].Price +
+                    ". You expected demand of " + own.Forecast + " for today. You ordered " + own.Ordered +
+                    " and received " + day.Shops[i].Received + " today. No visibility into the rival's new price.";
+            }
+            return new FirmRequest(day.Day, "price", i, rotation, Query.FirmPrice, state,
+                "posts 4 credits per ration", "posts 6 credits per ration", "posts 8 credits per ration");
+        }
+
+        private string Offer(FirmDay day, int shop)
+        {
+            return "buys one ration at " + day.Shops[shop].Price + " credits with " + Book.Stock(shop) + " on hand";
+        }
+
+        private FirmRequest Shop(FirmDay day, int home, bool retry)
+        {
+            bool north = Book.Stock(0) > 0 && Book.Cash(home) >= day.Shops[0].Price;
+            bool south = Book.Stock(1) > 0 && Book.Cash(home) >= day.Shops[1].Price;
+            if (!north && !south) return null;
+            string state = "Your household needs one meal today. You have " + Book.Cash(home) +
+                " credits, no food and no further income for " + (9 - day.Day) +
+                " days including today. Prior missed meals " + missed[home] + ". " +
+                (retry ? "Your first store sold out. You paid nothing. " : "Other shoppers compete for stock. ") +
+                "A ration from either store covers today's meal. Budget for later days.";
+            string stage = retry ? "retry" : "shop";
+            const string wait = "saves cash and misses today's meal";
+            return north && south ?
+                new FirmRequest(day.Day, stage, home, rotation, Query.BothStores, state, Offer(day, 0), Offer(day, 1), wait) :
+                new FirmRequest(day.Day, stage, home, rotation, north ? Query.NorthOnly : Query.SouthOnly, state,
+                    Offer(day, north ? 0 : 1), wait);
+        }
+
+        private string Constraint()
+        {
+            return Book.Stock(0) + Book.Stock(1) == 0 ? "empty" : "budget";
+        }
+
+        private bool Sell(FirmDay day, int home, string choice)
+        {
+            if (choice != "north" && choice != "south") return true;
+            int shop = choice == "north" ? 0 : 1;
+            if (Book.Stock(shop) == 0) return false;
+            var h = day.Homes[home];
+            var s = day.Shops[shop];
+            string id = day.Day + "." + home;
+            Post(Book.Reserve(id + ".reserve", id, home, 1, s.Price, shop));
+            Post(Book.Dispatch(id + ".dispatch", id));
+            Post(Book.Deliver(id + ".deliver", id, 1));
+            h.Seller = choice;
+            h.Spent = s.Price;
+            s.Sold++;
+            s.Revenue += s.Price;
+            return true;
+        }
+
+        private string Trading(FirmDay day, int shop)
+        {
+            var s = day.Shops[shop];
+            return "You run a food shop competing for four shoppers a day. Today you priced at " + s.Price +
+                ", your rival at " + day.Shops[1-shop].Price + ". You had " + s.Wanted +
+                " first choices, sold " + s.Sold + " and have " + s.Stock + " left. Cash " + s.Cash +
+                ". Today's shipment was " + s.Received + ".";
+        }
+
+        internal IEnumerable<FirmRequest> Run()
+        {
+            FirmDay last = null;
+            for (int t = 1; t <= Days; t++)
+            {
+                var day = new FirmDay { Day = t, Cap = t == 1 ? 0 : Shock && (t == 4 || t == 5) ? 1 : 4 };
+                Receive(day, last);
+                for (int i = 0; i < 2; ++i)
+                {
+                    var price = Price(day, last, i, Book.Stock(i), Book.Till(i));
+                    yield return price;
+                    day.Shops[i].Price = price.Pick == "four" ? 4 : price.Pick == "six" ? 6 : 8;
+                }
+                // Poll against the same shelf. Clear first choices before any retry.
+                for (int h = 0; h < 4; ++h)
+                {
+                    var ask = Shop(day, h, false);
+                    if (ask != null) yield return ask;
+                    var choice = ask == null ? Constraint() : ask.Pick;
+                    day.Homes[h].First = choice;
+                    if (choice == "north" || choice == "south") day.Shops[choice == "north" ? 0 : 1].Wanted++;
+                }
+                var retry = new List<int>();
+                for (int k = 0; k < 4; ++k)
+                {
+                    int h = (t - 1 + k) % 4;
+                    if (!Sell(day, h, day.Homes[h].First)) retry.Add(h);
+                }
+                foreach (int h in retry)
+                {
+                    var ask = Shop(day, h, true);
+                    if (ask != null) yield return ask;
+                    var choice = ask == null ? Constraint() : ask.Pick;
+                    day.Homes[h].Retry = choice;
+                    if (!Sell(day, h, choice)) throw new InvalidOperationException("Stale retry");
+                }
+                for (int h = 0; h < 4; ++h)
+                {
+                    var buyer = day.Homes[h];
+                    buyer.Cash = Book.Cash(h);
+                    buyer.Ate = Book.Pantry(h);
+                    Post(Book.Eat("meal." + t + "." + h, h, 1));
+                    missed[h] += 1 - buyer.Ate;
+                }
+                for (int i = 0; i < 2; ++i)
+                {
+                    var shop = day.Shops[i];
+                    shop.Stock = Book.Stock(i);
+                    shop.Cash = Book.Till(i);
+                    if (t == Days) continue;
+                    var forecast = new FirmRequest(t, "forecast", i, rotation, Query.Demand,
+                        Trading(day, i) + " Forecast tomorrow's first choices at your store for your order.",
+                        "expects one or fewer", "expects two", "expects three or more");
+                    yield return forecast;
+                    shop.Forecast = forecast.Pick == "one" ? 1 : forecast.Pick == "two" ? 2 : 3;
+                    int max = Math.Min(4, Math.Min(shop.Cash / Cost, 6 - shop.Stock));
+                    if (max == 0) continue;
+                    string state = Trading(day, i) + " Your demand forecast is " + shop.Forecast +
+                        " for tomorrow. Each incoming ration costs 3 credits. Unsold stock carries over but has no final value. " +
+                        "Maximize profit. You compete for deliveries. Only delivered units are paid for.";
+                    string standard = "orders " + Math.Min(2, max) + " for tomorrow";
+                    var order = max > 2 ?
+                        new FirmRequest(t, "order", i, rotation, Query.Restock, state, "orders nothing", standard,
+                            "orders " + max + " for tomorrow") :
+                        new FirmRequest(t, "order", i, rotation, Query.SmallRestock, state, "orders nothing", standard);
+                    yield return order;
+                    shop.Ordered = order.Pick == "none" ? 0 : order.Pick == "regular" ? Math.Min(2, max) : max;
+                }
+                day.Warehouse = Book.Stock(Dock);
+                day.Wholesale = Book.Till(Dock);
+                if (!Book.Audit() || Book.Escrow != 0 || Book.Reserved != 0 || Book.Transit != 0 ||
+                    Book.Eaten + Book.Unmet != t * 4 || Book.Eaten + Book.Available != 32 ||
+                    Book.Cash(0) + Book.Cash(1) + Book.Cash(2) + Book.Cash(3) + Book.SellerCash != 200)
+                    throw new InvalidOperationException("Daily accounts do not reconcile");
+                History.Add(day);
+                last = day;
+            }
+        }
+    }
+}

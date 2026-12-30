@@ -406,6 +406,8 @@ internal static class Checks
         FoodLedgerChecks.Run(Check);
         FoodShadowChecks.Run(Check);
         RecoveryChecks.Run(Check);
+        FirmChecks.Run(Check);
+        FirmBatchChecks.Run(Check);
         TransferChecks.Run(Check);
         LaborBookChecks.Run(Check);
         CapitalAccountChecks.Run(Check);

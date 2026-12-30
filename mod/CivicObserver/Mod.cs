@@ -173,7 +173,7 @@ namespace CivicObserver
                     system.purchases.Clear("Resident unavailable");
                     return;
                 }
-                if (system.panel != null && system.panel.Recovery != null) return;
+                if (system.panel != null && (system.panel.Recovery != null || system.panel.Firms != null)) return;
                 if (system.audit != null)
                 {
                     if (!system.watch.Pinned || system.audit.Stopping) system.EndTrace();
@@ -371,6 +371,30 @@ namespace CivicObserver
                     frame, (int)simulation.selectedSpeed);
             }
             else Inference.Current = null;
+            if (panel.StartFirms)
+            {
+                panel.StartFirms = false;
+                if (panel.Firms == null && panel.Recovery == null && audit == null && society == null &&
+                    watch.Pinned && panel.RequestFrame == frame && simulation.selectedSpeed == 0 &&
+                    purchases.Lab.Manual && purchases.Lab.Buttons && !purchases.Lab.Holding &&
+                    purchases.Lab.Trial.Mode == Choice.Unchanged && !purchases.Lab.Trial.Started &&
+                    LabChoice.ManualLab(World))
+                {
+                    Inference.Current = new SessionTiming();
+                    panel.Firms = new FirmBatch();
+                }
+            }
+            if (panel.Firms != null)
+            {
+                if (!watch.Pinned || panel.StopFirms || !LabChoice.ManualLab(World))
+                    panel.ClearFirms();
+                else
+                {
+                    panel.Firms.Tick();
+                    panel.SampleFrame = frame;
+                    return;
+                }
+            }
             if (panel.StartRecovery)
             {
                 panel.StartRecovery = false;

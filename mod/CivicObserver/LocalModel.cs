@@ -48,7 +48,8 @@ namespace CivicObserver
         {
             Shop, Poll, Elect, Allocate, Offer, Report, Post, Join, Match, Choose,
             LongOnly, ShortOnly, Compare, OriginalChoice, Bargain, Respond, Final, Forecast, Invest,
-            Recovery, FastOnly, SaverOnly, RecoveryReverse, FastReverse, SaverReverse
+            Recovery, FastOnly, SaverOnly, RecoveryReverse, FastReverse, SaverReverse,
+            FirmPrice, Demand, Restock, SmallRestock, BothStores, NorthOnly, SouthOnly
         }
 
         internal static string[] Options(Question q)
@@ -80,8 +81,24 @@ namespace CivicObserver
                 case Question.RecoveryReverse: return new[] { "wait", "saver", "fast" };
                 case Question.FastReverse: return new[] { "wait", "fast" };
                 case Question.SaverReverse: return new[] { "wait", "saver" };
+                case Question.FirmPrice: return new[] { "four", "six", "eight" };
+                case Question.Demand: return new[] { "one", "two", "three" };
+                case Question.Restock: return new[] { "none", "regular", "large" };
+                case Question.SmallRestock: return new[] { "none", "regular" };
+                case Question.BothStores: return new[] { "north", "south", "wait" };
+                case Question.NorthOnly: return new[] { "north", "wait" };
+                case Question.SouthOnly: return new[] { "south", "wait" };
                 default: throw new ArgumentException("Unknown question");
             }
+        }
+
+        internal static string[] Menu(Question q, int rotation)
+        {
+            var labels = Options(q);
+            if (rotation < 0 || rotation > 2) throw new ArgumentOutOfRangeException("rotation");
+            var result = new string[labels.Length];
+            for (int i = 0; i < labels.Length; ++i) result[i] = labels[(i + rotation) % labels.Length];
+            return result;
         }
 
         internal static bool Permitted(Question q, string selection)

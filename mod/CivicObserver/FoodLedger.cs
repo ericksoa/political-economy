@@ -11,7 +11,7 @@ namespace CivicObserver
         internal sealed class Receipt
         {
             internal readonly string EventId, OrderId, Kind;
-            internal readonly int Home, Seller, Units, Credits, Loss, Shortfall;
+            internal readonly int Home, Seller, Buyer, Units, Credits, Loss, Shortfall;
 
             internal Receipt(string eventId, string orderId, string kind, int home,
                 int units, int credits, int loss = 0, int shortfall = 0)
@@ -21,12 +21,19 @@ namespace CivicObserver
 
             internal Receipt(string eventId, string orderId, string kind, int home,
                 int units, int credits, int loss, int shortfall, int seller)
+                : this(eventId, orderId, kind, home, units, credits, loss, shortfall, seller, -1)
+            {
+            }
+
+            internal Receipt(string eventId, string orderId, string kind, int home,
+                int units, int credits, int loss, int shortfall, int seller, int buyer)
             {
                 EventId = eventId;
                 OrderId = orderId;
                 Kind = kind;
                 Home = home;
                 Seller = seller;
+                Buyer = buyer;
                 Units = units;
                 Credits = credits;
                 Loss = loss;
@@ -130,6 +137,27 @@ namespace CivicObserver
             events.Add(receipt.EventId);
             journal.Add(receipt);
             return true;
+        }
+
+        // An immediate wholesale handoff exchanges free stock for till credits.
+        // Both merchant totals stay fixed. Household orders and escrow are separate.
+        internal bool Restock(string eventId, int source, int buyer, int quantity, int price)
+        {
+            if (!Fresh(eventId) || source < 0 || source >= stock.Length ||
+                buyer < 0 || buyer >= stock.Length || source == buyer ||
+                quantity <= 0 || price <= 0 || quantity > stock[source]) return false;
+            long cost = (long)quantity * price;
+            if (cost > till[buyer] || cost > int.MaxValue - till[source] ||
+                quantity > int.MaxValue - stock[buyer]) return false;
+            int paid = (int)cost;
+            checked
+            {
+                stock[source] -= quantity;
+                stock[buyer] += quantity;
+                till[buyer] -= paid;
+                till[source] += paid;
+            }
+            return Record(new Receipt(eventId, null, "Restock", -1, quantity, paid, 0, 0, source, buyer));
         }
 
         internal bool Reserve(string eventId, string orderId, int home, int quantity, int price)
@@ -249,7 +277,7 @@ namespace CivicObserver
             // Reconstruct both sides of each order, including stock still out for delivery.
             // Refunds and returns may turn over the same credits and stock many times.
             long[] expense = new long[cash.Length], food = new long[cash.Length];
-            long[] sales = new long[till.Length], drawn = new long[stock.Length];
+            long[] netCredits = new long[till.Length], drawn = new long[stock.Length];
             long reserved = 0, transit = 0, lost = 0, held = 0, refunds = 0;
             foreach (Order order in orders.Values)
             {
@@ -269,7 +297,7 @@ namespace CivicObserver
                     return false;
                 long paid = (long)order.Delivered * order.Price;
                 held += order.Held;
-                sales[order.Seller] += paid;
+                netCredits[order.Seller] += paid;
                 drawn[order.Seller] += order.Quantity - order.Returned;
                 expense[order.Home] += paid + order.Held;
                 food[order.Home] += order.Delivered;
@@ -277,6 +305,20 @@ namespace CivicObserver
             long eaten = 0, unmet = 0;
             foreach (Receipt receipt in journal)
             {
+                if (receipt.Kind == "Restock")
+                {
+                    int source = receipt.Seller, buyer = receipt.Buyer;
+                    if (source < 0 || source >= stock.Length || buyer < 0 || buyer >= stock.Length ||
+                        source == buyer || receipt.Home != -1 || receipt.OrderId != null ||
+                        receipt.Units <= 0 || receipt.Credits <= 0 || receipt.Credits % receipt.Units != 0 ||
+                        receipt.Loss != 0 || receipt.Shortfall != 0) return false;
+                    netCredits[source] += receipt.Credits;
+                    netCredits[buyer] -= receipt.Credits;
+                    drawn[source] += receipt.Units;
+                    drawn[buyer] -= receipt.Units;
+                    continue;
+                }
+                if (receipt.Buyer != -1) return false;
                 if (receipt.Kind != "Eat")
                 {
                     Order order;
@@ -300,7 +342,7 @@ namespace CivicObserver
             for (int seller = 0; seller < stock.Length; seller++)
             {
                 if (stock[seller] < 0 || stock[seller] + drawn[seller] != openingStock[seller] ||
-                    till[seller] < 0 || till[seller] != openingTill[seller] + sales[seller]) return false;
+                    till[seller] < 0 || till[seller] != openingTill[seller] + netCredits[seller]) return false;
                 available += stock[seller];
                 sellerCash += till[seller];
             }

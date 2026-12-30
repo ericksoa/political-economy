@@ -30,7 +30,7 @@ namespace CivicObserver
             int home, int units, int credits = 0, int loss = 0, int shortfall = 0)
         {
             return r.EventId == id && r.Kind == kind && (r.OrderId ?? "") == order && r.Home == home &&
-                r.Seller == (kind == "Eat" ? -1 : 0) &&
+                r.Seller == (kind == "Eat" ? -1 : 0) && r.Buyer == -1 &&
                 r.Units == units && r.Credits == credits && r.Loss == loss && r.Shortfall == shortfall;
         }
 
@@ -84,9 +84,57 @@ namespace CivicObserver
                 f.Held("max") == 1 && f.Audit(), "rejected delivery leaves its event and units available for retry");
         }
 
+        private static void Wholesale(Action<bool, string> check)
+        {
+            var f = new FoodLedger(new[] { 2, 8 }, new[] { 6, 0 }, 22, 9);
+            check(f.Reserve("ra", "a", 0, 1, 5) && f.Reserve("rb", "b", 1, 1, 4) &&
+                f.Dispatch("db", "b") && Balanced(f, 3), "one reserved unit and one in transit before wholesale");
+            Reject(check, f, () => f.Restock(" ", 0, 1, 1, 1), "blank wholesale event");
+            Reject(check, f, () => f.Restock("db", 0, 1, 1, 1), "reuse retail event for wholesale");
+            Reject(check, f, () => f.Restock("w", -1, 1, 1, 1), "negative source");
+            Reject(check, f, () => f.Restock("w", 2, 1, 1, 1), "unknown source");
+            Reject(check, f, () => f.Restock("w", 0, -1, 1, 1), "negative buyer");
+            Reject(check, f, () => f.Restock("w", 0, 2, 1, 1), "unknown buyer");
+            Reject(check, f, () => f.Restock("w", 0, 0, 1, 1), "trade with self");
+            Reject(check, f, () => f.Restock("w", 0, 1, 0, 1), "zero wholesale units");
+            Reject(check, f, () => f.Restock("w", 0, 1, -1, 1), "negative wholesale units");
+            Reject(check, f, () => f.Restock("w", 0, 1, 1, 0), "zero wholesale price");
+            Reject(check, f, () => f.Restock("w", 0, 1, 1, -1), "negative wholesale price");
+            Reject(check, f, () => f.Restock("w", 0, 1, 5, 1), "take reserved or dispatched stock");
+            Reject(check, f, () => f.Restock("w", 0, 1, 3, 3), "use funds beyond the buyer's till");
+            check(f.Restock("w", 0, 1, 2, 2) && Balanced(f, 4) && f.Stock(0) == 2 && f.Stock(1) == 2 &&
+                f.Till(0) == 6 && f.Till(1) == 4 && f.Available == 4 && f.SellerCash == 10 &&
+                f.Reserved == 1 && f.Transit == 1 && f.Escrow == 9 && f.Held("a") == 5 && f.Held("b") == 4 &&
+                f.OrderCount == 2 && f.Cash(0) == 17 && f.Cash(1) == 5,
+                "wholesale exchanges only free units and till credits");
+            var r = f.Journal[3];
+            check(r.Kind == "Restock" && r.EventId == "w" && r.Seller == 0 && r.Buyer == 1 &&
+                r.OrderId == null && r.Home == -1 && r.Units == 2 && r.Credits == 4 &&
+                r.Loss == 0 && r.Shortfall == 0, "one wholesale receipt names both merchants and total payment");
+            Reject(check, f, () => f.Restock("w", 0, 1, 2, 2), "otherwise affordable wholesale replay");
+            Reject(check, f, () => f.Reserve("w", "c", 0, 2, 3, 1), "reuse wholesale event for retail");
+            Reject(check, f, () => f.Restock("w2", 0, 1, 3, 1), "other merchants' free stock cannot cover a shortage");
+            check(f.Restock("w2", 0, 1, 2, 2) && f.Stock(0) == 0 && f.Till(1) == 0 && Balanced(f, 5),
+                "new wholesale event can exhaust free stock and buyer funds");
+            check(f.Reserve("rc", "c", 0, 2, 3, 1) && f.Dispatch("dc", "c") && f.Deliver("pc", "c", 2) &&
+                f.Stock(1) == 2 && f.Till(1) == 6 && f.Pantry(0) == 2 && f.Cash(0) == 11 && Balanced(f, 8),
+                "the restocked shop resells at its own retail price");
+            check(f.Fail("fa", "a", 0) && f.Refund("qa", "a") && f.Deliver("pb", "b", 1) &&
+                f.Stock(0) == 1 && f.Till(0) == 14 && f.Cash(0) == 16 && f.Pantry(1) == 1 &&
+                f.Escrow == 0 && Balanced(f, 11), "returns and in-flight sales still settle at the original shop");
+
+            f = new FoodLedger(new[] { 0, int.MaxValue }, new[] { int.MaxValue, 0 }, 0, 0);
+            Reject(check, f, () => f.Restock("w", 0, 1, 3, 1431655766), "wholesale cost wrapping to two credits");
+            check(f.Restock("w", 0, 1, int.MaxValue, 1) && f.Audit() &&
+                f.Restock("back", 1, 0, int.MaxValue, 1) && f.Audit() &&
+                f.Stock(0) == int.MaxValue && f.Till(1) == int.MaxValue,
+                "whole merchant balances can move in both directions at the integer limit");
+        }
+
         internal static void Run(Action<bool, string> check)
         {
             Competition(check);
+            Wholesale(check);
             var f = new FoodLedger(10, 6, 22, 9);
             check(Balanced(f, 0) && f.Reserve("ra", "a", 0, 4, 5) && Balanced(f, 1) &&
                 f.Available == 2 && f.Reserved == 4 && f.Cash(0) == 2 && f.Cash(1) == 9 &&
