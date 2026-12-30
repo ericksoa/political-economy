@@ -19,7 +19,9 @@ The Windows mod runs alongside the game with local inference. The largest live n
 
 ### Who got paid?
 
-Did the city refund a failed shopping trip? [Trip outcomes](mod/CivicObserver/README.md#trip-outcomes) now follows the first request per household and watches both accounts for three game hours after checkout. In [ten live cases](docs/studies/2026-12-30-trip-results.md), five shoppers reached a matching site. One took 143 game minutes. All four smaller reverse cash movements belonged to a shopper who arrived. No explicit path failure appeared, so the refund question remains open.
+**What if the shopper loses access after checkout?** In [one controlled route test](docs/studies/2026-12-30-access-results.md), Todd’s household spent 1,257. [Access lab](mod/CivicObserver/README.md#access-lab) removed all 45 destination options from one pending route search. Nine simulation frames later Cities II marked the path failed. Todd’s next travel purpose was going home. The observer found no paired cash reversal in three game hours. The household resource counter had already risen at checkout. Delivery and the general refund policy remain unknown.
+
+In the earlier read-only comparison, [Trip outcomes](mod/CivicObserver/README.md#trip-outcomes) followed the first request per household and watched both accounts for three game hours after checkout. In [ten live cases](docs/studies/2026-12-30-trip-results.md), five shoppers reached a matching site. One took 143 game minutes. All four smaller reverse cash movements belonged to a shopper who arrived. No explicit path failure appeared in that sample.
 
 In [two earlier order timelines](docs/studies/2026-12-30-order-results.md), the household debit and an equal business credit appeared when the shopping trip entered the queue. In one run, Todd reached the business’s building about **84 game minutes later**. Neither run yielded a direct receipt. To follow the sequence yourself, pause, pin a resident and select [Follow order](mod/CivicObserver/README.md#follow-order) before resuming. This read-only mode needs no model.
 

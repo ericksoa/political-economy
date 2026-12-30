@@ -59,4 +59,6 @@ The [frozen implementation](https://github.com/ericksoa/political-economy/tree/b
 
 ## What would resolve it?
 
+A [later, separately planned access experiment](2026-12-30-access-results.md) produced an explicit failed path after checkout. The result applies to that intervention only. The questions below remain open for naturally occurring failures.
+
 Keep [#9](https://github.com/ericksoa/political-economy/issues/9) open. A new study should retain the timing and amounts of **every** candidate and check the same accounts before checkout. Compare with matched periods without a shopping request. Regular opposing changes outside the order window would argue against attributing them to the trip. For the failure question, start with a city that already has documented accessibility problems and predefine the sample before observing any debits. A refund claim still needs independent evidence linking the payment to the order. Keep the [project-income endpoint](2026-12-30-ownership.md) separate from local spending in [#11](https://github.com/ericksoa/political-economy/issues/11).

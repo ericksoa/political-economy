@@ -64,6 +64,20 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Access lab
+
+**Experimental and restricted to the original Civic Observer Lab save.** This test changes one traveler's route search after a local checkout. Use the tested game build and leave without saving. The [live results](../../docs/studies/2026-12-30-access-results.md) distinguish the one verified failure from the unchanged diagnostic, the interrupted control and the control whose trip was still open.
+
+1. Start Cities II through Steam without a model launcher. Back up the original save. Turn autosave off for the trial. Pause at the lab opening and pin **312 Ashridge Street → Martin → Todd** with the normal selection tool.
+2. Select **Access lab**. Pinning identifies the starting building. The first eligible local purchase with a matching queued shopping trip in either enrolled building determines the shopper. This can be someone other than the pin.
+3. **Unchanged** observes the normal route. **Route control** permits a recalculation of one cached route if needed and leaves the search options intact. **Deny once** permits the same recalculation and removes all destinations from one qualifying search. Begin with a control and check its endpoint readback. Load the same original save afresh between runs. The game can choose different items and stores.
+4. Resume. Allow up to 4½ game hours for checkout, then three hours of follow-up. Check the original positive debit and equal destination credit, the number of endpoints before and after, the path flags, travel purpose, site match and cash reversals. Use **Next page** for later events. The header badge opens timing. Stop or release prevents further actions. Neither undoes an already processed search.
+5. Exit without saving. Restore autosave after the last load and verify the original save files. Do not carry this treatment into ordinary play.
+
+[AccessTrial](AccessTrial.cs) verifies a same-item trip and the linked traveler, seller and building. The refresh can mark one idle path obsolete, but never marks it failed. [AccessRoute](AccessRoute.cs) checks a unique pending search after setup and before dispatch. It uses public members on this game build. The decision to remove the ends is separate from the solver's response. An unmatched query, cached path, ineligible order or interrupted run can leave the restriction unapplied. No road, price, cash, goods or game result is edited by this mode. Do not assume compatibility with a different game build.
+
+Run [Tests/Access.cmd](Tests/Access.cmd) for scripted safety checks on the Windows compiler. The fake queue verifies the filtering, one-time edit, control, unmodified retries, readback, display and cash evidence. It cannot establish native pathfinding behavior.
+
 ## Trip outcomes
 
 Pause with the normal selection tool active, pin a resident with a verified home, then choose **Trip outcomes** in the first row. Resume. The observer enrolls the same two-building cohort as **Trace payments**, records the first resident-held request per home for about six game hours and checks balances for three more hours after each debit. Cases without a paired debit use the request frame as their starting point. The mode issues no shopping instructions, makes no model calls and never writes to either account. No launcher is required. The game continues running after the observation closes.
