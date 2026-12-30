@@ -21,6 +21,8 @@ namespace CivicObserver
         internal Society Group;
         internal bool StartTrace, FollowOrder, CheckRefunds;
         internal ReceiptAudit Trace;
+        internal int AccessMode;
+        private bool accessMenu;
         private int home, member;
         private bool follow;
 
@@ -28,6 +30,9 @@ namespace CivicObserver
         {
             StartTrace = FollowOrder = CheckRefunds = receiptDetail = false;
             ClearRefundView();
+            ClearAccessView();
+            accessMenu = false;
+            AccessMode = 0;
             viewedOrder = null;
             receiptIndex = 0;
             StartBuilding = StartNeighborhood = confirm = showHomes = false;
@@ -202,7 +207,8 @@ namespace CivicObserver
             }
             if (Trace != null)
             {
-                if (Trace.Refunds != null) DrawRefunds();
+                if (Trace.Access != null) DrawAccessTrial();
+                else if (Trace.Refunds != null) DrawRefunds();
                 else if (Trace.Order != null) DrawOrderTrail();
                 else DrawReceipts(s);
                 return;
@@ -250,6 +256,12 @@ namespace CivicObserver
                 return;
             }
             confirm = preferScored = false;
+            if (accessMenu && Data.Pinned && Purchases.Lab.Buttons && Purchases.Lab.Manual)
+            {
+                DrawAccessChoice();
+                return;
+            }
+            accessMenu = false;
             DrawPurchase(s);
             DrawDecision();
         }
@@ -635,6 +647,25 @@ namespace CivicObserver
             GUI.Label(new Rect(16, 928, 398, 32), session.FollowUp ?? "Waiting for ten game minutes", prose);
         }
 
+        private void DrawAccessChoice()
+        {
+            Section(540, "ACCESS EXPERIMENT   /   DISPOSABLE LAB ONLY");
+            GUI.Label(new Rect(16, 575, 398, 35), "One paid shopping trip", title);
+            GUI.Label(new Rect(16, 620, 398, 198),
+                "Watch the first matched local debit and queued shopping trip in the two buildings. The control leaves the route unchanged.\n\n" +
+                "Deny once removes the destinations from one pending route search for that shopper. The game may retry. No road, cash or stock edits.\n\n" +
+                "Follow for three game hours. Keep autosave off and exit without saving. Stop prevents any new action.", prose);
+            if (Click(16, 98, "Back", 851)) { accessMenu = false; return; }
+            bool control = Click(122, 141, "Unchanged", 851);
+            if (Click(271, 142, "Deny once", 851) || control)
+            {
+                ClearRequest();
+                RequestFrame = SampleFrame;
+                AccessMode = control ? 1 : 2;
+                StartTrace = true;
+            }
+        }
+
         private void DrawDecision()
         {
             var lab = Purchases.Lab;
@@ -644,6 +675,11 @@ namespace CivicObserver
             if (!canTrace) Section(822, "HOUSEHOLD   /   CONTROLS");
             if (canTrace)
             {
+                if (lab.Manual && Click(293, 121, "Access lab", 850))
+                {
+                    accessMenu = true;
+                    return;
+                }
                 bool order = Click(16, 115, "Follow order", 823);
                 bool refunds = Click(137, 128, "Trip outcomes", 823);
                 if (Click(271, 143, "Trace payments", 823) || order || refunds)
@@ -656,7 +692,7 @@ namespace CivicObserver
                     return;
                 }
             }
-            GUI.Label(new Rect(16, 850, Width - 32, 22),
+            GUI.Label(new Rect(16, 850, canTrace && lab.Manual ? 264 : Width - 32, 22),
                 trial.Mode + "   |   " + (trial.Stop ?? trial.Status ?? lab.Gate), value);
             if (trial.Started && !(lab.Buttons && trial.Mode == Choice.Unchanged))
             {

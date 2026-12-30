@@ -61,7 +61,7 @@ namespace CivicObserver
             return null;
         }
 
-        private static bool ManualLab(World world)
+        internal static bool ManualLab(World world)
         {
             var city = world.GetExistingSystemManaged<Game.City.CityConfigurationSystem>();
             var load = world.GetExistingSystemManaged<Game.Serialization.LoadGameSystem>();

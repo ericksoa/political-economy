@@ -66,6 +66,7 @@ namespace CivicObserver
         internal uint Started { get { return clock.Start; } }
         internal uint Frame { get { return clock.Frame; } }
         internal bool Complete, Stopping;
+        internal AccessTrial Access;
         internal OrderTrail Order;
         internal RefundAudit Refunds;
         internal string Status;
@@ -317,6 +318,11 @@ namespace CivicObserver
                 Price = PriceNote(world, em, item),
                 Follow = target == Entity.Null ? "No valid destination" : "Tracking original target"
             };
+            if (Access != null)
+            {
+                Access.Pair(em, reader, r, after, h.Family, h.Roster);
+                return;
+            }
             if (Refunds != null)
             {
                 Refunds.Pair(r, after);
@@ -350,6 +356,8 @@ namespace CivicObserver
 
         internal void SimStep(EntityManager em, ResidentReader reader, uint frame)
         {
+            if (Access != null && !Complete && !Stopping)
+                Access.Sample(em, reader, frame, "Sim");
             if (Refunds != null && !Complete && !Stopping)
                 Refunds.Sample(em, reader, frame, "Sim", clock.Collecting);
         }
@@ -365,6 +373,7 @@ namespace CivicObserver
                 return;
             }
             var em = world.EntityManager;
+            if (Access != null) Access.Sample(em, reader, frame, before ? "Pre" : "After");
             if (Order != null) Order.Sample(em, reader, frame, before ? "Pre" : "After");
             if (Refunds != null) Refunds.Sample(em, reader, frame, before ? "Pre" : "After", collecting);
             if (before)
@@ -401,6 +410,14 @@ namespace CivicObserver
                 h.Sample = null;
             }
             if (Complete) return;
+            if (Access != null)
+            {
+                Complete = Access.Done;
+                Status = Complete ? "Finished / check path and cash separately" :
+                    Access.Watching ? "Following first paid trip / three hours" :
+                    "Waiting for a local payment and queued trip";
+                return;
+            }
             if (Refunds != null)
             {
                 Complete = !clock.Collecting && Refunds.Finished;

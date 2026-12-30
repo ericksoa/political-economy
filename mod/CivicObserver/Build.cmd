@@ -45,7 +45,7 @@ rem The legacy compiler must use the game's core libraries instead of Windows ms
   Mod.cs Observation.cs Purchase.cs Choice.cs Decision.cs LabChoice.cs PurchaseProbe.cs ComponentReads.cs ResidentReader.cs ObserverPanel.cs ^
   CivicPriorities.cs HouseholdMind.cs LocalModel.cs DecisionClient.cs AdvanceChoice.cs HouseholdSession.cs Council.cs Society.cs BalancedTransfer.cs NeighborhoodRules.cs NearbyHomes.cs Neighborhood.cs ^
   FirmPool.cs LaborBook.cs LaborMarket.cs LaborPrompts.cs LaborSession.cs LaborPanel.cs CapitalAccount.cs Production.cs CapitalSession.cs CapitalPanel.cs ^
-  ReceiptWindow.cs ReceiptRules.cs ReceiptAudit.cs ReceiptPanel.cs OrderTrail.cs OrderPanel.cs ReverseFlows.cs RefundAudit.cs RefundPanel.cs
+  ReceiptWindow.cs ReceiptRules.cs ReceiptAudit.cs ReceiptPanel.cs OrderTrail.cs OrderPanel.cs ReverseFlows.cs RefundAudit.cs RefundPanel.cs AccessPanel.cs AccessTrial.cs AccessRoute.cs
 if errorlevel 1 goto failed
 echo Built out\CivicObserver.dll
 popd

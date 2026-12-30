@@ -17,6 +17,8 @@ namespace CivicObserver
         internal uint? FullFrame { get; private set; }
         internal uint? First { get; private set; }
         internal long FirstAmount { get; private set; }
+        internal long LastAmount { get; private set; }
+        internal long? LastStockChange { get; private set; }
         internal int? FirstHomeBefore { get; private set; }
         internal int? FirstHomeAfter { get; private set; }
         internal int? FirstTargetBefore { get; private set; }
@@ -69,6 +71,8 @@ namespace CivicObserver
                 if (!FullFrame.HasValue) FullFrame = frame;
             }
             else Partial++;
+            LastAmount = amount;
+            LastStockChange = (long?)stock - previousStock;
             if (First.HasValue) return;
             First = frame;
             FirstAmount = amount;

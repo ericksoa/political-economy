@@ -18,6 +18,7 @@ namespace CivicObserver
             updates.UpdateAfter<AfterBuying, ResourceBuyerSystem>(SystemUpdatePhase.GameSimulation);
             updates.UpdateAt<OrderTick>(SystemUpdatePhase.GameSimulation);
             updates.UpdateAt<OrderPost>(SystemUpdatePhase.PostSimulation);
+            updates.UpdateAfter<AccessRouting, PathfindSetupSystem>(SystemUpdatePhase.MainLoop);
             ResidentSystem.Active = true;
         }
 
@@ -42,6 +43,11 @@ namespace CivicObserver
         protected override void OnUpdate() { ResidentSystem.OrderSample(World, "Post"); }
     }
 
+    public partial class AccessRouting : GameSystemBase
+    {
+        protected override void OnUpdate() { ResidentSystem.CheckAccess(World); }
+    }
+
     public partial class ResidentSystem : GameSystemBase
     {
         internal static bool Active;
@@ -64,18 +70,42 @@ namespace CivicObserver
             current = null;
         }
 
+        internal static void CheckAccess(World world)
+        {
+            var s = current;
+            if (!Active || s == null || s.World != world || !s.ready || !s.watch.Pinned || s.reader == null) return;
+            var trace = s.audit;
+            if (trace == null || trace.Access == null || trace.Complete || trace.Stopping || !trace.Access.Seeking) return;
+            try
+            {
+                if (!LabChoice.ManualLab(world)) { trace.Complete = true; trace.Status = "Lab gate closed"; return; }
+                var sim = world.GetExistingSystemManaged<SimulationSystem>();
+                var setup = world.GetExistingSystemManaged<PathfindSetupSystem>();
+                var queue = world.GetExistingSystemManaged<Game.Pathfind.PathfindQueueSystem>();
+                if (sim == null || setup == null || queue == null || sim.selectedSpeed == 0) return;
+                if (!trace.Access.NeedsSetup(s.EntityManager, s.reader)) return;
+                setup.CompleteSetup();
+                trace.Access.Route(s.EntityManager, s.reader, sim.frameIndex, queue, LabChoice.ManualLab(world));
+            }
+            catch (System.Exception ex)
+            {
+                trace.Status = "Access stopped / " + ex.GetBaseException().GetType().Name;
+                trace.Complete = true;
+            }
+        }
+
         internal static void OrderSample(World world, string phase)
         {
             var system = current;
             if (!Active || system == null || system.World != world || !system.ready ||
                 !system.watch.Pinned || system.reader == null) return;
             var trace = system.audit;
-            if (trace == null || (trace.Order == null && trace.Refunds == null) || trace.Stopping || trace.Complete) return;
+            if (trace == null || (trace.Order == null && trace.Refunds == null && trace.Access == null) || trace.Stopping || trace.Complete) return;
             try
             {
                 var simulation = world.GetExistingSystemManaged<SimulationSystem>();
                 if (simulation == null) return;
-                if (trace.Refunds != null && phase == "Sim")
+                if ((trace.Refunds != null || trace.Access != null) && phase == "Sim")
                     trace.SimStep(system.EntityManager, system.reader, simulation.frameIndex);
                 if (trace.Order != null)
                     trace.Order.Sample(system.EntityManager, system.reader, simulation.frameIndex, phase);
@@ -329,18 +359,26 @@ namespace CivicObserver
                 panel.StartTrace = false;
                 bool followOrder = panel.FollowOrder;
                 bool refunds = panel.CheckRefunds;
+                int access = panel.AccessMode;
+                panel.AccessMode = 0;
                 panel.FollowOrder = panel.CheckRefunds = false;
                 var lab = purchases.Lab;
                 if (audit == null && society == null && watch.Pinned && simulation.selectedSpeed == 0 &&
                     panel.RequestFrame == frame && lab.Buttons && !lab.Holding &&
                     lab.Trial.Mode == Choice.Unchanged && !lab.Trial.Started)
                 {
+                    if (access != 0 && (!lab.Manual || !LabChoice.ManualLab(World) || followOrder || refunds)) return;
                     audit = ReceiptAudit.Begin(EntityManager, reader, person, frame, followOrder, refunds);
                     if (audit == null) panel.BuildingNote = "No stable household and lease for this pin.";
                     else
                     {
                         lab.Reset();
                         purchases.Clear(null);
+                        if (access != 0)
+                        {
+                            audit.Access = new AccessTrial(access == 2, frame);
+                            audit.Status = "Paused / resume to watch first eligible local order";
+                        }
                         panel.Trace = audit;
                         Inference.Current = new SessionTiming();
                     }
