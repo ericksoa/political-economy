@@ -10,7 +10,9 @@ Compare otherwise identical runs with and without automation, each under concent
 
 For a concrete test, measure the change in inflation-adjusted local purchases per initially exposed worker household over four quarters, including households that later lose work or move away. Define which purchases count as local before inspecting results. Track consumer savings on the cheaper product separately. Compare fixed policy with a vote that can trigger relief, then compare payment and no-payment scenarios under the same prior conditions. This separates electoral selection from the effect of receiving money.
 
-See [a concrete QWI labor holdout](labor-validation.md) for employment definitions and a geographically separate test. The [paired behavior audit](studies/2026-12-30-results.md) tests presentation sensitivity. It does not calibrate behavior to real households.
+The [proposed QWI labor test](labor-validation.md) defines jobs, hires, separations and earnings and reserves a second county for evaluation. The [coverage check](qwi-coverage.md) found one matching row in each of 30 county-quarters. All 150 status flags were marked OK. We have yet to inspect indicator values, verify positive denominators or test predictive accuracy.
+
+The [paired behavior audit](studies/2026-12-30-results.md) tests presentation sensitivity. It does not calibrate behavior to real households.
 
 ## Candidate public benchmarks
 
@@ -48,7 +50,7 @@ Record release dates, revisions, units, exclusions, weights, assumptions, model 
 
 ## Two possible historical rehearsals
 
-These settings can test individual links before attempting the full automation hypothesis. Only availability of source collections has been checked. Extracts, data quality, suppression, access terms and coverage for particular cells still need review.
+These settings can test individual links before attempting the full automation hypothesis. The [Census coverage check](qwi-coverage.md) applies only to private manufacturing in the specified quarters. Other industries, including motion pictures, and the budget and election sources still need checks for coverage and suppression. Review data quality and access terms before using any source.
 
 | Candidate, 2019–24 | What a researcher could compare | Where the inference stops |
 |---|---|---|

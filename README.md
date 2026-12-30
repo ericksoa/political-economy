@@ -17,6 +17,12 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Who got paid?
+
+Open [the four-checkout replay](receipt-replay.html) locally to compare household and business balances from four earlier game sessions. The Martin household lost 600 during a telecom request. The destination showed zero before and after. The earlier reader did not distinguish a missing entry from an explicit zero. Even the two equal cash movements in the other Martin loads left delivery quantities unresolved.
+
+The [next two runs](docs/studies/2026-12-30-receipts.md) keep AI off and check the cash entries, location and ten minutes of follow-up. We need that evidence before attributing spending to local firms. See [the original observations](docs/transaction-attribution.md) for the account readings and their limits.
+
 ### What failed the test?
 
 On 12 fresh fictional profiles, reversing two answer clauses changed **all 12 job rankings**. A wage increase also changed all 12, so pay failed to beat presentation. This is why model explanations cannot be taken as observations of personal motives.

@@ -1,6 +1,8 @@
 # Can the model reproduce hiring, separations and earnings?
 
-**Proposed historical test · 2026-12-30.** Can a model fitted to earlier private manufacturing jobs in King County reproduce later labor flows there and transfer to Los Angeles County? This extends the [validation plan](validation.md) for [issue 4](https://github.com/ericksoa/political-economy/issues/4). We checked Census definitions, file headers and sample status flags. We have yet to check coverage of the target cells, fit the model or score predictions.
+**Proposed historical test · 2026-12-30.** Can a model fitted to earlier private manufacturing jobs in King County reproduce later labor flows there and transfer to Los Angeles County? This extends the [validation plan](validation.md) for [issue 4](https://github.com/ericksoa/political-economy/issues/4).
+
+The [R2026Q4 coverage check](qwi-coverage.md) found one row for each of the 30 proposed county-quarters. All 150 indicator flags were `1` (OK). Indicator values remain unexamined, so we still need to verify positive denominators. No model has been fitted or scored against these data.
 
 ## What counts as a job?
 
@@ -28,7 +30,7 @@ Use the Census Bureau's [QWI definitions](https://lehd.ces.census.gov/doc/QWI_10
 
 Use US Census Bureau QWI release **R2026Q4**, schema **V4.14.0**. The all-firm series `QWI_F` ends in 2026 Q1 in both [Washington](https://lehd.ces.census.gov/data/qwi/R2026Q4/wa/version_qwi.txt) and [California](https://lehd.ces.census.gov/data/qwi/R2026Q4/ca/version_qwi.txt). Series end dates do not guarantee that measures needing a later quarter are available.
 
-1. Select `qwi_wa_sa_f_gc_ns_op_u.csv.gz` from the [Washington release](https://lehd.ces.census.gov/data/qwi/R2026Q4/wa/) and `qwi_ca_sa_f_gc_ns_op_u.csv.gz` from the [California release](https://lehd.ces.census.gov/data/qwi/R2026Q4/ca/). Record retrieval date, version lines, file hashes, row counts and filters. Retain this vintage for reproduction. Document any replacement as a new analysis.
+1. Use the [recorded archives, hashes and reproduction steps](qwi-coverage.md#reproduce-the-check) to check row keys and flags before opening outcomes. Record retrieval date, version lines, file hashes, row counts and filters. Retain this vintage for reproduction. Document any replacement as a new analysis.
 2. Match `periodicity=Q`, `seasonadj=U`, `geo_level=C`, `ind_level=S`, `industry=31-33`, `ownercode=A05`, `sex=0` and `agegrp=A00` for unadjusted private manufacturing, all sexes, ages 14–99. Preserve five-digit workplace codes as text, [King 53033](https://lehd.ces.census.gov/data/schema/V4.14.0/label_geography_wa.csv) and [Los Angeles 06037](https://lehd.ces.census.gov/data/schema/V4.14.0/label_geography_ca.csv). Require one row per county, year and quarter. Never add state rows or demographic subtotals.
 3. Keep [status flags](https://lehd.ces.census.gov/data/schema/V4.14.0/label_flags.csv) for each measure and denominator, including `sEmpTotal`, `sHirA`, `sSep`, `sEmpS` and `sEarnS`. For the primary analysis accept 1, 6 and 10. Report unavailable (−2, −1), withheld (5, 11), significantly distorted (7, 9, 12), unknown flags, absent rows and zero denominators separately. Omit affected comparisons and report coverage. Never substitute zero or recover withheld cells by differencing county and state totals. Even published values contain disclosure protection noise.
 

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Who got paid? · Civic Observer</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f31;--muted:#486064;--rule:#c6d2cb;--paper:#f7f5ee;--teal:#075f55;--mint:#95f0cb;--orange:#ffcb7f}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.46 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1180px,92%);margin:0 auto;padding-bottom:44px}
+header,footer,.split,.pair,nav,.case{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:22px 0;border-bottom:2px solid var(--ink)}
+.kicker,header,footer,.case span,th{font:600 12px/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.07em}
+.logo{display:flex;align-items:center;gap:8px}.logo svg{width:28px}
+p,h1,h2,h3,figure{margin:0}p{color:var(--muted)}
+h1{font:normal clamp(50px,6vw,84px)/1 Georgia,serif;letter-spacing:-.06em;padding:0 0 7px}
+h2{font:normal clamp(30px,3.2vw,46px)/1.13 Georgia,serif;letter-spacing:-.025em}
+.intro{padding:28px 0 23px}.intro p{max-width:490px;font-size:17px}
+nav{gap:0;border:1px solid var(--rule);margin-bottom:20px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #d97924;outline-offset:3px}
+.case{padding:13px 18px;flex:1;text-align:left;border-right:1px solid var(--rule);min-width:0}
+.case:last-child{border-right:0}.case span{display:block;margin-bottom:3px;font-size:11px}
+.case b{font-size:16px;letter-spacing:-.02em}.case i{font-style:normal;font-size:21px}
+.case:hover{background:#e8ece4}.case[aria-pressed=true]{background:var(--teal);color:white}.case[aria-pressed=true] span{color:var(--mint)}
+.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:34px}
+.flow{background:#0f3033;color:white;border-radius:3px;padding:26px 30px;align-self:start;min-width:0}
+.flow p,.flow .kicker{color:#bbd2ce}.flow h2{padding:11px 0 17px}
+.meter{margin:17px 0 21px}.pair strong{font-size:27px;font-weight:560;letter-spacing:-.03em}
+.track{height:12px;background:#355458;position:relative;margin-top:5px}
+.bar{background:var(--mint);height:100%;width:0}
+#debitBar{background:var(--orange)}
+.finding{border-top:1px solid #416363;padding-top:18px}
+.finding b{display:block;color:var(--orange);font-size:20px;margin-bottom:5px}
+.finding b.equal{color:var(--mint)}
+.data{padding-top:4px;min-width:0}
+.data>.split{margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--rule);text-align:right;padding:11px 0}
+td:first-child,th:first-child{text-align:left}td:last-child{font-weight:650}
+th{color:var(--muted);font-size:11px}
+.note{padding-top:19px}
+.note b{font-size:17px}.note p{padding-top:6px}
+details{border-block:1px solid var(--rule);margin:26px 0 18px;padding:14px 0}
+summary{cursor:pointer;font-weight:620}
+details p{max-width:930px;padding-top:10px}
+footer{font-size:11px;flex-wrap:wrap}a{color:var(--teal);text-underline-offset:4px}
+figure{border-top:1px solid var(--rule);margin-top:24px;padding-top:22px}
+figure .split{margin-bottom:13px}
+figure button{font-size:14px;border:1px solid var(--teal);color:var(--teal);padding:8px 12px;border-radius:3px}
+figure button:hover{background:#e8ece4}
+.frame{background:#0f3033;line-height:0;text-align:center;overflow:hidden}
+.frame img{width:100%;height:auto}
+.frame.focus img{width:500%;max-width:none;transform:translate(-79.1%,-48.5%);margin-bottom:0}
+.frame.focus{width:min(100%,630px);margin:auto;aspect-ratio:460/320}
+figcaption{font-size:14px;padding-top:12px;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:930px){
+.grid{grid-template-columns:1fr;gap:26px}.intro{display:block}.intro p{max-width:none;margin-top:8px}
+nav{display:grid;grid-template-columns:1fr 1fr}.case{border-bottom:1px solid var(--rule)}
+.case:nth-child(even){border-right:0}.case:nth-child(n+3){border-bottom:0}.case b{font-size:15px}
+}
+@media(max-width:560px){
+header,footer,.kicker{font-size:10px}.case{padding:12px 9px}.case i{display:none}.case b{font-size:14px}
+.flow{padding:22px 17px}.pair strong{font-size:23px}td,th{font-size:12px}.intro p{font-size:15px}
+.data>.split{flex-wrap:wrap;gap:4px}.pair{font-size:14px}.case span,th{font-size:10px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo"><svg viewBox="0 0 28 24" fill="currentColor" aria-hidden="true"><path d="M0 23V12h5v11zm8 0V1h5v22zm8 0V7h5v16zm8 0V16h4v7z"/></svg>Civic Observer</div>
+<div>03 / Household payments</div>
+</header>
+<div class="intro split"><h1>Who got paid?</h1>
+<p>Three loads of one city. At 11:42, Todd Martin’s household had the same opening balance each time. Compare what the game did next, then check a second family.</p></div>
+<nav aria-label="Earlier game recordings" id="runs"></nav>
+<section id="evidence" aria-live="polite">
+<div class="grid">
+<div class="flow">
+<div class="split kicker"><span id="stamp"></span><span>Game cash</span></div>
+<h2 id="headline"></h2>
+<div class="meter"><div class="pair"><span id="payer"></span><strong id="debit"></strong></div>
+<div class="track"><div class="bar" id="debitBar"></div></div></div>
+<div class="meter"><div class="pair"><span id="recipient"></span><strong id="credit"></strong></div>
+<div class="track"><div class="bar" id="creditBar"></div></div></div>
+<div class="finding"><b id="result"></b><p id="story"></p></div>
+</div>
+<div class="data">
+<div class="split"><span class="kicker" id="tick"></span><span id="amount"></span></div>
+<table aria-label="Measured fields around a buying update">
+<thead><tr><th>Game field</th><th>Before</th><th>After</th><th>Change</th></tr></thead>
+<tbody id="ledger"></tbody></table>
+<div class="note"><b>Can we count this as local spending?</b><p id="limit"></p></div>
+</div>
+</div>
+<figure hidden id="proof">
+<div class="split"><span class="kicker">Original recording · Private copy</span><button id="mode">Show full frame</button></div>
+<div class="frame focus" id="frame"><img id="still" alt="Recorded in-game purchase panel"></div>
+<figcaption id="caption"></figcaption>
+</figure>
+</section>
+<details><summary>How to read these four earlier observations</summary>
+<p>Each tab shows one separate load in Cities II 1.7.0f1 with the model off. The bars share a scale of 1,300 game cash units. Net changes compare balances immediately around the buying update. The requested amount may differ from the delivery. Dashes mark balances unavailable in the recording. Stock can move for several reasons. The shopping counter and household resources are separate fields.</p>
+<p>All four came from earlier builds. A displayed zero may mean the resource entry was absent. None provided a direct purchase record reconciling the parties, amount and payment. A missing receipt leaves spending unknown. New observation code will test for explicit entries, verified company premises, outside connections and later account changes. It cannot recover missing fields for these four loads.</p>
+</details>
+<footer><span>Historical replay · Four separate loads · No live control</span>
+<a href="https://github.com/ericksoa/political-economy/blob/2a7e3be5219339bb3d4944af91c7f3be36ffea88/docs/transaction-attribution.md" target="_blank" rel="noopener">Original study ↗</a></footer>
+</main>
+<script>
+"use strict";
+const images = [];
+const cases = [
+  ["Martin 1","Food","Todd","Convenience food",93,"Target #380425.1",[2684,1427],[-161876,-160619],[7775,7759],[0,1256],1256,
+  "The account on Todd’s route gained exactly what his household lost. His walking avatar appeared later.",
+  "The shopping increase fell short by one. Target stock fell by 16 against a request for 93. The shop’s receipt and actual delivery are unverified."],
+  ["Martin 2","Telecom","Todd","Telecom",69,"Fabius",[2684,2084],[0,0],[0,0],[0,600],600,
+  "Shopping rose by 600. The destination displayed zero before and after. The earlier reader did not distinguish an absent money entry from an explicit zero.",
+  "We can see the household debit. We cannot tell whether the destination received the money, another account settled it or there was no readable account."],
+  ["Martin 3","Petrochemicals","Todd","Petrochemicals",201,"LöPö",[2684,1390],[-34098,-32804],[5533,5499],[0,1293],1293,
+  "Todd’s destination was LöPö at 389 Ashridge Street. The household lost 1,294 and the business gained the same amount.",
+  "This is the strongest link. Shopping rose by 1,293. The target lost 34 stock units against a request for 201. The direct receipt and the one-unit difference remain unresolved."],
+  ["Carter","Software","Yvonne","Software",99,"Otford",[2992,2312],[0,0],[0,0],[0,680],680,
+  "Devin was pinned. Yvonne held the request. The household’s resources rose by 680. The earlier display called the destination a seller.",
+  "A different household member can shop. We have no direct sale record, and the displayed zeros cannot establish whether this destination had a readable cash account."]
+];
+const el=id=>document.getElementById(id);
+const n=x=>x.toLocaleString("en-US").replace("-","−");
+const signed=x=>(x>0?"+":"")+n(x);
+const delta=([a,b])=>b-a;
+function choose(i){
+  const [name,short,person,item,qty,target,cash,to,stock,resources,shopping,story,limit]=cases[i];
+  const out=-delta(cash),inc=delta(to),gap=out-inc;
+  const set=(k,v)=>el(k).textContent=v;
+  [...el("runs").children].forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+  set("stamp",name+"   /   "+(i===3?"16:16":"11:42"));
+  set("tick","Frame "+(i===3?"28,563,206":"28,513,222"));
+  set("headline",person+" · "+item);
+  set("amount","Requested "+qty);
+  set("payer",name.split(" ")[0]+" household");
+  set("recipient",target+" · target");
+  set("debit",signed(-out));set("credit",signed(inc));
+  el("debitBar").style.width=100*out/1300+"%";
+  el("creditBar").style.width=100*inc/1300+"%";
+  el("result").classList.toggle("equal",gap===0);
+  set("result",gap===0?"Cash movements match":n(gap)+" without a matching credit");
+  set("story",story);set("limit",limit);
+  el("ledger").replaceChildren();
+  for(const [field,pair,change] of [["Household cash",cash],["Target cash",to],["Target stock",stock],["Resources",resources],["Shopping",null,shopping]]){
+    const row=el("ledger").insertRow();
+    [field,pair?n(pair[0]):"—",pair?n(pair[1]):"—",signed(pair?delta(pair):change)].forEach(t=>row.insertCell().textContent=t);
+  }
+  if(images[i]){
+    el("proof").hidden=false;
+    el("still").src=images[i];
+    set("caption",name+" · "+person+" · "+item+". The lower panel retains the purchase update. The clock and balance at the top may already have advanced.");
+  }
+}
+cases.forEach(([name,short],i)=>{
+  const btn=document.createElement("button");
+  btn.className="case";
+  btn.innerHTML="<div><span>"+name+"</span><b>"+short+"</b></div><i aria-hidden='true'>↗</i>";
+  btn.onclick=()=>choose(i);
+  el("runs").append(btn);
+});
+el("mode").onclick=()=>{el("mode").textContent=el("frame").classList.toggle("focus")?"Show full frame":"Focus on the panel"};
+choose(1);
+</script>
+</body>
+</html>
