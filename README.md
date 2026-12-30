@@ -17,6 +17,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Can a refund get dinner on the table?
+
+[Two AI households competed for one cheap pack](docs/studies/2026-12-30-recovery-results.md). Both chose the slower store every time. The buyer who won the pack missed the first meal. The other household could still order from a faster shop if it had enough money.
+
+When the neighbor won and fast delivery cost nine credits, **the original buyer went from zero meals to three with a refund**. When delivery cost six, the same buyer could afford it even with the original payment held. In the planned test where the original buyer had priority, the refund made no difference to meals.
+
+[Recovery replay](mod/CivicObserver/README.md#recovery-after-a-failed-order) runs local Nemotron Decision 8B in the paused lab. An earlier Cities II trip supplies the failure timing. The replacement shops, neighbor, payments and meals are simulated. Check all 32 standalone markets with `python3 -B research/verify_recovery.py --test`.
+
 ### What happens when a shopper’s route fails after checkout?
 
 In a [live comparison at one food store](docs/studies/2026-12-30-food-results.md), Benjamin reached the shop after 117 game minutes. Denton’s path failed after one route restriction. Cities II kept drawing down both households’ shared resources. No matching cash reversal appeared in three game hours.

@@ -64,6 +64,20 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Recovery after a failed order
+
+**Disposable lab only.** Start **Cities II + Decision 8B** with the [verified local launcher](Launcher/CivicObserverLauncher.cs). Follow the [save precautions](#access-lab). With the city paused, pin a resident and choose **Access lab → Recovery replay**. The pin opens the controls. It does not supply the buyer's identity or money. This option uses the [previous failure delay](../../docs/studies/2026-12-30-food-results.md) of 2,079 frames and never requests a route change. It works with the game clock paused.
+
+The [batch](RecoveryBatch.cs) runs eight markets with fresh local model decisions. It shares an exact repeat only within the same household, state and menu in that batch. No game cash, stock or orders change. Wait for **8 / 8 closed** and check the invalid count. An error means a missing decision. It never substitutes a rule for the shopper.
+
+- **Refund / Held** changes whether the failed order's six credits are available for a replacement. **Fast costs 9 / 6** changes the total price for three rations. Saver always costs three. Fast arrives 20 game minutes after failure, Saver arrives 70 minutes after failure.
+- **Buyer first / Neighbor first** changes who wins a tie. Each shop has one pack. The other household makes a fresh choice if a pack it can afford remains. A dash in Retry means no retry decision. **Choices** shows model scores. **Order receipts** shows the original and replacement transactions. These buttons only browse the results.
+- Click the header for timing. **Stop**, **Close**, releasing the pin or reloading discards the session. Exit without saving and restore autosave. Closing the game ends the service started by the launcher.
+
+A completed [Food ledger](#food-ledger) trace can also offer **Replay this failure with Decision 8B** if a restricted failure occurred before the first meal, with no later visit or interrupted follow-up for that buyer. Food ledger itself can change one search. The replay uses only the delay from that case and starts new fictional accounts. The published pilot used the recorded-delay button.
+
+For the four standalone batches use a running, verified local Decision 8B service and [Tests/Recovery.cmd](Tests/Recovery.cmd) from this directory. Pass an existing output directory free of either output filename. With no argument the command only compiles. It produces `recovery-calls.csv` and `recovery.csv` when run with a directory. See the [frozen rules](../../docs/studies/2026-12-30-recovery.md) and [test results](../../docs/studies/2026-12-30-recovery-results.md).
+
 ## Food ledger
 
 **For the disposable lab only.** Start with the [Access lab precautions](#access-lab). While paused, choose **Access lab → Food ledger** and resume. As in [Supplies](#household-supplies), this can change one route search. No model runs. The [food ledger](FoodLedger.cs) itself has no game references. Its cash, stock and receipts exist in memory until the experiment ends. Exit without saving and restore autosave.
