@@ -19,7 +19,9 @@ The Windows mod runs alongside the game with local inference. The largest live n
 
 ### Who got paid?
 
-In [two new order timelines](docs/studies/2026-12-30-order-results.md), the household debit and an equal business credit appeared when the shopping trip entered the queue. In one run, Todd reached the business’s building about **84 game minutes later**. Neither run yielded a direct receipt. To follow the sequence yourself, pause, pin a resident and select [Follow order](mod/CivicObserver/README.md#follow-order) before resuming. This read-only mode needs no model.
+Did the city refund a failed shopping trip? [Trip outcomes](mod/CivicObserver/README.md#trip-outcomes) now follows the first request per household and watches both accounts for three game hours after checkout. In [ten live cases](docs/studies/2026-12-30-trip-results.md), five shoppers reached a matching site. One took 143 game minutes. All four smaller reverse cash movements belonged to a shopper who arrived. No explicit path failure appeared, so the refund question remains open.
+
+In [two earlier order timelines](docs/studies/2026-12-30-order-results.md), the household debit and an equal business credit appeared when the shopping trip entered the queue. In one run, Todd reached the business’s building about **84 game minutes later**. Neither run yielded a direct receipt. To follow the sequence yourself, pause, pin a resident and select [Follow order](mod/CivicObserver/README.md#follow-order) before resuming. This read-only mode needs no model.
 
 Todd made two telecom requests during the same [six-hour game run](docs/studies/2026-12-30-receipt-results.md). At 11:42 his household lost 600. The destination was an outside connection with a stock entry of zero and **no cash entry**. At 17:02 the household lost 550 and a local business gained 550. We can distinguish a missing balance from a measured zero. Neither request supplied a direct receipt.
 
