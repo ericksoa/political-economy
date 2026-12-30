@@ -66,7 +66,7 @@ Changing the selected person while unpinned, changing households or reloading cl
 
 ## Trace payments
 
-**Development build for [issue 9](https://github.com/ericksoa/political-economy/issues/9).** The [two-run protocol](../../docs/studies/2026-12-30-receipts.md) was frozen before any new city readings. Windows compilation and native checks are pending. The [interactive replay](../../receipt-replay.html) shows four earlier observations and does not depend on this build.
+The [two unchanged game runs](../../docs/studies/2026-12-30-receipt-results.md) used this mode to distinguish a missing money entry from a measured zero. For example, a telecom destination carried an outside marker with a stock entry of zero and no cash entry. Earlier displays including the ordinary purchase and model views use the game’s quantity lookup, which does not expose this distinction. Use **Trace payments** to check zeros. The [interactive replay](../../receipt-replay.html) covers four earlier observations.
 
 For the read-only checkout audit, launch through Steam without either model shortcut. Pause, pin a resident with a verified home and select **Trace payments / read only** before starting another mode. Resume. The [trace](ReceiptAudit.cs) watches up to 12 households at the pin and up to 12 at one nearby building for about six game hours. A household number identifies a seat within this trace only. **Trace** in the header opens timing. **Back** returns to the trace. **Stop**, **Close**, **Release** or a reload discards it. No files, calls to a model, route edits or account writes are needed.
 

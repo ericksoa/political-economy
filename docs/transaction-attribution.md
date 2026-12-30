@@ -2,7 +2,7 @@
 
 **Two of three Martin replays matched a household debit to a business credit in one buying update.** In the clearest example, the Martin household lost 1,294, the account labeled LöPö gained 1,294 and its petrochemical stock fell by 34. The game’s own destination panel independently named LöPö and listed petrochemicals. This is strong evidence linking the accounts. None of the four fresh observations supplied a direct purchase record that reconciled the requested amount, delivered quantity and price.
 
-[Compare all four checkouts](../receipt-replay.html) by opening the downloaded file in a browser. These are the original readings. The [new protocol](studies/2026-12-30-receipts.md) addresses a limitation of the earlier reader. It could display zero without an explicit money entry. That ambiguity cannot be resolved retrospectively.
+[Compare all four checkouts](../receipt-replay.html) by opening the downloaded file in a browser. These are the original readings. The [two new traces](studies/2026-12-30-receipt-results.md) address a limitation of the earlier reader. It could display zero without an explicit money entry. That ambiguity cannot be resolved retrospectively.
 
 ## Live observations
 

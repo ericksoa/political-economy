@@ -44,7 +44,7 @@ Separate assumptions about production, ownership, credit, housing and political 
 
 Distinguish game-side observation from causal influence. Establish stable identity, compare repeated control runs, verify purchases and test an agent choice. Exit with a measured capability report, including unavailable evidence and rejected actions.
 
-The next test for #9 follows a [600-unit debit without an identified payee](decision-live.md). Compare [two unchanged runs](studies/2026-12-30-receipts.md) before resuming economic interventions. The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
+The [two unchanged runs](studies/2026-12-30-receipt-results.md) for #9 found 16 equal cash movements at local sites and five outside destinations with missing cash entries. No direct purchase record confirmed settlement. The next read-only test should follow the request through removal, trip or cancellation and look for an attributable payment. Keep the separate income endpoint for #11. The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 
 | Work item | Depends on |
 |---|---|

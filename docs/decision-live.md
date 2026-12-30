@@ -33,7 +33,7 @@ Both sides of both transfers were checked. The four accounts summed to **10,757*
 
 At 11:19 Todd’s plan favored allowing the next order. The actual instruction was available at 28,513,121, before the request, taking 62 ms. It scored allow 0.996 and defer 0.004. It left the route untouched. At 28,513,222 the game recorded a debit of 600 and a shopping increment of 600. The telecom target displayed as Fabius #416367.1 showed no cash or stock change. The ten-minute reading still showed zero target net. No matching credit was identified. We stopped the active trial on reviewing that discrepancy and did not treat it as verified seller settlement or continue to a second term. No council or private wage mismatch was observed. A comparable [unmatched telecom target](building-society.md) was already recorded under Mini. That observation does not resolve the missing link here.
 
-**[Next replication](studies/2026-12-30-receipts.md).** Keep model control off. Compare this route under repeated unchanged loads, recording any later payee, online indicator, competing records, service fees, stock movement and a bounded follow-up. Reconcile against all identifiable accounts and disclose residuals before introducing another live intervention.
+**[Unchanged replication](studies/2026-12-30-receipt-results.md).** With both models off, Todd again had a 600 telecom debit. The target in that load was Otford, with an outside marker and no money entry. In the other load Henry’s target was Fabius, with the same combination of an outside marker and missing money entry. Both examples show why the previous zero display is inconclusive. The pilot’s original recipient remains unknown.
 
 ## Performance observations
 

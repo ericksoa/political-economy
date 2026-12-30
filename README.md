@@ -19,9 +19,9 @@ The Windows mod runs alongside the game with local inference. The largest live n
 
 ### Who got paid?
 
-Open [the four-checkout replay](receipt-replay.html) locally to compare household and business balances from four earlier game sessions. The Martin household lost 600 during a telecom request. The destination showed zero before and after. The earlier reader did not distinguish a missing entry from an explicit zero. Even the two equal cash movements in the other Martin loads left delivery quantities unresolved.
+Todd made two telecom requests during the same [six-hour game run](docs/studies/2026-12-30-receipt-results.md). At 11:42 his household lost 600. The destination was an outside connection with a stock entry of zero and **no cash entry**. At 17:02 the household lost 550 and a local business gained 550. We can distinguish a missing balance from a measured zero. Neither request supplied a direct receipt.
 
-The [next two runs](docs/studies/2026-12-30-receipts.md) keep AI off and check the cash entries, location and ten minutes of follow-up. We need that evidence before attributing spending to local firms. See [the original observations](docs/transaction-attribution.md) for the account readings and their limits.
+The [read-only payment trace](mod/CivicObserver/README.md#trace-payments) followed 20 households on each of two loads with AI off. Sixteen requests showed equal cash movements at local sites. Five had outside destinations with unreadable credits. We still cannot identify local spending under the [study rules](docs/studies/2026-12-30-receipts.md). Open the [earlier four-checkout replay](receipt-replay.html) locally to see why we changed the measurement.
 
 ### What failed the test?
 
