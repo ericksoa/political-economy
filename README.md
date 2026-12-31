@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Did helping a shop borrow leave less credit for families?
+
+The [credit experiment](docs/studies/2026-12-31-credit-market-results.md) starts with a signed supply contract. After checkout, North gets a surprise storage bill. Compared with enforcement, waiving suspension brought North **one to five extra rations** on days 2–8 in all five settings. Over the three eight-day terms, households bought more meals in two settings, fewer in two and the same number in one.
+
+North accepted every bridge loan. Across the five settings the bank advanced 54 credits, recovered eight and lost 46 in principal. In one setting the bank had seven credits left at Home 3's turn, one short of the fixed eight-credit loan. In the waiver comparison Home 3 could borrow on four days and declined each time. The records let us distinguish the opportunity to buy from the purchase.
+
+[Open Credit in the paused lab](mod/CivicObserver/README.md#credit-and-supplier-suspensions) or run `python3 -B research/credit_results.py` for the [bridge ledger](research/credit-market-bridges.csv) and `python3 -B research/credit_access.py --detail` for the [household decisions](research/credit-market-days.csv). The accounts are fictional.
+
 ### Could one sale keep a shop from defaulting?
 
 In the [working capital experiment](docs/studies/2026-12-31-liquidity-results.md), North had 10 credits to spend and owed the warehouse 16. Selling one ration for eight on day one let North pay in full. In a second run with the shops' action labels swapped, that ration sold on day four. By then the warehouse had written off six credits.

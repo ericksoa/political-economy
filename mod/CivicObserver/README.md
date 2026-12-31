@@ -64,6 +64,18 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Credit and supplier suspensions
+
+Use **Cities II + Decision 8B** and follow the [lab precautions](#access-lab). Disable autosave and pause the disposable city. Pin a resident, then choose **Access lab → Credit**. The pin gives access to a four-household experiment that keeps its own books.
+
+1. Wait for **Four terms complete**. The meal grid includes a shared first term. Select term 2 to see the surprise storage bill of 48, issued after bargaining and first-day sales. Each store can still sell its own stock. The warehouse collects from North only above eight credits.
+2. **Plain** has no bill. **Stop** suspends North's deliveries for arrears. **Grace** keeps collection in place and waives the suspension. **Offer** gives North the choice of borrowing when the bank has enough cash. **Line** draws automatically when eligible. All five paths start term 2 with the same restriction on North's cash, lifted in term 3.
+3. The **Day 1 bank** row shows funds after household borrowing and before any business loan. A decision of **short** means the bank cannot cover the entire gap. **None** means no facility or no unpaid balance. **Take**, **pass** and **auto** separate acceptance, refusal and an automatic draw. The bank pays the warehouse directly.
+4. Compare North's units received on days 2–8 in Grace and Stop. Look at the warehouse collection, the amount borrowed and the final bank loss. A warehouse loss is an unpaid storage balance. Bank loss includes any unpaid fee. Click a home to follow its vote, job, debt and meals through the next terms. Click the header to inspect model timing.
+5. Exit without saving and restore autosave. Closing the game stops local inference.
+
+[Tests/Credit.cmd](Tests/Credit.cmd) builds the standalone study. With the local model running, pass an existing empty directory to write the six series. The in-game panel runs A. See the [protocol](../../docs/studies/2026-12-31-credit-market.md) and [results and replay](../../docs/studies/2026-12-31-credit-market-results.md).
+
 ## Liquidity and storage invoices
 
 Start **Cities II + Decision 8B**. Follow the [lab precautions](#access-lab), pause the disposable city with autosave off, pin a resident and select **Access lab → Liquidity**. The pin opens a separate economy. These payments and restrictions never change the resident's native bank balance.
