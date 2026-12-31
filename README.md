@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Can the warehouse pay for itself?
+
+[Production and profit](docs/studies/2026-12-31-margins-results.md) ends free supply after one opening term. A local AI manager chooses how many shifts to post and whether to buy a press. Civic Observer follows each batch through the warehouse, accounts for unsold stock and closes a firm when it has no stock and too little cash to restart.
+
+The manager posted fewer shifts than the automatic rule. Both manual paths lost **24 credits** in every setting. In the main comparison households bought 26 meals with manager discretion and 34 with automatic posting. The manager bought the press whenever offered. In the main run it earned 34.5 credits on operations. Equipment cost 16 and unsold food tied up 13.5, leaving **five extra credits in cash**. Home 1 earned no wages and paid for both its meals on credit.
+
+[Open the in-game panel](mod/CivicObserver/README.md#production-and-profit) or run `python3 -B research/verify_margins.py --test` to reconstruct the [warehouse accounts](research/margins-flows.csv) and [batches](research/margins-lots.csv). These are simulated firms in the paused lab. We set the price schedules, productivity increase and failure rule.
+
 ### Where does the warehouse money go?
 
 In [the warehouse experiment](docs/studies/2026-12-31-warehouse-results.md), the warehouse can buy inputs, pay displaced shop workers to process food and distribute cash to one household or all four. The shops negotiate wages, households decide whether to take shifts and the bank records unpaid debts.

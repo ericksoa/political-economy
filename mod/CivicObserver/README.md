@@ -64,9 +64,21 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Production and profit
+
+From **Cities II + Decision 8B**, take the [lab precautions](#access-lab). Pause the disposable city with autosave off, pin a resident and open **Access lab → Production and profit**. The pin opens the panel for a separate four-household economy. Its transactions never settle in native game accounts.
+
+1. Wait for **Four terms complete**. The top grid gives the warehouse's local operating result before investment each term. The initial 28 donated warehouse rations can bring in cash but never count as locally earned revenue. No more free food arrives.
+2. **Auto** posts the maximum affordable shifts, up to two. **Plan** lets the manager post fewer or none. **Dear** and **Shock** raise the cost per batch from eight to 32 for Plan and Auto respectively. **Press** lets the manager buy equipment. **Force** requires the purchase in term 2 if funded.
+3. Select a term and a path. **Dock cash** gives opening, gross sales and closing credits. Subtract wages, inputs, the fee and the investment from opening cash plus sales to recover the close. **Local result** subtracts the original cost of units sold and the operating fee from local wholesale revenue. Unsold units keep their cost even after a press purchase.
+4. **Failed** means the warehouse has nothing to sell and cannot fund another shift. **Open** can include an idle firm or one selling stock from an earlier term. The number of shifts funded is a limit. Only filled shifts produce goods.
+5. Select a home for its previous retail renewal, ballot, purchases and debt losses. Click the header for timing. Browsing submits no new requests. Close, exit without saving and restore autosave. Closing the game stops the model service launched by the shortcut.
+
+[Tests/Margins.cmd](Tests/Margins.cmd) compiles the exporter without game assemblies. Pass an existing empty output directory to run the six series with the verified local Decision service. See the [frozen rules](../../docs/studies/2026-12-31-margins.md) and [results and reproduction guide](../../docs/studies/2026-12-31-margins-results.md).
+
 ## Warehouse work and dividends
 
-Using **Cities II + Decision 8B** and the [lab precautions](#access-lab), pause the disposable city with autosave off. Pin a resident and choose **Access lab → Warehouse / Work and dividends**. The pin opens the experiment. No one in the native city changes job or receives a payment from this panel.
+Using **Cities II + Decision 8B** and the [lab precautions](#access-lab), pause the disposable city with autosave off. Pin a resident and choose **Access lab → Warehouse**. The pin opens the experiment. No one in the native city changes job or receives a payment from this panel.
 
 1. Wait for **Four terms complete**. The top table counts meals bought by four households, up to 32 per term. Only term 1 shares answers across paths. Select a term and path to view settled accounts.
 2. **Retain** adds 32 outside rations each later term. **Limited** adds 16. Both leave cash at the warehouse. **Work** adds 16 and can hire two workers after retail hiring. **Owner** adds a payout to Home 4. **Shared** uses the same payout rule and splits it among all four homes.
