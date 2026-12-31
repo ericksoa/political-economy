@@ -9,22 +9,24 @@ namespace CivicObserver
     {
         internal const int Paths = 4, Count = 2 + ElectionStudy.Terms * Paths;
         private static readonly string[] names = { "jobs", "invest", "forced", "full" };
-        internal static bool Includes(string path) { return Array.IndexOf(names, path) >= 0; }
+        internal static bool Includes(string path) { return Array.IndexOf(names, path) >= 0 || WarehouseStudy.Includes(path); }
 
-        internal static FirmBatch Create(int run)
+        internal static FirmBatch Create(int run) { return Create(run, names); }
+
+        internal static FirmBatch Create(int run, string[] paths)
         {
             if (run < 1 || run > 6) throw new ArgumentOutOfRangeException("run");
             int rotation = run == 2 ? 1 : run == 3 ? 2 : 0;
             int offset = run == 4 ? 2 : 0;
             bool swap = run == 5;
-            var markets = new FirmMarket[Count];
+            var markets = new FirmMarket[2 + ElectionStudy.Terms * paths.Length];
             markets[0] = new FirmMarket(1, "memory", null, rotation, offset, swap);
             markets[1] = new FirmMarket(2, "memory", markets[0], rotation, offset, swap);
-            for (int i = 2; i < Count; i++)
+            for (int i = 2; i < markets.Length; i++)
             {
-                int term = (i - 2) / Paths + 1;
-                var election = new ElectionTerm(term, names[(i-2) % Paths]);
-                markets[i] = new FirmMarket(election, term == 1 ? null : markets[i-Paths],
+                int term = (i - 2) / paths.Length + 1;
+                var election = new ElectionTerm(term, paths[(i-2) % paths.Length]);
+                markets[i] = new FirmMarket(election, term == 1 ? null : markets[i-paths.Length],
                     markets[1], rotation, offset, swap, true);
             }
             return new FirmBatch(markets);
@@ -244,6 +246,7 @@ namespace CivicObserver
                 w.Employer + ", wage " + w.Wage + ", lost renewal " + (w.Cut ? "yes" : "no") +
                 ", meals " + Served(h) + ", tax " + Book.Taxed(h) + ", aid " + Book.Aid(h) +
                 ", spending " + PrivateSpend(h) + ", debt written off " + Book.WrittenOff(h) +
+                (Plant != null && Book.Dividend(h) > 0 ? ", dividend " + Book.Dividend(h) : "") +
                 ", cash " + Book.Cash(h) + ", still due " + Book.Owed(h) + ". Public balance " + Book.Treasury + ".";
         }
     }

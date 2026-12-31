@@ -95,7 +95,7 @@ namespace CivicObserver
                 if (Work != null) target[i] = Math.Min(target[i], Work.Firms[i].Capacity);
             }
             int next = day.Day % 2;
-            for (int slot = 0; slot < day.Cap; ++slot)
+            for (int slot = 0; slot < day.Cap && Book.Stock(Dock) > 0; ++slot)
             {
                 if (target[next] == 0) next = 1 - next;
                 if (target[next] == 0) break;
@@ -150,6 +150,8 @@ namespace CivicObserver
                 ". Your food discount is " + Discount(home) + " per ration.";
             if (Work != null)
                 state += " Earned " + Book.Wages(home) + " this term. No guaranteed future pay.";
+            if (Plant != null && Book.Dividend(home) > 0)
+                state += " Dividend received " + Book.Dividend(home) + ".";
             if (credit && Work != null)
                 state += " Choosing a store borrows 8 and buys the meal. You owe 9 at the next opening. " +
                     "If you cannot repay, the bank takes available cash, writes off the rest and blocks borrowing then.";
@@ -218,6 +220,8 @@ namespace CivicObserver
                     foreach (var ballot in PollBefore()) yield return ballot;
                 if (Work != null)
                     foreach (var decision in Hiring()) yield return decision;
+                if (Plant != null)
+                    foreach (var decision in Produce()) yield return decision;
                 if (Persistent) SettleLoans();
                 Fund();
             }
@@ -310,6 +314,7 @@ namespace CivicObserver
                 History.Add(day);
                 last = day;
             }
+            if (Plant != null) CheckWarehouse();
             if (Fiscal && Election == null)
                 foreach (var ballot in PollAfter()) yield return ballot;
         }

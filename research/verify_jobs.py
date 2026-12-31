@@ -28,7 +28,7 @@ class Employment:
     tax: tuple = ZERO
 
 
-def payroll(run, term, path, policy, ask, start, prior):
+def payroll(run, term, path, policy, ask, start, prior, *, dock=None):
     """Settle employment and debt. The daily market will collect the capped taxes."""
     tills = list(start.cash)
     slots, capex, staff = [0, 0], [0, 0], [0, 0]
@@ -92,6 +92,11 @@ def payroll(run, term, path, policy, ask, start, prior):
             if employer[h] == "none" and prior.employer[h] != SHOPS[s]:
                 negotiate(s, h)
 
+    opening = start.wallet
+    supplier = 0
+    if dock is not None:
+        start = dock.settle(term, ask, start, homes, employer, wage)
+        supplier = dock.supplier
     earned = [start.wallet[h] + wage[h] for h in HOMES]
     repay = [min(earned[h], start.debt[h]) for h in HOMES]
     loss = tuple(start.debt[h] - repay[h] for h in HOMES)
@@ -101,7 +106,7 @@ def payroll(run, term, path, policy, ask, start, prior):
     jobs = Employment(tuple(employer), tuple(machine), capacity, loss, tax)
     funded = replace(start, wallet=wallet, debt=ZERO, cash=tuple(tills),
                      bank=start.bank + sum(repay), wholesale=start.wholesale + sum(capex))
-    workers = [dict(home=h, opening=start.wallet[h], employer=employer[h], wage=wage[h],
+    workers = [dict(home=h, opening=opening[h], employer=employer[h], wage=wage[h],
                     cut=cut[h], repay=repay[h], loss=loss[h], tax=tax[h]) for h in HOMES]
     firms = []
     for s, name in enumerate(SHOPS):
@@ -111,30 +116,37 @@ def payroll(run, term, path, policy, ask, start, prior):
                 f"{name}: payroll does not reconcile")
         firms.append(dict(shop=name, slots=slots[s], staff=staff[s], machine=machine[s],
                           capex=capex[s], capacity=capacity[s], payroll=paid))
-    require(sum(wallet) + sum(tills) + funded.wholesale + funded.treasury + funded.bank == 376 and
+    require(sum(wallet) + sum(tills) + funded.wholesale + supplier + funded.treasury + funded.bank == 376 and
             sum(repay) + sum(loss) == sum(start.debt), "opening cash or claims do not reconcile")
     return funded, jobs, workers, firms, talks
 
 
 def replay(choices, days, votes, workers, firms, talks):
+    records = dict(choices=choices, days=days, votes=votes, workers=workers, firms=firms, talks=talks)
+    return replay_series(records, FILES, ROUNDS)
+
+
+def replay_series(records, schemas, rounds, dock_factory=None):
     def rows(name, records):
-        fields = set(FILES[name].split(","))
+        fields = set(schemas[name].split(","))
         for i, record in enumerate(records, 2):
             require(isinstance(record, dict) and record.keys() == fields and
                     all(isinstance(x, str) for x in record.values()), f"{name}: malformed row {i}")
             yield record
 
-    streams = {name: rows(name, records) for name, records in
-               zip(FILES, (choices, days, votes, workers, firms, talks))}
+    streams = {name: rows(name, records[name]) for name in schemas}
     calls = []
     for run, rotation in enumerate((0, 1, 2, 0, 0, 0), 1):
         first = len(calls)
-        memory, previous, common = ((), ()), {}, {}
-        for term, paths in ROUNDS:
+        memory, previous, common, docks = ((), ()), {}, {}, {}
+        for term, paths in rounds:
             for path in paths:
                 tag = f"run {run} term {term} {path}"
                 index = dict(run=run, term=term, path=path)
-                reuse = term == 1 and path != PATHS[0]
+                reuse = term == 1 and path != paths[0]
+                if term == 1 and dock_factory is not None:
+                    docks[path] = dock_factory(path)
+                dock = docks.get(path)
                 step = 0
 
                 def take(day, stage, actor, labels):
@@ -168,7 +180,9 @@ def replay(choices, days, votes, workers, firms, talks):
                 policy, start, jobs = "memory", Accounts(bank=0), None
                 if term:
                     incumbent, closing, prior = previous.get(path, ("-", OPEN, Employment()))
-                    start = replace(closing, warehouse=closing.warehouse + 32) if term > 1 else OPEN
+                    start = closing
+                    if term > 1 and dock is None:
+                        start = replace(closing, warehouse=closing.warehouse + 32)
                     source = "after" if term > 1 else "prior"
                     polls = []
                     for h in HOMES:
@@ -179,17 +193,21 @@ def replay(choices, days, votes, workers, firms, talks):
                     policy = winner([r["pick"] for r in polls], term)
                     for row in polls:
                         expect(row, f"{tag} ballot {row['actor']}", policy=policy)
-                    start, jobs, homes, shops, deals = payroll(run, term, path, policy, ask, start, prior)
-                    for name, records in (("workers", homes), ("firms", shops), ("talks", deals)):
-                        for i, record in enumerate(records):
+                    start, jobs, homes, shops, deals = payroll(run, term, path, policy, ask, start, prior,
+                                                              dock=dock)
+                    for name, ledger in (("workers", homes), ("firms", shops), ("talks", deals)):
+                        for i, record in enumerate(ledger):
                             expect(next(streams[name], None), f"{tag} {name} {i}", **index, **record)
 
-                history, closing = simulate(run, term, path, policy, ask, memory, start, jobs=jobs)
+                history, closing = simulate(run, term, path, policy, ask, memory, start, jobs=jobs, dock=dock)
                 require(not reuse or step == len(common), f"{tag}: incomplete shared term")
                 for day in history:
                     expect(next(streams["days"], None), f"{tag} day {day['day']}",
                            **index, policy=policy, **day)
                 if term:
+                    if dock is not None:
+                        expect(next(streams["flows"], None), f"{tag} flows", **index,
+                               **dock.finish(history, closing))
                     previous[path] = policy, closing, jobs
                 else:
                     memory = tuple(memory[i] + (experience(history, s),) for i, s in enumerate("ns"))
@@ -279,6 +297,12 @@ def test_rules():
 def test_denials(choices, days, votes, workers, firms, talks):
     test_rules()
     data = dict(choices=choices, days=days, votes=votes, workers=workers, firms=firms, talks=talks)
+    return reject_damaged(data, replay, PATHS)
+
+
+def reject_damaged(data, replay, paths):
+    choices, days, votes = data["choices"], data["days"], data["votes"]
+    workers, firms = data["workers"], data["firms"]
     count = 0
 
     def reject(**changes):
@@ -305,7 +329,7 @@ def test_denials(choices, days, votes, workers, firms, talks):
         for field in rows[0]:
             reject(**{name: change(rows, 0, **{field: "-2"})})
 
-    i = find(choices, term="1", path="invest", stage="reply")
+    i = find(choices, term="1", path=paths[1], stage="reply")
     for field in ANSWER:
         options = choices[i]["menu"].split("/") if field == "pick" else ("1", "2")
         reject(choices=change(choices, i, **{field: next(v for v in options if v != choices[i][field])}))
@@ -313,7 +337,7 @@ def test_denials(choices, days, votes, workers, firms, talks):
         reject(choices=change(choices, 0, **fields))
     reject(choices=change(choices, find(choices, path="warm2"), call="1"))
     reject(choices=change(choices, find(choices, run="6"), call="2"))
-    for path in PATHS:
+    for path in paths:
         i = find(choices, path=path, term="2", stage="after")
         reject(choices=change(choices, i, call=choices[find(choices, path=path, term="1")]["call"]))
         reject(votes=change(votes, find(votes, path=path, term="2"), incumbent="-"))
@@ -329,7 +353,7 @@ def test_denials(choices, days, votes, workers, firms, talks):
         reject(firms=change(firms, i, capex="0" if firms[i]["capex"] == "24" else "24"))
     # Flipping a branch with a legal alternative must invalidate the later
     # requests or settlements, even when the reported answer is well formed.
-    for stage in ("machine", "staff", "offer", "reply", "response", "final", "loan"):
+    for stage in ("machine", "staff", "offer", "reply", "response", "final", "loan", "dock"):
         i = next((i for i, r in enumerate(choices) if r["stage"] == stage and r["term"] != "1"), None)
         if i is not None:
             pick = next(v for v in choices[i]["menu"].split("/") if v != choices[i]["pick"])

@@ -77,6 +77,7 @@ namespace CivicObserver
             Wealth = wealth;
             Election = election;
             if (JobsStudy.Includes(election.Path)) Work = new JobsBook();
+            if (WarehouseStudy.Includes(election.Path)) Plant = new WarehouseBook(election);
             previousTerm = previous;
         }
 

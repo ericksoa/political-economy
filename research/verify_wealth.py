@@ -38,7 +38,7 @@ def opening(term, path, last):
                    warehouse=last.warehouse + 32)
 
 
-def simulate(run, term, path, policy, ask, memory, start, *, jobs=None):
+def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=None):
     """Reconstruct one eight-day market. No CSV balances enter this calculation."""
     carry = term > 1 and path != "reset"
     credit = jobs is not None or path in ("credit",) + BALLOT
@@ -58,6 +58,8 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None):
     order = [min(max(0, 2 - stock[s]), cash[s] // 3) if carry else 0 for s in range(2)]
     periods = term if carry else 1
     total = 376 if jobs is not None else (232 if term else 200) + 176 * (periods - 1)
+    units = 32 * periods if dock is None else dock.units
+    supplier = 0 if dock is None else dock.supplier
     for day in range(1, 9):
         cap = 1 if term == 2 and day in (4, 5) else 4
         if day == 1 and not carry:
@@ -166,8 +168,8 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None):
 
         # Debt is a claim, not new money. Neither unused grants nor bank
         # reserves may silently fund another account.
-        require(warehouse + sum(stock) + start.eaten + sum(meals) == 32 * periods and
-                treasury + bank + wholesale + sum(cash) + sum(wallet) == total and
+        require(warehouse + sum(stock) + start.eaten + sum(meals) == units and
+                treasury + bank + wholesale + supplier + sum(cash) + sum(wallet) == total and
                 treasury + sum(aid) == start.treasury + sum(tax) and
                 bank + 8 * debt.count(9) == start.bank and
                 min([treasury, bank, warehouse] + stock + wallet + cash) >= 0 and

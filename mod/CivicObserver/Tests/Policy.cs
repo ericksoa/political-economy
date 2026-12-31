@@ -5,6 +5,20 @@ using System.Threading;
 
 namespace CivicObserver
 {
+    internal static class WarehouseRunner
+    {
+        private static int Main(string[] args) { return PolicyRunner.Run(args, true, true, true, true); }
+
+        internal static void Write(string key, FirmMarket market, StreamWriter flows)
+        {
+            var p = market.Plant;
+            var book = market.Book;
+            flows.WriteLine(key + string.Join(",", new object[] { p.Opening, market.WholesaleSales, p.Outside,
+                p.Slots, p.Hires, book.Inputs, p.Output, p.Payroll, book.Till(WarehouseBook.Supplier), p.Dividends,
+                book.Dividend(0), book.Dividend(1), book.Dividend(2), book.Dividend(3), book.Till(2) }));
+        }
+    }
+
     internal static class JobsRunner
     {
         private static int Main(string[] args) { return PolicyRunner.Run(args, true, true, true); }
@@ -44,9 +58,9 @@ namespace CivicObserver
     {
         private static int Main(string[] args) { return Run(args, false); }
 
-        internal static int Run(string[] args, bool binding, bool wealth = false, bool jobs = false)
+        internal static int Run(string[] args, bool binding, bool wealth = false, bool jobs = false, bool warehouse = false)
         {
-            string name = jobs ? "jobs" : wealth ? "wealth" : binding ? "election" : "policy";
+            string name = warehouse ? "warehouse" : jobs ? "jobs" : wealth ? "wealth" : binding ? "election" : "policy";
             string columns = binding ? "run,term,path," : "run,arm,";
             Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
             if (args.Length != 1 || !Directory.Exists(args[0])) return 2;
@@ -54,10 +68,13 @@ namespace CivicObserver
             string results = Path.Combine(args[0], name + "-days.csv");
             string votes = Path.Combine(args[0], name + "-votes.csv");
             if (File.Exists(decisions) || File.Exists(results) || File.Exists(votes)) return 3;
-            string staff = Path.Combine(args[0], "jobs-workers.csv");
-            string stores = Path.Combine(args[0], "jobs-firms.csv");
-            string deals = Path.Combine(args[0], "jobs-talks.csv");
+            string staff = Path.Combine(args[0], name + "-workers.csv");
+            string stores = Path.Combine(args[0], name + "-firms.csv");
+            string deals = Path.Combine(args[0], name + "-talks.csv");
             if (jobs && (File.Exists(staff) || File.Exists(stores) || File.Exists(deals))) return 3;
+            string dock = Path.Combine(args[0], name + "-flows.csv");
+            if (warehouse && File.Exists(dock)) return 3;
+            using (var flows = warehouse ? new StreamWriter(new FileStream(dock, FileMode.CreateNew)) : null)
             using (var workers = jobs ? new StreamWriter(new FileStream(staff, FileMode.CreateNew)) : null)
             using (var firms = jobs ? new StreamWriter(new FileStream(stores, FileMode.CreateNew)) : null)
             using (var talks = jobs ? new StreamWriter(new FileStream(deals, FileMode.CreateNew)) : null)
@@ -77,9 +94,11 @@ namespace CivicObserver
                     firms.WriteLine(columns + "shop,slots,staff,machine,capex,capacity,payroll");
                     talks.WriteLine(columns + "home,shop,offer,reply,response,final,wage");
                 }
+                if (warehouse) flows.WriteLine(columns +
+                    "opening,receipts,outside,slots,hires,inputs,output,payroll,supplier,dividends,d0,d1,d2,d3,closing");
                 for (int run = 1; run <= 6; ++run)
                 {
-                    var batch = jobs ? JobsStudy.Create(run) : wealth ? WealthStudy.Create(run) : binding ? ElectionStudy.Create(run) : PolicyStudy.Create(run);
+                    var batch = warehouse ? WarehouseStudy.Create(run) : jobs ? JobsStudy.Create(run) : wealth ? WealthStudy.Create(run) : binding ? ElectionStudy.Create(run) : PolicyStudy.Create(run);
                     while (!batch.Done)
                     {
                         var q = batch.Current;
@@ -99,6 +118,7 @@ namespace CivicObserver
                         string identity = run + "," + (binding ? m.TermNumber + "," : "") + path + ",";
                         string prefix = identity + m.Policy + ",";
                         if (m.Work != null) JobsRunner.Write(identity, m, workers, firms, talks);
+                        if (m.Plant != null) WarehouseRunner.Write(identity, m, flows);
                         foreach (var use in batch.Uses[i])
                         {
                             var a = batch.Calls[use.Call - 1];
@@ -124,6 +144,7 @@ namespace CivicObserver
                     days.Flush();
                     calls.Flush();
                     polls.Flush();
+                    if (warehouse) flows.Flush();
                     if (jobs) { workers.Flush(); firms.Flush(); talks.Flush(); }
                     Console.WriteLine("Run {0} / {1} fresh / {2} reused", run, batch.Calls.Count, batch.Reused);
                 }

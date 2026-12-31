@@ -35,7 +35,8 @@ namespace CivicObserver
         internal bool CreditEnabled { get { return Persistent && Election.Path != "save"; } }
         private int Carried { get { return Persistent ? TermNumber - 1 : 0; } }
         private int PriorMeals { get { return Carried > 0 ? previousTerm.PriorMeals + previousTerm.Book.Eaten : 0; } }
-        private int ExpectedStock { get { return 32 + 32 * Carried - PriorMeals; } }
+        private int ExpectedStock { get { return Plant != null ? (Carried == 0 ? 4 : previousTerm.Book.Available) + Plant.Outside + Plant.Output
+                : 32 + 32 * Carried - PriorMeals; } }
         private int ExpectedCash { get { return Work != null ? 376 : 200 + (Wealth ? 32 : 0) + 176 * Carried; } }
 
         // Money and claims are different. Net financial wealth deducts the
@@ -48,6 +49,11 @@ namespace CivicObserver
             if (History.Count != 0 || Book.Journal.Count != 0)
                 throw new InvalidOperationException("Term already opened");
             int[] tills = { 12, 12, 0 }, goods = { 2, 2, 28 };
+            if (Plant != null)
+            {
+                Array.Resize(ref tills, 4);
+                Array.Resize(ref goods, 4);
+            }
             var wallets = (int[])(Work == null ? endowments : savings).Clone();
             if (Work != null) tills[0] = tills[1] = 144;
             var due = new int[4];
@@ -66,14 +72,14 @@ namespace CivicObserver
                     wallets[home] = old.Cash(home) + (Work == null ? endowments[home] : 0);
                     due[home] = old.Owed(home);
                 }
-                for (int shop = 0; shop <= Dock; shop++)
+                for (int shop = 0; shop < tills.Length; shop++)
                 {
                     tills[shop] = old.Till(shop);
                     goods[shop] = old.Stock(shop);
                 }
                 // New outside supply goes to the warehouse, not directly to
                 // retailers. The shops buy their opening refill after voting.
-                goods[Dock] += 32;
+                goods[Dock] += Plant == null ? 32 : Plant.Outside;
             }
             Book = new FoodLedger(tills, goods, wallets, treasury, bank, due);
             if (!Book.Audit()) throw new InvalidOperationException("Invalid opening balances");

@@ -11,7 +11,8 @@ namespace CivicObserver
                 f.Eaten, f.Unmet, f.Refunded, f.OrderCount, f.Cash(0), f.Pantry(0), f.Cash(1),
                 f.Pantry(1), f.Journal.Count, f.Treasury, f.Taxed(0), f.Taxed(1), f.Aid(0), f.Aid(1),
                 f.Bank, f.Owed(0), f.Owed(1), f.Borrowed(0), f.Borrowed(1), f.Repaid(0), f.Repaid(1),
-                f.Wages(0), f.Wages(1), f.WrittenOff(0), f.WrittenOff(1), f.Till(0) };
+                f.Wages(0), f.Wages(1), f.WrittenOff(0), f.WrittenOff(1), f.Till(0),
+                f.Inputs, f.Dividend(0), f.Dividend(1) };
         }
 
         private static void Reject(Action<bool, string> check, FoodLedger f, Func<bool> attempt, string reason)
@@ -336,6 +337,53 @@ namespace CivicObserver
             Reject(check, f, () => f.SponsoredSale("more", "b", 0, 1, 0, 1), "cumulative aid overflow after payroll");
         }
 
+        private static void Warehouse(Action<bool, string> check)
+        {
+            var f = new FoodLedger(new[] { 6, 0, 10, 0 }, new[] { 0, 0, 0, 1 }, 16, 9);
+            Reject(check, f, () => f.BuyInputs("a", 2, 2, 1), "self-supply");
+            Reject(check, f, () => f.BuyInputs("a", 2, 4, 1), "unknown supplier");
+            Reject(check, f, () => f.BuyInputs("a", 2, 3, 0), "empty input order");
+            Reject(check, f, () => f.BuyInputs("a", 2, 3, 11), "unfunded input order");
+            check(f.BuyInputs("a", 2, 3, 2) && f.BuyInputs("b", 2, 3, 3) && f.Inputs == 5 &&
+                f.Stock(2) == 5 && f.Stock(3) == 1 && f.Till(2) == 5 && f.Till(3) == 5 && Balanced(f, 2),
+                "external inputs add five prepared units without taking supplier stock");
+            Reject(check, f, () => f.BuyInputs("a", 2, 3, 2), "input replay");
+            Reject(check, f, () => f.PayDividend("a", 2, 0, 1), "reuse input event for dividend");
+            Reject(check, f, () => f.PayDividend("d", 2, 0, 6), "dividend from expected future sales");
+            Reject(check, f, () => f.PayDividend("d", 2, 0, -1), "negative dividend");
+            check(f.Restock("ship", 2, 0, 2, 3) && f.PayWage("w", 2, 0, 2) && f.PayDividend("d", 2, 0, 3) &&
+                f.PayDividend("other", 2, 1, 1) && f.Till(2) == 5 && f.Wages(0) == 2 && f.Dividend(0) == 3 &&
+                f.Cash(0) == 21 && f.Wages(1) == 0 && f.Dividend(1) == 1 && f.Cash(1) == 10 && Balanced(f, 6),
+                "the warehouse can pay workers and nonworking owners from wholesale receipts");
+            Reject(check, f, () => f.PayDividend("again", 3, 0, 1), "second dividend even from a different merchant");
+            check(f.SponsoredSale("sale", "order", 0, 4, 0, 0) && f.Eat("eat", 0, 1) && f.Available == 5 &&
+                f.Eaten == 1 && Balanced(f, 8), "input units reconcile through sale and consumption");
+
+            var copy = f.Journal.ToArray();
+            check(copy[0].Kind == "Inputs" && copy[0].Seller == 3 && copy[0].Buyer == 2 &&
+                copy[0].Credits == 2 && copy[0].Units == 2 && copy[4].Kind == "Dividend" && copy[4].Home == 0 &&
+                copy[4].Seller == 2 && copy[4].Credits == 3 && copy[4].HouseholdPaid == 0 && f.Audit(copy),
+                "input and dividend receipts replay independently");
+            copy[0] = new FoodLedger.Receipt("a", null, "Inputs", -1, 2, 1, 0, 0, 3, 2);
+            copy[1] = new FoodLedger.Receipt("b", null, "Inputs", -1, 3, 4, 0, 0, 3, 2);
+            check(!f.Audit(copy), "reject offsetting forged input prices even with unchanged total cost");
+            copy = f.Journal.ToArray();
+            copy[0] = f.Journal[2];
+            copy[2] = f.Journal[0];
+            check(!f.Audit(copy), "later purchases cannot supply an earlier shipment");
+            copy = f.Journal.ToArray();
+            copy[5] = new FoodLedger.Receipt("other", null, "Dividend", 0, 0, 1, 0, 0, 2);
+            check(!f.Audit(copy) && f.Audit(), "reject a redirected second payout without mutating the journal");
+
+            f = new FoodLedger(new[] { int.MaxValue, 0 }, new[] { 0, 1 }, int.MaxValue, 1);
+            Reject(check, f, () => f.PayDividend("d", 0, 0, 1), "overflowing dividend wallet");
+            check(f.BuyInputs("a", 0, 1, int.MaxValue - 1) && f.Reserve("hold", "x", 0, 1, 1) &&
+                f.Audit(), "open reservation at the aggregate unit limit");
+            Reject(check, f, () => f.BuyInputs("b", 0, 1, 1), "input overflow hidden by reserved stock");
+            check(f.Fail("fail", "x", 0) && f.Refund("refund", "x") && f.Available == int.MaxValue &&
+                f.Audit(), "return of reserved food still fits after a refused purchase");
+        }
+
         private static void Maturity(Action<bool, string> check)
         {
             var f = new FoodLedger(new[] { 13 }, new[] { 6 }, new[] { 12, 0 }, 0, 16, new[] { 9, 9 });
@@ -382,6 +430,7 @@ namespace CivicObserver
             PublicPayments(check);
             Credit(check);
             PayrollAndInvestment(check);
+            Warehouse(check);
             Maturity(check);
             var f = new FoodLedger(10, 6, 22, 9);
             check(Balanced(f, 0) && f.Reserve("ra", "a", 0, 4, 5) && Balanced(f, 1) &&
