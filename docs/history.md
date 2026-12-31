@@ -2,7 +2,7 @@
 
 A factory installs a machine. A worker loses hours, buys cheaper goods and might still collect a dividend. **What changes for that household, and how would we know?** Following the money led from a paper factory to neighborhood elections and eventually to a shopper whose household paid for goods 84 game minutes before the visit.
 
-[First experiments](#27-december-2026) · [Inside Cities II](#28-december-2026) · [Household decisions and elections](#29-december-2026) · [Work and ownership](#30-december-2026) · [Following a payment](#who-got-the-money) · [Food and competing shops](#when-does-food-reach-the-pantry) · [Shop memory](#can-shops-learn-from-an-earlier-market) · [Food aid and votes](#who-benefited-from-food-aid) · [Binding elections](#31-december-2026) · [Wealth and debt](#who-moved-up-when-wealth-carried-forward) · [Jobs and unemployment](#who-ate-more-when-shops-kept-their-workers)
+[First experiments](#27-december-2026) · [Inside Cities II](#28-december-2026) · [Household decisions and elections](#29-december-2026) · [Work and ownership](#30-december-2026) · [Following a payment](#who-got-the-money) · [Food and competing shops](#when-does-food-reach-the-pantry) · [Shop memory](#can-shops-learn-from-an-earlier-market) · [Food aid and votes](#who-benefited-from-food-aid) · [Binding elections](#31-december-2026) · [Wealth and debt](#who-moved-up-when-wealth-carried-forward) · [Jobs and unemployment](#who-ate-more-when-shops-kept-their-workers) · [Warehouse work](#what-happened-when-the-warehouse-hired-workers)
 
 Dates follow the commits in UTC. Each short code links to the change itself. You can also [browse every commit](https://github.com/ericksoa/political-economy/commits/main/). The [work map](work.md) tracks open questions. Throughout this history, **native** means the game supplied the event. Civic Observer can add rules that transfer game cash. Some experiments run entirely on fictional accounts, even when their results appear inside the game.
 
@@ -155,3 +155,11 @@ We replaced guaranteed household income with wages negotiated and paid from shop
 Both shops bought machinery whenever offered. They cut the same jobs without it. The first launch lost its model connection before an answer arrived. After a [documented retry](studies/2026-12-31-jobs-amendment.md), the paused city reproduced the four paths on fictional accounts. The study cannot tell us whether automation displaces native Cities II workers or real employees.
 
 [Study and results](studies/2026-12-31-jobs-results.md) · [Workers](../research/jobs-workers.csv) · [Negotiations](../research/jobs-talks.csv) · [Daily records](../research/jobs-days.csv) · [Independent replay](../research/verify_jobs.py) · [`65f87fb`](https://github.com/ericksoa/political-economy/commit/65f87fb0d4a9f7e9a5ee328dda5976e00308eb41)
+
+### What happened when the warehouse hired workers?
+
+The warehouse had kept every credit it earned. We let it pay workers to process food and halved the free outside supply. In the main comparison both paths added 96 rations over 24 days. Households bought **34 meals instead of 30**. Homes 1 and 4 took warehouse shifts and gained four meals each. Homes 2 and 3 lost one and three respectively. Home 3 lost its shop job in the final term.
+
+Meals increased in all five settings. Splitting dividends equally beat paying Home 4 alone in only two. Wages and borrowing also changed. The local AI chose whether to take a shift in a fictional economy inside the paused game. We fixed pay and output per shift.
+
+[Study and results](studies/2026-12-31-warehouse-results.md) · [Warehouse accounts](../research/warehouse-flows.csv) · [Workers](../research/warehouse-workers.csv) · [Daily records](../research/warehouse-days.csv) · [Independent replay](../research/verify_warehouse.py) · [`522db93`](https://github.com/ericksoa/political-economy/commit/522db93e54657e1950ce325599bdb4abb20ec80b)
