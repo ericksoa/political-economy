@@ -2,7 +2,7 @@
 
 A factory installs a machine. A worker loses hours, buys cheaper goods and might still collect a dividend. **What changes for that household, and how would we know?** Following the money led from a paper factory to neighborhood elections and eventually to a shopper whose household paid for goods 84 game minutes before the visit.
 
-[First experiments](#27-december-2026) · [Inside Cities II](#28-december-2026) · [Household decisions and elections](#29-december-2026) · [Work and ownership](#30-december-2026) · [Following a payment](#who-got-the-money) · [Food and competing shops](#when-does-food-reach-the-pantry) · [Shop memory](#can-shops-learn-from-an-earlier-market) · [Food aid and votes](#who-benefited-from-food-aid) · [Binding elections](#31-december-2026) · [Wealth and debt](#who-moved-up-when-wealth-carried-forward) · [Jobs and unemployment](#who-ate-more-when-shops-kept-their-workers) · [Warehouse work](#what-happened-when-the-warehouse-hired-workers) · [Production and profit](#could-the-warehouse-cover-its-costs-without-free-shipments)
+[First experiments](#27-december-2026) · [Inside Cities II](#28-december-2026) · [Household decisions and elections](#29-december-2026) · [Work and ownership](#30-december-2026) · [Following a payment](#who-got-the-money) · [Food and competing shops](#when-does-food-reach-the-pantry) · [Shop memory](#can-shops-learn-from-an-earlier-market) · [Food aid and votes](#who-benefited-from-food-aid) · [Binding elections](#31-december-2026) · [Wealth and debt](#who-moved-up-when-wealth-carried-forward) · [Jobs and unemployment](#who-ate-more-when-shops-kept-their-workers) · [Warehouse work](#what-happened-when-the-warehouse-hired-workers) · [Production and profit](#could-the-warehouse-cover-its-costs-without-free-shipments) · [Wholesale bargaining](#could-bargaining-keep-food-moving)
 
 Dates follow the commits in UTC. Each short code links to the change itself. You can also [browse every commit](https://github.com/ericksoa/political-economy/commits/main/). The [work map](work.md) tracks open questions. Throughout this history, **native** means the game supplied the event. Civic Observer can add rules that transfer game cash. Some experiments run entirely on fictional accounts, even when their results appear inside the game.
 
@@ -171,3 +171,13 @@ We stopped free deliveries after the first term. Letting the local AI choose how
 Every manager offered a press bought one. In the main run, the warehouse earned 34.5 credits before equipment costs. The press cost 16 and unsold food tied up another 13.5, leaving **five extra credits in cash**. Home 1 earned no wages and borrowed for both its meals. We set the press’s productivity and the closure rule in this fictional economy.
 
 [Study and results](studies/2026-12-31-margins-results.md) · [Warehouse accounts](../research/margins-flows.csv) · [Inventory lots](../research/margins-lots.csv) · [Household records](../research/margins-days.csv) · [Independent replay](../research/verify_margins.py) · [`f9c032c`](https://github.com/ericksoa/political-economy/commit/f9c032c45c09d5c299495eea776f8e0ea99158f8)
+
+### Could bargaining keep food moving?
+
+We let shops counter the warehouse’s asking price. In the first run both shops offered six credits against a quote of seven. The warehouse declined both and produced nothing for three terms. Families bought the two meals left on the shelves.
+
+We [clarified the automatic refill and input costs](studies/2026-12-31-wholesale-amendment.md) in the local AI’s instructions. This time the warehouse accepted North’s counter and South agreed to seven. Families bought **38 meals over 24 days**, compared with 30 when shops could only accept or refuse and 26 at a fixed price.
+
+Both descriptions changed together. Bargaining beat the fixed price in four of five settings. Renaming the options changed 12 of 24 isolated bids that allowed a counteroffer. This fictional market was sensitive to how we described its rules.
+
+[Study and results](studies/2026-12-31-wholesale-results.md) · [First run](../research/wholesale-pilot/wholesale-contracts.csv) · [Amended contracts](../research/wholesale-contracts.csv) · [Daily records](../research/wholesale-days.csv) · [Bid tests](../research/wholesale-probes.csv) · [Independent replay](../research/verify_wholesale.py) · [`469ab0a`](https://github.com/ericksoa/political-economy/commit/469ab0ab60291d3239b8bad3bb8b302c0f97107c)
