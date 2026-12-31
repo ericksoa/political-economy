@@ -2,7 +2,7 @@
 
 A factory installs a machine. A worker loses hours, buys cheaper goods and might still collect a dividend. **What changes for that household, and how would we know?** Following the money led from a paper factory to neighborhood elections and eventually to a shopper whose household paid for goods 84 game minutes before the visit.
 
-[First experiments](#27-december-2026) · [Inside Cities II](#28-december-2026) · [Household decisions and elections](#29-december-2026) · [Work and ownership](#30-december-2026) · [Following a payment](#who-got-the-money) · [Food and competing shops](#when-does-food-reach-the-pantry) · [Shop memory](#can-shops-learn-from-an-earlier-market) · [Food aid and votes](#who-benefited-from-food-aid)
+[First experiments](#27-december-2026) · [Inside Cities II](#28-december-2026) · [Household decisions and elections](#29-december-2026) · [Work and ownership](#30-december-2026) · [Following a payment](#who-got-the-money) · [Food and competing shops](#when-does-food-reach-the-pantry) · [Shop memory](#can-shops-learn-from-an-earlier-market) · [Food aid and votes](#who-benefited-from-food-aid) · [Binding elections](#31-december-2026)
 
 Dates follow the commits in UTC. Each short code links to the change itself. You can also [browse every commit](https://github.com/ericksoa/political-economy/commits/main/). The [work map](work.md) tracks open questions. Throughout this history, **native** means the game supplied the event. Civic Observer can add rules that transfer game cash. Some experiments run entirely on fictional accounts, even when their results appear inside the game.
 
@@ -129,3 +129,13 @@ We added a public treasury, household taxes, targeted and universal food subsidi
 The prediction held in three of five normal-supply settings. In the first setting all eight markets gave the same final vote split, even though household outcomes differed. The paused game reproduced the fictional accounts and votes. No city law changed.
 
 [Study and results](studies/2026-12-30-policy-results.md) · [Household records](../research/policy-days.csv) · [Ballots](../research/policy-votes.csv) · [Independent checker](../research/verify_policy.py) · [`c2a97bf`](https://github.com/ericksoa/political-economy/commit/c2a97bfe8aa4d02d16f27042de83dd4633f70a3d)
+
+## 31 December 2026
+
+### Could households vote a government out?
+
+The earlier poll became a binding election before each of four eight-day terms. Universal food aid won the first vote. The no-tax government that won the second collected nothing and paid no subsidy. It kept office for two more terms. Showing voters their own receipts changed one second-election ballot in each run but never changed the winner.
+
+In the main comparison, four homes ate **98 meals under elected policies and 97 under fixed targeting**. The lowest-budget home received 18 and 31 respectively. All 48 elected markets matched their fixed-policy counterparts. The AI governed fictional accounts in a paused city. Wallets and inventory reset each term, so this experiment does not measure accumulated wealth or human voting.
+
+[Study and results](studies/2026-12-30-elections-results.md) · [Ballots](../research/election-votes.csv) · [Daily accounts](../research/election-days.csv) · [Independent recount](../research/verify_elections.py) · [`ec06926`](https://github.com/ericksoa/political-economy/commit/ec069268f020904fe156a1f030359b356fcc001c)
