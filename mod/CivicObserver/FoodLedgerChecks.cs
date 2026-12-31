@@ -384,6 +384,52 @@ namespace CivicObserver
                 f.Audit(), "return of reserved food still fits after a refused purchase");
         }
 
+        private static void Processing(Action<bool, string> check)
+        {
+            var f = new FoodLedger(new[] { 24, 0, 96, 0 }, new[] { 0, 0, 0, 1 }, 0, 0);
+            check(f.PayWage("shop", 0, 0, 16), "retail hiring precedes the first warehouse wage");
+            Reject(check, f, () => f.PayOperatingFee("fee", 2, 3, 8), "another merchant's hire");
+            check(f.PayWage("hire", 2, 1, 16), "warehouse hires a worker");
+            Reject(check, f, () => f.PayOperatingFee("fee", 2, 3, 7), "incorrect operating fee");
+            Reject(check, f, () => f.PayOperatingFee("hire", 2, 3, 8), "reuse payroll event");
+            check(f.PayOperatingFee("fee", 2, 3, 8) && f.Till(2) == 72 && f.Till(3) == 8 &&
+                f.Available == 1 && f.Inputs == 0 && f.Audit(), "one fee after hiring moves cash alone");
+            Reject(check, f, () => f.PayOperatingFee("more", 2, 3, 8), "second operating fee");
+            Reject(check, f, () => f.PayOperatingFee("more", 0, 3, 8), "second fee under another payer");
+            Reject(check, f, () => f.ProcessBatch("fee", 2, 3, 8, 8), "reuse fee as processing");
+            Reject(check, f, () => f.ProcessBatch("a", 2, 2, 8, 8), "self-funded inputs");
+            Reject(check, f, () => f.ProcessBatch("a", 2, 3, 16, 32), "unsupported cost and yield pairing");
+            Reject(check, f, () => f.ProcessBatch("a", 2, 3, 7, 8), "unsupported batch output");
+            check(f.ProcessBatch("a", 2, 3, 8, 8) && f.ProcessBatch("b", 2, 3, 8, 32) &&
+                f.ProcessBatch("c", 2, 3, 16, 8) && f.Till(2) == 24 && f.Till(3) == 56 && f.SellerCash == 88 &&
+                f.Stock(2) == 32 && f.Stock(3) == 1 && f.Inputs == 32 && f.Available == 33 && f.Audit(),
+                "three batches cost 48 and add exactly 32 finished units");
+            Reject(check, f, () => f.ProcessBatch("c", 2, 3, 16, 8), "duplicate batch");
+            Reject(check, f, () => f.ProcessBatch("d", 2, 3, 8, 32), "insufficient processing cash");
+
+            var copy = f.Journal.ToArray();
+            check(copy[2].Kind == "OperatingFee" && copy[2].Units == 0 && copy[2].Credits == 8 &&
+                copy[5].Kind == "Batch" && copy[5].Buyer == 2 && copy[5].Seller == 3 &&
+                copy[5].Units == 16 && copy[5].Credits == 8 && f.Audit(copy), "batch and fee receipts replay");
+            copy[1] = f.Journal[2];
+            copy[2] = f.Journal[1];
+            check(!f.Audit(copy), "future hiring cannot justify an earlier fee");
+            copy = f.Journal.ToArray();
+            copy[2] = new FoodLedger.Receipt("fee", null, "Machine", -1, 0, 8, 0, 0, 3, 2);
+            check(!f.Audit(copy), "reject a fee disguised as capital spending");
+            copy[2] = f.Journal[2];
+            copy[3] = new FoodLedger.Receipt("a", null, "Inputs", -1, 8, 8, 0, 0, 3, 2);
+            check(!f.Audit(copy), "reject substituting a one-for-one input purchase for a batch");
+            copy[3] = new FoodLedger.Receipt("a", null, "Batch", -1, 8, 16, 0, 0, 3, 2);
+            copy[4] = new FoodLedger.Receipt("b", null, "Batch", -1, 8, 24, 0, 0, 3, 2);
+            check(!f.Audit(copy) && f.Audit(), "reject offsetting batch prices with unchanged totals");
+
+            f = new FoodLedger(new[] { 8, 0 }, new[] { 0, int.MaxValue - 8 }, 0, 0);
+            Reject(check, f, () => f.ProcessBatch("cap", 0, 1, 16, 8), "output exceeds remaining unit capacity");
+            check(f.ProcessBatch("cap", 0, 1, 8, 8) && f.Available == int.MaxValue && f.Audit(),
+                "rejected batch leaves the cash and event available for a smaller yield");
+        }
+
         private static void Maturity(Action<bool, string> check)
         {
             var f = new FoodLedger(new[] { 13 }, new[] { 6 }, new[] { 12, 0 }, 0, 16, new[] { 9, 9 });
@@ -431,6 +477,7 @@ namespace CivicObserver
             Credit(check);
             PayrollAndInvestment(check);
             Warehouse(check);
+            Processing(check);
             Maturity(check);
             var f = new FoodLedger(10, 6, 22, 9);
             check(Balanced(f, 0) && f.Reserve("ra", "a", 0, 4, 5) && Balanced(f, 1) &&

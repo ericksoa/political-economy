@@ -7,7 +7,7 @@ namespace CivicObserver
     internal static class WarehouseStudy
     {
         internal static readonly string[] Paths = { "retain", "limited", "work", "owner", "shared" };
-        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0; }
+        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0 || MarginsStudy.Includes(path); }
         internal static FirmBatch Create(int run) { return JobsStudy.Create(run, Paths); }
     }
 
@@ -18,10 +18,11 @@ namespace CivicObserver
         internal readonly int Outside;
         internal int Opening, Slots, Hires, Dividends;
         internal int Payroll { get { return Hires * Wage; } }
-        internal int Output { get { return Hires * Batch; } }
+        internal int UnitsPerShift = Batch;
+        internal int Output { get { return Hires * UnitsPerShift; } }
         internal WarehouseBook(ElectionTerm term)
         {
-            Outside = term.Term == 1 ? 28 : term.Path == "retain" ? 32 : 16;
+            Outside = term.Term == 1 ? 28 : MarginsStudy.Includes(term.Path) ? 0 : term.Path == "retain" ? 32 : 16;
         }
 
         // Gross receipts are not automatically distributable. Cap payments by
@@ -41,9 +42,17 @@ namespace CivicObserver
         private IEnumerable<FirmRequest> Produce()
         {
             Plant.Opening = Book.Till(Dock);
-            if (TermNumber == 1 || Election.Path == "retain" || Election.Path == "limited") yield break;
-            int free = Math.Max(0, Plant.Opening - WarehouseBook.Reserve);
-            Plant.Slots = Math.Min(2, free / (WarehouseBook.Wage + WarehouseBook.Batch));
+            if (Mill != null)
+            {
+                foreach (var q in PlanBatches()) yield return q;
+                Plant.UnitsPerShift = Mill.Yield;
+            }
+            else
+            {
+                if (TermNumber == 1 || Election.Path == "retain" || Election.Path == "limited") yield break;
+                int free = Math.Max(0, Plant.Opening - WarehouseBook.Reserve);
+                Plant.Slots = Math.Min(2, free / (WarehouseBook.Wage + WarehouseBook.Batch));
+            }
             for (int j = 0; j < 4 && Plant.Hires < Plant.Slots; j++)
             {
                 int h = (TermNumber - 1 + priorityOffset + j) % 4;
@@ -53,12 +62,14 @@ namespace CivicObserver
                     "You are the only earner in home " + (h+1) + ". No shop job this term. Cash " +
                     Book.Cash(h) + ", debt due " + Book.Owed(h) + ". Last term you ate " +
                     previousTerm.Served(h) + " meals. You need eight meals at 4 to 8 each. " +
-                    "The warehouse offers 16 now to process eight food units. No further jobs this term.",
+                    "The warehouse offers 16 now to process " + (Plant.UnitsPerShift == 8 ? "eight" : "sixteen") +
+                    " food units. No further jobs this term.",
                     "takes the shift and earns 16", "declines the shift and keeps the time unpaid");
                 yield return job;
                 if (job.Pick != "accept") continue;
-                Post(Book.BuyInputs("inputs." + h, Dock, WarehouseBook.Supplier, WarehouseBook.Batch));
+                if (Mill == null) Post(Book.BuyInputs("inputs." + h, Dock, WarehouseBook.Supplier, WarehouseBook.Batch));
                 Post(Book.PayWage("wage." + h, Dock, h, WarehouseBook.Wage));
+                if (Mill != null) ProcessShift(h);
                 worker.Employer = "dock";
                 worker.Wage = WarehouseBook.Wage;
                 Plant.Hires++;
@@ -74,6 +85,7 @@ namespace CivicObserver
 
         private void CheckWarehouse()
         {
+            if (Mill != null) { CloseMill(); return; }
             var old = previousTerm == null ? null : previousTerm.Book;
             int supplier = old == null ? 0 : old.Till(WarehouseBook.Supplier);
             if (Plant.Hires > Plant.Slots || Book.Inputs != Plant.Output ||

@@ -73,6 +73,8 @@ namespace CivicObserver
         private readonly int[] openingTill, openingStock, till, stock;
         private readonly int[] openingCash, cash, pantry, taxed, aidReceived, wages, dividends;
         private readonly int[] openingDebt, borrowed, repaid, writtenOff;
+        private int batches;
+        private bool paidOperatingFee;
 
         internal int SellerCash { get; private set; }
         internal int Treasury { get; private set; }
@@ -220,6 +222,42 @@ namespace CivicObserver
             Available += units;
             Inputs += units;
             return Record(new Receipt(eventId, null, "Inputs", -1, units, units, 0, 0, supplier, buyer));
+        }
+
+        private static bool ValidBatch(int output, int cost)
+        {
+            return (output == 8 && (cost == 8 || cost == 32)) || (output == 16 && cost == 8);
+        }
+
+        private bool CanPaySupplier(string eventId, int buyer, int supplier, int cost)
+        {
+            return Fresh(eventId) && buyer >= 0 && buyer < till.Length && supplier >= 0 &&
+                supplier < till.Length && buyer != supplier && cost > 0 && cost <= till[buyer];
+        }
+
+        // Each batch converts eight external inputs. Only finished rations enter food stocks.
+        internal bool ProcessBatch(string eventId, int buyer, int supplier, int output, int cost)
+        {
+            if (!ValidBatch(output, cost) || !CanPaySupplier(eventId, buyer, supplier, cost) ||
+                output > int.MaxValue - openingUnits - Inputs) return false;
+            till[buyer] -= cost;
+            till[supplier] += cost;
+            stock[buyer] += output;
+            Available += output;
+            Inputs += output;
+            batches++;
+            return Record(new Receipt(eventId, null, "Batch", -1, output, cost, 0, 0, supplier, buyer));
+        }
+
+        // The first paid hire enables a single operating fee for the term.
+        internal bool PayOperatingFee(string eventId, int buyer, int supplier, int cost)
+        {
+            if (paidOperatingFee || cost != 8 || !CanPaySupplier(eventId, buyer, supplier, cost) ||
+                !journal.Exists(r => r.Kind == "Wage" && r.Seller == buyer)) return false;
+            till[buyer] -= cost;
+            till[supplier] += cost;
+            paidOperatingFee = true;
+            return Record(new Receipt(eventId, null, "OperatingFee", -1, 0, cost, 0, 0, supplier, buyer));
         }
 
         private bool CanOrder(string eventId, string orderId, int home, int quantity, int price, int seller)
@@ -462,7 +500,9 @@ namespace CivicObserver
             int[] wallets = (int[])openingCash.Clone(), payouts = new int[cash.Length];
             int[] tills = (int[])openingTill.Clone();
             int[] shelves = (int[])openingStock.Clone();
-            int inputs = 0;
+            int inputs = 0, batchCount = 0;
+            bool fee = false;
+            var hired = new bool[till.Length];
             int merchants = Total(openingTill, "openingTill");
             long[] netCredits = new long[till.Length], drawn = new long[stock.Length];
             var immediate = new HashSet<string>(StringComparer.Ordinal);
@@ -505,17 +545,29 @@ namespace CivicObserver
                 if (receipt == null || !pending.Remove(receipt.EventId) || receipt.Units < 0 ||
                     receipt.Credits < 0 || receipt.Aid < 0 || receipt.Aid > receipt.Credits ||
                     (receipt.Kind != "SponsoredSale" && receipt.Aid != 0)) return false;
-                if (receipt.Kind == "Restock" || receipt.Kind == "Machine" || receipt.Kind == "Inputs")
+                if (receipt.Kind == "Restock" || receipt.Kind == "Machine" || receipt.Kind == "Inputs" ||
+                    receipt.Kind == "Batch" || receipt.Kind == "OperatingFee")
                 {
                     int source = receipt.Seller, buyer = receipt.Buyer;
                     if (source < 0 || source >= stock.Length || buyer < 0 || buyer >= stock.Length ||
                         source == buyer || receipt.Home != -1 || receipt.OrderId != null ||
                         receipt.Credits <= 0 || receipt.Credits > tills[buyer] ||
                         receipt.Loss != 0 || receipt.Shortfall != 0) return false;
-                    if (receipt.Kind == "Inputs")
+                    if (receipt.Kind == "Inputs" || receipt.Kind == "Batch")
                     {
-                        if (receipt.Units != receipt.Credits || receipt.Units > int.MaxValue - openingUnits - inputs) return false;
+                        if (receipt.Kind == "Batch")
+                        {
+                            if (!ValidBatch(receipt.Units, receipt.Credits)) return false;
+                            batchCount++;
+                        }
+                        else if (receipt.Units != receipt.Credits) return false;
+                        if (receipt.Units > int.MaxValue - openingUnits - inputs) return false;
                         inputs += receipt.Units;
+                    }
+                    else if (receipt.Kind == "OperatingFee")
+                    {
+                        if (fee || !hired[buyer] || receipt.Units != 0 || receipt.Credits != 8) return false;
+                        fee = true;
                     }
                     else if (receipt.Kind == "Restock")
                     {
@@ -550,7 +602,11 @@ namespace CivicObserver
                     tills[seller] -= receipt.Credits;
                     merchants -= receipt.Credits;
                     netCredits[seller] -= receipt.Credits;
-                    if (receipt.Kind == "Wage") payroll[home] += receipt.Credits;
+                    if (receipt.Kind == "Wage")
+                    {
+                        payroll[home] += receipt.Credits;
+                        hired[seller] = true;
+                    }
                     else
                     {
                         if (payouts[home] != 0) return false;
@@ -652,7 +708,8 @@ namespace CivicObserver
                 sellerCash += till[seller];
             }
             return pending.Count == 0 && immediate.Count == 0 && treasury == Treasury && bank == Bank &&
-                inputs == Inputs && available == Available && units == openingUnits + inputs && reserved == Reserved &&
+                fee == paidOperatingFee && batchCount == batches && inputs == Inputs &&
+                available == Available && units == openingUnits + inputs && reserved == Reserved &&
                 transit == Transit && lost == Lost && eaten == Eaten && unmet == Unmet &&
                 held == Escrow && sellerCash == SellerCash && refunds == Refunded;
         }
