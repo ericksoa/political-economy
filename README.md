@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Did more consistent decisions make a better market?
+
+The [decision quality benchmark](docs/studies/2026-12-31-quality-results.md) rebuilds every test history from completed markets. It compares the existing prose, standard fields, averaging scores over menu rotations, and both changes together. We kept the model weights fixed and ran the diagnostic separately from the markets.
+
+The combined policy reduced presentation-related changes from **224 to 165 out of 720 comparisons**. It also accepted all 90 base offers and countered all 90 under a paraphrase. Raising the price from three to seven changed none of its 30 paired bids. Fields alone produced the same market decisions and payments as the combined policy with one third of the negotiation calls.
+
+No candidate passed all the checks for a default change. [Open Decision quality in the lab](mod/CivicObserver/README.md#decision-quality) or run `python3 -B research/quality_results.py` to compare [requests and scores](research/quality-ballots.csv), [household receipts](research/quality-days.csv) and [presentation tests](research/quality-probes.csv).
+
 ### Which instructions changed who ate?
 
 The [reliability study](docs/studies/2026-12-31-reliability-results.md) separates two corrections that previously moved a four-household market from two meals to 38. In the main run, explaining the automatic opening refill to buyers alone led to **30 meals** over 24 days. Clarifying input costs to the warehouse alone led to **26**. The seller correction did better in three of five settings, so neither change consistently mattered more.

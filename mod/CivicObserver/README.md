@@ -64,9 +64,20 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Decision quality
+
+Use the **Cities II + Decision 8B** shortcut and the [lab precautions](#access-lab). Pause the disposable city with autosave off, pin a resident and choose **Access lab → Decision quality**. Each path uses fictional accounts with four homes, two shops and a warehouse. The pin gives access to the display. Following a home has no effect on the model requests.
+
+1. Wait for **Four terms complete**. The grid gives meals bought in each eight-day term. Term 1 is shared. New negotiation policies begin in term 2. Only the quote, bid and response to a counteroffer change how the model is called.
+2. **Normal** uses prose once. **Facts** uses standard fields once. **Cycle** scores the prose with each option in every position. **Blend** combines the fields and the rotations. Each rotation is a separate model call. The highest mean action score wins after the scores are matched to the original options.
+3. Select a path, term and home. Check the agreed rate, units requested and delivered, actual payments, earnings, meals and closing wallet. A signed rate can go unused. The negotiation count applies only to the selected market. The header counts fresh decisions and shared replies for the full comparison. The timing view counts individual model calls, including each rotation.
+4. Close the panel, exit without saving, restore autosave and quit the game to stop the service started by the shortcut.
+
+[Tests/Quality.cmd](Tests/Quality.cmd) compiles a standalone runner. Pass an existing empty directory to run six settings and then a diagnostic bank built from the completed Normal markets. The in-game panel runs A without diagnostic calls. See the [frozen protocol](../../docs/studies/2026-12-31-quality.md) and [results and replay instructions](../../docs/studies/2026-12-31-quality-results.md).
+
 ## Behavioral reliability
 
-Use **Cities II + Decision 8B** and the [lab precautions](#access-lab). Pause the disposable city with autosave off, pin a resident, then select **Access lab → Reliability / Buyer and seller decisions**. All eight paths use fictional balances, the low material cost and a one-round bargaining rule. No native worker or shop pays for this experiment.
+Use **Cities II + Decision 8B** and the [lab precautions](#access-lab). Pause the disposable city with autosave off, pin a resident, then select **Access lab → Reliability**. All eight paths use fictional balances, the low material cost and a one-round bargaining rule. No native worker or shop pays for this experiment.
 
 1. Wait for **Four terms complete**. The grid counts meals for four homes in each eight-day term. Start at term 2. All branches shared the same first term.
 2. Compare **Pilot** (original wording), **Buyer** (only the automatic refill disclosure corrected), **Seller** (only the warehouse cost wording corrected) and **Both**. The original buyer message deliberately reproduces a misleading description of the automatic refill so the earlier result can be examined.
