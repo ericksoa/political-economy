@@ -64,6 +64,18 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Opening refills
+
+Follow the [lab precautions](#access-lab). Use **Cities II + Decision 8B**, disable autosave, pause the disposable city, pin a resident and open **Access lab → Refill**. All six paths use the same warehouse instructions and separate fictional accounts. None changes the pinned resident's inventory or money.
+
+1. Wait for **Four terms complete**. The grid counts meals over four eight-day terms. The first is shared. Select a later term and a path.
+2. **Prose** and **Fields** use the earlier buyer descriptions. **Request** makes clear that an automatic order does not guarantee delivery. **Costed** adds cash limits. **Choose** and **Budget** let eligible shops decide how much to order after wages. Budget also shows the limits before bidding.
+3. **Max A** is the maximum opening bill if the shop accepts the warehouse price. **Max C** assumes a counter one credit lower is matched. Both use cash before hiring. The agreed **Rate** and post-payroll **Limit** determine the feasible quantity. A limit of zero means no decision. A shop with a choice can skip or request one or two units subject to that limit.
+4. **Req**, **In** and **Paid** refer to the opening alone. **Term in** and **Term pay** include subsequent deliveries. Choose a home to inspect wages, spending, debt and food access. Use the header for session timing. Browsing does not submit requests.
+5. Exit without saving, restore autosave and close the game to end the local service.
+
+[Tests/Refill.cmd](Tests/Refill.cmd) builds the standalone exporter. Supply an existing empty directory to run all six settings with local inference and score the separate buyer cases after trading ends. The in-game panel runs setting A only. See the [study plan](../../docs/studies/2026-12-31-refill.md) and [results and replay guide](../../docs/studies/2026-12-31-refill-results.md).
+
 ## Decision quality
 
 Use the **Cities II + Decision 8B** shortcut and the [lab precautions](#access-lab). Pause the disposable city with autosave off, pin a resident and choose **Access lab → Decision quality**. Each path uses fictional accounts with four homes, two shops and a warehouse. The pin gives access to the display. Following a home has no effect on the model requests.

@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Does a shop need to see its maximum bill?
+
+The [refill experiment](docs/studies/2026-12-31-refill-results.md) tells each shop what an opening shipment could cost, then follows the request through payroll, delivery and payment. South could have paid 14 credits for two rations. Its receiving limit allowed one, so it paid seven.
+
+Showing both cash ceilings changed **none of 30 matched price responses**. Shops allowed to choose ordered the full amount in 44 of 44 eligible decisions across the five settings. All had enough cash, leaving the effect of a tight budget unresolved. Changing only the buyer's goal phrase changed one of 90 bids in the original fields and 55 when the same phrase was restored within a paraphrase.
+
+[Open Refill in Civic Observer](mod/CivicObserver/README.md#opening-refills) or run `python3 -B research/refill_results.py` to compare [payments](research/refill-openings.csv) and [wording tests](research/refill-probes.csv). This market uses fictional accounts inside a paused city.
+
 ### Did more consistent decisions make a better market?
 
 The [decision quality benchmark](docs/studies/2026-12-31-quality-results.md) rebuilds every test history from completed markets. It compares the existing prose, standard fields, averaging scores over menu rotations, and both changes together. We kept the model weights fixed and ran the diagnostic separately from the markets.
