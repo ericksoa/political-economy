@@ -64,6 +64,18 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Liquidity and storage invoices
+
+Start **Cities II + Decision 8B**. Follow the [lab precautions](#access-lab), pause the disposable city with autosave off, pin a resident and select **Access lab → Liquidity**. The pin opens a separate economy. These payments and restrictions never change the resident's native bank balance.
+
+1. Wait for **Four terms complete**. The grid counts meals across four homes over each eight-day term. Start with term 2. Compare Thin with Due with 10 opening credits and Room with Bill at 38. Only Due and Bill carry the 16-credit storage invoice. A suffix of 2 changes just the wording of North's goal in the term 2 bid.
+2. **Held** is cash reserved until term 3. **Working** shows the amount available before North pays its bill or hires. Later sales can fund payments. **Short of cash** means the store could not pay in full before staffing. Where funded, the store can pay early or wait.
+3. **Day 1** and **Day 2** show balances after retail sales but before each collection. Missing the first deadline blocks day-two shipments. Clearing arrears restores access on day three. A write-off blocks the rest of the term. The other shop can still order. The **Opening refill** row distinguishes an order, its physical delivery and the actual amount paid.
+4. Select a home for its vote, spending, work, household debt and meal comparison with the opposite invoice treatment. Household loan losses are separate from supplier losses. Click the header for model timing. Browsing completed terms submits no new calls.
+5. Exit without saving. Restore autosave and close the game to stop the launcher service.
+
+[Tests/Liquidity.cmd](Tests/Liquidity.cmd) builds the standalone study. Pass an existing empty directory to run six series and a separate set of matched bid tests after trading closes. The in-game panel runs only A. See [the protocol](../../docs/studies/2026-12-31-liquidity.md) and [results and replay guide](../../docs/studies/2026-12-31-liquidity-results.md).
+
 ## Opening refills
 
 Follow the [lab precautions](#access-lab). Use **Cities II + Decision 8B**, disable autosave, pause the disposable city, pin a resident and open **Access lab → Refill**. All six paths use the same warehouse instructions and separate fictional accounts. None changes the pinned resident's inventory or money.
@@ -78,7 +90,7 @@ Follow the [lab precautions](#access-lab). Use **Cities II + Decision 8B**, disa
 
 ## Decision quality
 
-Use the **Cities II + Decision 8B** shortcut and the [lab precautions](#access-lab). Pause the disposable city with autosave off, pin a resident and choose **Access lab → Decision quality**. Each path uses fictional accounts with four homes, two shops and a warehouse. The pin gives access to the display. Following a home has no effect on the model requests.
+Use the **Cities II + Decision 8B** shortcut and the [lab precautions](#access-lab). Pause the disposable city with autosave off, pin a resident and choose **Access lab → Quality**. Each path uses fictional accounts with four homes, two shops and a warehouse. The pin gives access to the display. Following a home has no effect on the model requests.
 
 1. Wait for **Four terms complete**. The grid gives meals bought in each eight-day term. Term 1 is shared. New negotiation policies begin in term 2. Only the quote, bid and response to a counteroffer change how the model is called.
 2. **Normal** uses prose once. **Facts** uses standard fields once. **Cycle** scores the prose with each option in every position. **Blend** combines the fields and the rotations. Each rotation is a separate model call. The highest mean action score wins after the scores are matched to the original options.

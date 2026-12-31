@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Could one sale keep a shop from defaulting?
+
+In the [working capital experiment](docs/studies/2026-12-31-liquidity-results.md), North had 10 credits to spend and owed the warehouse 16. Selling one ration for eight on day one let North pay in full. In a second run with the shops' action labels swapped, that ration sold on day four. By then the warehouse had written off six credits.
+
+North defaulted in **three of five** low-cash settings and paid early in all five with more cash. The effect on meals was mixed. In the main run, purchases fell by four meals at low cash and rose by three at higher cash. Three other settings reversed that relative result. In every default North had already turned down the supply contract, so we cannot attribute any missed deliveries to the suspension.
+
+[Open Liquidity in the paused lab](mod/CivicObserver/README.md#liquidity-and-storage-invoices) or run `python3 -B research/liquidity_results.py` to inspect the [fictional accounts](research/liquidity-invoices.csv) and compare the [household receipts](research/liquidity-days.csv).
+
 ### Does a shop need to see its maximum bill?
 
 The [refill experiment](docs/studies/2026-12-31-refill-results.md) tells each shop what an opening shipment could cost, then follows the request through payroll, delivery and payment. South could have paid 14 credits for two rations. Its receiving limit allowed one, so it paid seven.
