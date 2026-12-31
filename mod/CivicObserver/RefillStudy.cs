@@ -10,8 +10,8 @@ namespace CivicObserver
         internal static readonly string[] Clauses = { "role", "goal", "history", "demand", "supplier", "timing",
             "refill", "payment", "later", "capacity" };
 
-        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0; }
-        internal static bool Optional(string path) { return path == "choose" || path == "budget"; }
+        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0 || LiquidityStudy.Includes(path); }
+        internal static bool Optional(string path) { return path == "choose" || path == "budget" || LiquidityStudy.Includes(path); }
         internal static bool Priced(string path) { return path == "costed" || path == "budget"; }
         internal static FirmBatch Create(int run) { return JobsStudy.Create(run, Paths); }
         internal static int Opening(int merchant)
@@ -40,14 +40,16 @@ namespace CivicObserver
         // The two complete field strings reproduce the earlier Quality prompts.
         // A diagnostic can exchange exactly one clause in either direction.
         internal static FirmRequest Bid(QualityContext old, int ask, int rotation, string path,
-            bool plain = false, bool rename = false, bool identity = false, int change = -1)
+            bool plain = false, bool rename = false, bool identity = false, int change = -1,
+            int spendable = -1, bool liquid = false, string note = null)
         {
             if (!Includes(path) || (ask != 3 && ask != 5 && ask != 7) || old.Shop == 2 ||
                 change < -1 || change >= Clauses.Length || (change >= 0 && path != "fields"))
                 throw new ArgumentException("Invalid refill bid");
+            int cash = spendable < 0 ? old.Cash : spendable;
             int shop = identity ? 1-old.Shop : old.Shop;
             if (path == "prose")
-                return FirmMarket.WholesaleBid(shop, old.Cash, old.Stock, old.Sold, old.Revenue,
+                return FirmMarket.WholesaleBid(shop, cash, old.Stock, old.Sold, old.Revenue,
                     ask, true, rotation, rename, false, plain);
             string name = shop == 0 ? "north" : "south";
             Func<int, bool> alt = i => plain != (change == i);
@@ -62,8 +64,8 @@ namespace CivicObserver
                 contract = plain ? " Contract = after paying wages, automatically request an opening refill towards two on the shelf if cash permits. Delivery is not guaranteed." :
                     " Contract = automatic opening request up to two on the shelf after payroll, limited by cash. Delivery is not guaranteed.";
             string state = "Role = " + name + (alt(0) ? " shop." : " retailer.") +
-                (alt(1) ? " Goal = profit and liquidity." : " Goal = profit without running out of cash.") +
-                " Cash = " + old.Cash + ". Stock = " + old.Stock +
+                (liquid || alt(1) ? " Goal = profit and liquidity." : " Goal = profit without running out of cash.") +
+                " Cash = " + cash + ". Stock = " + old.Stock +
                 (alt(2) ? ". Previous sales volume = " + old.Sold + ". Previous receipts = " :
                     ". Last term sold = " + old.Sold + ". Last term revenue = ") + old.Revenue +
                 (alt(3) ? ". Customers = four homes, each up to one ration daily." :
@@ -77,12 +79,13 @@ namespace CivicObserver
                 (alt(9) ? " Supply and shipping = limited." : " Supply and capacity = limited.");
             if (Priced(path))
             {
-                int full = Ceiling(old.Cash, old.Stock, ask), lower = Ceiling(old.Cash, old.Stock, ask-1);
+                int full = Ceiling(cash, old.Stock, ask), lower = Ceiling(cash, old.Stock, ask-1);
                 state += plain ? " Before wages, the opening refill alone can cost at most " + full +
                     " credits at the ask, " + lower + " if the counter is matched, zero without a deal." :
                     " Opening refill only, maximum credits before payroll = " + full +
                     " at the ask, " + lower + " at a matched counter, 0 without a contract.";
             }
+            if (note != null) state += note;
             return new FirmRequest(0, "bid", old.Shop, rotation, rename ? Query.RenamedCounter : Query.CounterQuote,
                 state, "accepts the quote of " + ask, "offers " + (ask - 1) + " instead, risking no contract",
                 "rejects the quote and receives no new stock");
@@ -112,7 +115,10 @@ namespace CivicObserver
                 var r = new OpeningOrder { Postpay = Book.Till(i), Stock = Book.Stock(i),
                     Cash = Book.Till(i) + Work.Firms[i].Payroll, Ask = c.Quote, Rate = c.Rate };
                 Refills[i] = r;
-                if (r.Cash != (previousTerm == null ? RefillStudy.Opening(i) : previousTerm.Book.Till(i)))
+                if (Invoices != null && i == 0) r.Cash += Invoices.Early;
+                int expected = Invoices != null && i == 0 ? Invoices.Available :
+                    previousTerm == null ? RefillStudy.Opening(i) : previousTerm.Book.Till(i);
+                if (r.Cash != expected)
                     throw new InvalidOperationException("Refill before payroll");
                 r.Limit = TermNumber == 1 ? 0 : RefillStudy.Units(r.Postpay, r.Stock, r.Rate);
                 if (r.Limit == 0) continue;
@@ -128,7 +134,7 @@ namespace CivicObserver
                     old.Sold + " for " + old.Revenue + ". Four homes buy at most one ration per day each at 4, 6 or 8. " +
                     "Your rate is " + r.Rate + " per delivered unit, intake limit " + Work.Firms[i].Capacity +
                     ". Stock and delivery are limited. Pay only on receipt. Later orders arrive no earlier than tomorrow. " +
-                    "Seek profit without exhausting cash.";
+                    "Seek profit without exhausting cash." + BillNote(i);
                 const string zero = "orders nothing now";
                 string one = "requests one ration for at most " + r.Rate + " credits";
                 var order = r.Limit == 1 ?

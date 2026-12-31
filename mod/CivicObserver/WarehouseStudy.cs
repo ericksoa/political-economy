@@ -41,7 +41,7 @@ namespace CivicObserver
 
         private IEnumerable<FirmRequest> Produce()
         {
-            Plant.Opening = Book.Till(Dock);
+            Plant.Opening = Book.Till(Dock) - InvoiceCash;
             if (Mill != null)
             {
                 foreach (var q in PlanBatches()) yield return q;

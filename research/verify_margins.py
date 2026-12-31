@@ -107,9 +107,10 @@ class Dock:
         f = self.flow
         cost = f["payroll"] + f["hires"] * f["price"]
         receipts, donated = self.receipts(history, sold, free)
+        nontrade = getattr(self, "invoice_paid", 0)
         require(not unfilled and sum(lot.units for lot in carried) == closing.warehouse
                 and stock2 + cogs2 == self.opening_cost2 + 2 * cost
-                and closing.wholesale == f["opening"] + receipts - cost - f["capex"] - f["fee"],
+                and closing.wholesale == f["opening"] + receipts + nontrade - cost - f["capex"] - f["fee"],
                 "FIFO quantities, inventory cost or warehouse cash failed to reconcile")
         if self.term > 1 and not carried and closing.wholesale < 8 + 16 + f["price"]:
             self.failed = True

@@ -67,6 +67,7 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
     total = 376 if jobs is not None else (232 if term else 200) + 176 * (periods - 1)
     units = 32 * periods if dock is None else dock.units
     supplier = 0 if dock is None else dock.supplier
+    reserve = getattr(dock, "reserve", 0)
     for day in range(1, 9):
         cap = 1 if term == 2 and day in (4, 5) else 4
         if day == 1 and not carry:
@@ -145,6 +146,11 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
                 borrowed[h], debt[h] = 8, 9
                 sell(h, loan[h])
 
+        if hasattr(dock, "collect_invoice"):
+            collected = dock.collect_invoice(day, cash[0])
+            cash[0] -= collected
+            wholesale += collected
+
         result = dict(day=day, cap=cap, warehouse=warehouse, wholesale=wholesale,
                       treasury=treasury, bank=bank)
         for h in HOMES:
@@ -164,7 +170,7 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
                 trade = price, wanted, sold, stock[s], cash[s], arrived[s], memory[s]
                 forecast = FORECASTS[ask(day, "forecast", s, FORECASTS, trade)]
                 limit = min(4, 6 - stock[s], affordable(s))
-                if limit:
+                if limit and not (s == 0 and getattr(dock, "suspended", False)):
                     menu = list(ORDERS)[:2 if limit <= 2 else 3]
                     pick = ask(day, "order", s, menu, trade, forecast)
                     order[s] = min(ORDERS[pick], limit)
@@ -176,7 +182,7 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
         # Debt is a claim, not new money. Neither unused grants nor bank
         # reserves may silently fund another account.
         require(warehouse + sum(stock) + start.eaten + sum(meals) == units and
-                treasury + bank + wholesale + supplier + sum(cash) + sum(wallet) == total and
+                treasury + bank + wholesale + supplier + reserve + sum(cash) + sum(wallet) == total and
                 treasury + sum(aid) == start.treasury + sum(tax) and
                 bank + 8 * debt.count(9) == start.bank and
                 min([treasury, bank, warehouse] + stock + wallet + cash) >= 0 and

@@ -677,8 +677,9 @@ namespace CivicObserver
             GUI.Label(new Rect(16, 605, 398, 78),
                 "AI markets use fictional accounts. Route control, Deny once, Supplies and Food ledger can affect trips. Keep autosave off and exit without saving.", prose);
             bool reliability = Click(16, 106, "Reliability", 685);
-            bool refill = Click(294, 120, "Refill", 685);
-            bool quality = Click(129, 158, "Decision quality", 685);
+            bool refill = Click(250, 60, "Refill", 685);
+            bool liquidity = Click(316, 98, "Liquidity", 685);
+            bool quality = Click(129, 115, "Quality", 685);
             bool warehouse = Click(16, 99, "Warehouse", 725);
             bool wholesale = Click(310, 104, "Wholesale", 725);
             bool margins = Click(121, 183, "Production and profit", 725);
@@ -687,9 +688,11 @@ namespace CivicObserver
             bool jobs = Click(286, 128, "Jobs", 766);
             bool learning = Click(218, 94, "Learning", 807);
             bool policy = Click(319, 95, "Food aid", 807);
-            if (Click(117, 94, "Firms", 807) || learning || policy || election || wealth || jobs || warehouse || margins || wholesale || reliability || quality || refill)
+            if (Click(117, 94, "Firms", 807) || learning || policy || election || wealth || jobs || warehouse || margins || wholesale || reliability || quality || refill || liquidity)
             {
                 ClearRequest();
+                StartLiquidity = liquidity;
+                if (liquidity) plantPath = 1;
                 StartRefill = refill;
                 StartQuality = quality;
                 StartReliability = reliability;

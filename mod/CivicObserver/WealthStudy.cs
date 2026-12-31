@@ -51,8 +51,9 @@ namespace CivicObserver
             int[] tills = { 12, 12, 0 }, goods = { 2, 2, 28 };
             if (Plant != null)
             {
-                Array.Resize(ref tills, 4);
-                Array.Resize(ref goods, 4);
+                int merchants = LiquidityStudy.Includes(Election.Path) ? 5 : 4;
+                Array.Resize(ref tills, merchants);
+                Array.Resize(ref goods, merchants);
             }
             var wallets = (int[])(Work == null ? endowments : savings).Clone();
             if (Work != null) tills[0] = tills[1] = 144;
@@ -61,7 +62,7 @@ namespace CivicObserver
                 for (int i = 0; i < tills.Length; i++) tills[i] = QualityStudy.Opening(i);
             }
             if (Trade != null && RefillStudy.Includes(Election.Path))
-                for (int i = 0; i < tills.Length; i++) tills[i] = RefillStudy.Opening(i);
+                for (int i = 0; i < 4; i++) tills[i] = RefillStudy.Opening(i);
             var due = new int[4];
             int treasury = 0, bank = 32;
             if (Carried > 0)
@@ -86,6 +87,11 @@ namespace CivicObserver
                 // New outside supply goes to the warehouse, not directly to
                 // retailers. The shops buy their opening refill after voting.
                 goods[Dock] += Plant == null ? 32 : Plant.Outside;
+            }
+            if (tills.Length == 5)
+            {
+                Invoices = new InvoiceBook();
+                Invoices.Allocate(tills, TermNumber, Election.Path);
             }
             Book = new FoodLedger(tills, goods, wallets, treasury, bank, due);
             if (!Book.Audit()) throw new InvalidOperationException("Invalid opening balances");

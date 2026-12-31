@@ -30,7 +30,9 @@ class Employment:
 
 def payroll(run, term, path, policy, ask, start, prior, *, dock=None):
     """Settle employment and debt. The daily market will collect the capped taxes."""
-    if hasattr(dock, "negotiate_prices"):
+    if hasattr(dock, "before_staffing"):
+        start = dock.before_staffing(term, ask, start)
+    elif hasattr(dock, "negotiate_prices"):
         dock.negotiate_prices(term, ask)
     tills = list(start.cash)
     slots, capex, staff = [0, 0], [0, 0], [0, 0]
@@ -118,7 +120,8 @@ def payroll(run, term, path, policy, ask, start, prior, *, dock=None):
                 f"{name}: payroll does not reconcile")
         firms.append(dict(shop=name, slots=slots[s], staff=staff[s], machine=machine[s],
                           capex=capex[s], capacity=capacity[s], payroll=paid))
-    require(sum(wallet) + sum(tills) + funded.wholesale + supplier + funded.treasury + funded.bank == 376 and
+    reserve = getattr(dock, "reserve", 0)
+    require(sum(wallet) + sum(tills) + funded.wholesale + supplier + funded.treasury + funded.bank + reserve == 376 and
             sum(repay) + sum(loss) == sum(start.debt), "opening cash or claims do not reconcile")
     return funded, jobs, workers, firms, talks
 

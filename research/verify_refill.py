@@ -21,6 +21,7 @@ class Dock(WholesaleDock):
     opening = OPEN
     counters = PATHS
     expensive = ()
+    optional = OPTIONAL
 
     def __init__(self, path):
         super().__init__(path)
@@ -46,7 +47,7 @@ class Dock(WholesaleDock):
 
             require(limit == contract["requested"], "post-payroll opening limit disagrees with contract")
             choice, requested = ("auto" if limit else "none"), limit
-            if limit and self.path in OPTIONAL:
+            if limit and self.path in self.optional:
                 labels = ("skip", "one", "two")[:limit + 1]
                 choice = ask(1, "opening", s, labels)
                 requested = labels.index(choice)
@@ -63,9 +64,10 @@ class Dock(WholesaleDock):
         for prefix, row in zip("ns", self.openings[self.term]):
             received = first[prefix + "_in"]
             paid = received * row["rate"]
+            collected = getattr(self, "day1_collection", 0) if prefix == "n" else 0
             require(0 <= received <= row["requested"] <= row["limit"] and
                     first[prefix + "_open"] == row["stock"] and
-                    first[prefix + "_cash"] == row["postpay"] - paid + first[prefix + "_revenue"],
+                    first[prefix + "_cash"] == row["postpay"] - paid + first[prefix + "_revenue"] - collected,
                     "opening shipment or retail cash mismatch")
             row.update(received=received, paid=paid)
         return super().finish(history, closing)
@@ -74,16 +76,21 @@ class Dock(WholesaleDock):
 def replay(choices, days, votes, workers, firms, talks, flows, lots, contracts, openings):
     records = dict(choices=choices, days=days, votes=votes, workers=workers,
                    firms=firms, talks=talks, flows=flows)
+    calls, _ = replay_openings(records, lots, contracts, openings, ROUNDS, Dock)
+    return calls
+
+
+def replay_openings(records, lots, contracts, openings, rounds, factory):
     runs = []
 
     def create(path):
-        if path == PATHS[0]:
+        if not runs or runs[-1][0].path == path:
             runs.append([])
-        dock = Dock(path)
+        dock = factory(path)
         runs[-1].append(dock)
         return dock
 
-    calls = replay_contracts(records, lots, contracts, ROUNDS, create)
+    calls = replay_contracts(records, lots, contracts, rounds, create)
     stream = iter(openings)
     fields = set(OPENINGS.split(","))
     for run, docks in enumerate(runs, 1):
@@ -96,7 +103,7 @@ def replay(choices, days, votes, workers, firms, talks, flows, lots, contracts, 
                             all(isinstance(x, str) for x in row.values()), f"{tag}: missing or malformed")
                     expect(row, tag, run=run, term=term, path=dock.path, **record)
     require(next(stream, None) is None, "extra opening")
-    return calls
+    return calls, runs
 
 
 def load():

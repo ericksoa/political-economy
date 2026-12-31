@@ -235,6 +235,15 @@ namespace CivicObserver
                 supplier < till.Length && buyer != supplier && cost > 0 && cost <= till[buyer];
         }
 
+        // The caller enforces the outstanding claim and its deadlines. No goods change hands.
+        internal bool PayInvoice(string eventId, int buyer, int creditor, int amount)
+        {
+            if (!CanPaySupplier(eventId, buyer, creditor, amount)) return false;
+            till[buyer] -= amount;
+            till[creditor] += amount;
+            return Record(new Receipt(eventId, null, "Invoice", -1, 0, amount, 0, 0, creditor, buyer));
+        }
+
         // Each batch converts eight external inputs. Only finished rations enter food stocks.
         internal bool ProcessBatch(string eventId, int buyer, int supplier, int output, int cost)
         {
@@ -540,13 +549,21 @@ namespace CivicObserver
             // Replay in posting order. Later receipts cannot finance earlier payments.
             long eaten = 0, unmet = 0, treasury = openingTreasury, bank = openingBank;
             var pending = new HashSet<string>(events, StringComparer.Ordinal);
-            foreach (Receipt receipt in receipts)
+            for (int i = 0; i < receipts.Count; i++)
             {
+                var receipt = receipts[i];
                 if (receipt == null || !pending.Remove(receipt.EventId) || receipt.Units < 0 ||
                     receipt.Credits < 0 || receipt.Aid < 0 || receipt.Aid > receipt.Credits ||
                     (receipt.Kind != "SponsoredSale" && receipt.Aid != 0)) return false;
+                // An ending till cannot distinguish an early invoice from a later one.
+                // Match each installment to its original posting before replaying cash.
+                var posted = journal[i];
+                if ((receipt.Kind == "Invoice" || posted.Kind == "Invoice") &&
+                    (receipt.Kind != posted.Kind || receipt.EventId != posted.EventId ||
+                     receipt.Buyer != posted.Buyer || receipt.Seller != posted.Seller ||
+                     receipt.Credits != posted.Credits || receipt.Units != 0)) return false;
                 if (receipt.Kind == "Restock" || receipt.Kind == "Machine" || receipt.Kind == "Inputs" ||
-                    receipt.Kind == "Batch" || receipt.Kind == "OperatingFee")
+                    receipt.Kind == "Batch" || receipt.Kind == "OperatingFee" || receipt.Kind == "Invoice")
                 {
                     int source = receipt.Seller, buyer = receipt.Buyer;
                     if (source < 0 || source >= stock.Length || buyer < 0 || buyer >= stock.Length ||

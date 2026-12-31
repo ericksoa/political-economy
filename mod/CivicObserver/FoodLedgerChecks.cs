@@ -430,6 +430,36 @@ namespace CivicObserver
                 "rejected batch leaves the cash and event available for a smaller yield");
         }
 
+        private static void Invoices(Action<bool, string> check)
+        {
+            var f = new FoodLedger(new[] { 10, 0, 0 }, new[] { 3, 1, 2 }, 22, 9);
+            Reject(check, f, () => f.PayInvoice(" ", 0, 2, 4), "blank invoice event");
+            Reject(check, f, () => f.PayInvoice("early", -1, 2, 4), "invalid debtor");
+            Reject(check, f, () => f.PayInvoice("early", 0, 3, 4), "invalid creditor");
+            Reject(check, f, () => f.PayInvoice("early", 0, 0, 4), "self payment");
+            Reject(check, f, () => f.PayInvoice("early", 0, 2, 0), "zero installment");
+            Reject(check, f, () => f.PayInvoice("early", 0, 2, -4), "negative installment");
+            check(f.PayInvoice("early", 0, 2, 4) && f.Till(0) == 6 && f.Till(2) == 4 &&
+                f.Stock(0) == 3 && f.Stock(2) == 2 && f.OrderCount == 0 && f.SellerCash == 10 &&
+                f.Cash(0) == 22 && Balanced(f, 1), "invoice transfers only merchant cash");
+            Reject(check, f, () => f.PayInvoice("early", 0, 2, 4), "duplicate invoice installment");
+            Reject(check, f, () => f.PayInvoice("due", 0, 2, 7), "collect before sales fund the installment");
+            check(f.SponsoredSale("cash", "a", 0, 6, 0, 0) && f.PayInvoice("due", 0, 2, 7) &&
+                f.PayInvoice("late", 0, 2, 5) && f.Till(0) == 0 && f.Till(2) == 16 &&
+                f.Stock(0) == 2 && f.Stock(2) == 2 && Balanced(f, 4), "only realized receipts fund later payments");
+            var copy = f.Journal.ToArray();
+            check(copy[0].Kind == "Invoice" && copy[0].Buyer == 0 && copy[0].Seller == 2 &&
+                copy[0].Credits == 4 && copy[0].HouseholdPaid == 0 && copy[0].Units == 0 &&
+                copy[0].OrderId == null && copy[0].Home == -1 && f.Audit(copy), "invoice receipt identifies both tills");
+            copy[0] = new FoodLedger.Receipt("early", null, "Machine", -1, 0, 4, 0, 0, 2, 0);
+            check(!f.Audit(copy), "capital spending cannot replace an invoice payment");
+            copy[0] = new FoodLedger.Receipt("early", null, "Invoice", -1, 1, 4, 0, 0, 2, 0);
+            check(!f.Audit(copy), "invoice with fabricated goods");
+            copy[0] = new FoodLedger.Receipt("early", null, "Invoice", -1, 0, 3, 0, 0, 2, 0);
+            copy[2] = new FoodLedger.Receipt("due", null, "Invoice", -1, 0, 8, 0, 0, 2, 0);
+            check(!f.Audit(copy) && f.Audit(), "shift between installments despite unchanged closing balances");
+        }
+
         private static void Maturity(Action<bool, string> check)
         {
             var f = new FoodLedger(new[] { 13 }, new[] { 6 }, new[] { 12, 0 }, 0, 16, new[] { 9, 9 });
@@ -478,6 +508,7 @@ namespace CivicObserver
             PayrollAndInvestment(check);
             Warehouse(check);
             Processing(check);
+            Invoices(check);
             Maturity(check);
             var f = new FoodLedger(10, 6, 22, 9);
             check(Balanced(f, 0) && f.Reserve("ra", "a", 0, 4, 5) && Balanced(f, 1) &&

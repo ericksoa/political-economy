@@ -157,9 +157,9 @@ namespace CivicObserver
                 (Mill.PaidFee > 0) != (Plant.Hires > 0) || Book.Inputs != Plant.Output ||
                 Book.Stock(Dock) != Mill.Lots.Sum(l => l.Left) ||
                 Book.Till(WarehouseBook.Supplier) != supplier + bill ||
-                closing != Plant.Opening + WholesaleSales - Plant.Payroll - bill ||
+                closing != Plant.Opening + WholesaleSales + InvoiceCash - Plant.Payroll - bill ||
                 Mill.Cogs2 + Mill.Stock2 != priorCost2 + 2 * Plant.Hires * Mill.ShiftCost ||
-                2 * (closing - Plant.Opening + Mill.Capex - Mill.FreeRevenue) != Mill.Margin2 + priorCost2 - Mill.Stock2 ||
+                2 * (closing - Plant.Opening - InvoiceCash + Mill.Capex - Mill.FreeRevenue) != Mill.Margin2 + priorCost2 - Mill.Stock2 ||
                 Work.Workers.Count(w => w.Employer == "dock") != Plant.Hires ||
                 Work.Workers.Sum(w => w.Wage) != Work.Payroll + Plant.Payroll)
                 throw new InvalidOperationException("Warehouse cost or payment mismatch");

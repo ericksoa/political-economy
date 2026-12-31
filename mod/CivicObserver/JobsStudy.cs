@@ -81,7 +81,7 @@ namespace CivicObserver
                     ", units sold " + previousTerm.Volume(s) + ", sales revenue " +
                     previousTerm.History.Sum(d => d.Shops[s].Revenue) + ". ";
             }
-            return state;
+            return state + BillNote(s);
         }
 
         private IEnumerable<FirmRequest> StaffPlan(int s)

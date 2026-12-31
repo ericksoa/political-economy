@@ -140,7 +140,7 @@ namespace CivicObserver
             }
             if (Work != null) state += " Daily intake limit " + Work.Firms[i].Capacity +
                 ". Wages already paid " + Work.Firms[i].Payroll + ".";
-            return new FirmRequest(day.Day, "price", i, rotation, Query.FirmPrice, state + ProgramTerms + Recall(i),
+            return new FirmRequest(day.Day, "price", i, rotation, Query.FirmPrice, state + BillNote(i) + ProgramTerms + Recall(i),
                 "posts 4 credits per ration", "posts 6 credits per ration", "posts 8 credits per ration");
         }
 
@@ -236,6 +236,8 @@ namespace CivicObserver
                     foreach (var ballot in PollBefore()) yield return ballot;
                 if (Trade != null)
                     foreach (var agreement in AgreeRates()) yield return agreement;
+                if (Invoices != null)
+                    foreach (var payment in InvoiceDecision()) yield return payment;
                 if (Work != null)
                     foreach (var decision in Hiring()) yield return decision;
                 if (Plant != null)
@@ -294,6 +296,7 @@ namespace CivicObserver
                     Post(Book.Eat("meal." + t + "." + h, h, 1));
                     missed[h] += 1 - buyer.Ate;
                 }
+                if (Invoices != null) Invoices.Collect(Book, t);
                 for (int i = 0; i < 2; ++i)
                 {
                     var shop = day.Shops[i];
@@ -311,7 +314,7 @@ namespace CivicObserver
                     yield return forecast;
                     shop.Forecast = forecast.Pick == "one" ? 1 : forecast.Pick == "two" ? 2 : 3;
                     int rate = WholesaleRate(i);
-                    if (rate == 0) continue;
+                    if (rate == 0 || (i == 0 && Invoices != null && Invoices.Suspended)) continue;
                     int max = Math.Min(4, Math.Min(shop.Cash / rate, 6 - shop.Stock));
                     if (max == 0) continue;
                     string state = Trading(day, i) + ProgramTerms + Recall(i) +
@@ -338,6 +341,7 @@ namespace CivicObserver
                 last = day;
             }
             if (Plant != null) CheckWarehouse();
+            CheckInvoice();
             if (Fiscal && Election == null)
                 foreach (var ballot in PollAfter()) yield return ballot;
         }

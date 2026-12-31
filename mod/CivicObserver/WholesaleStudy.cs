@@ -151,7 +151,12 @@ namespace CivicObserver
             {
                 var c = Trade.Shops[i];
                 c.Quote = quote;
-                var bid = RefillStudy.Includes(Election.Path) ?
+                var bid = Invoices != null && i == 0 && TermNumber == 2 ?
+                    LiquidityStudy.Bid(new QualityContext(previousTerm, i), Invoices.Available, Invoices.Face,
+                        Election.Path.EndsWith("2", StringComparison.Ordinal), quote, rotation) :
+                    Invoices != null ? RefillStudy.Bid(new QualityContext(previousTerm, i), quote, rotation,
+                        "budget", spendable: Book.Till(i)) :
+                    RefillStudy.Includes(Election.Path) ?
                     RefillStudy.Bid(new QualityContext(previousTerm, i), quote, rotation, Election.Path) :
                     fields ? new QualityContext(previousTerm, i).Bid(quote, rotation, true) :
                     WholesaleBid(i, Book.Till(i), Book.Stock(i), previousTerm.Volume(i),
@@ -183,6 +188,7 @@ namespace CivicObserver
                 int opening = previousTerm != null ? previousTerm.Book.Till(i) :
                     RefillStudy.Includes(Election.Path) ? RefillStudy.Opening(i) :
                     QualityStudy.Includes(Election.Path) ? QualityStudy.Opening(i) : 144;
+                if (i == 0 && Invoices != null) opening = Invoices.Available - InvoiceCash;
                 int revenue = History.Sum(d => d.Shops[i].Revenue);
                 if (c.Delivered > c.Requested || c.Delivered != History.Sum(d => d.Shops[i].Received) ||
                     (c.Rate == 0 && c.Requested != 0) || c.Paid != c.Rate * c.Delivered ||
