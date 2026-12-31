@@ -47,7 +47,7 @@ namespace CivicObserver
         internal readonly string Path, Source;
         internal readonly string[] Votes;
         internal string Incumbent = "-";
-        internal bool Elected { get { return Path == "receipt" || Path == "info"; } }
+        internal bool Elected { get { return Path == "receipt" || Path == "info" || Path == "reset" || Path == "save" || Path == "credit"; } }
         internal bool Tied { get { return Elected && Votes.All(v => v != null) &&
             Votes.Distinct().Count() == 2 && Votes.Count(v => v == Votes[0]) == 2; } }
 
@@ -55,7 +55,7 @@ namespace CivicObserver
         {
             Term = term;
             Path = path;
-            Source = !Elected ? "-" : term == 1 ? "prior" : path == "receipt" ? "after" : "info";
+            Source = !Elected ? "-" : term == 1 ? "prior" : path == "info" ? "info" : "after";
             Votes = new string[Elected ? 4 : 0];
         }
     }
@@ -70,10 +70,11 @@ namespace CivicObserver
         // practice records for management. Political feedback comes from
         // this path's immediately preceding accounts, never another path.
         internal FirmMarket(ElectionTerm election, FirmMarket previous, FirmMarket practice,
-            int rotationIndex, int offset, bool swapLabels)
+            int rotationIndex, int offset, bool swapLabels, bool wealth = false)
             : this(3, election.Elected ? "pending" : election.Path, practice,
                 rotationIndex, offset, swapLabels, election.Term == 2)
         {
+            Wealth = wealth;
             Election = election;
             previousTerm = previous;
         }

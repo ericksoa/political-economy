@@ -9,7 +9,8 @@ namespace CivicObserver
         {
             return new[] { f.SellerCash, f.Available, f.Reserved, f.Transit, f.Escrow, f.Lost,
                 f.Eaten, f.Unmet, f.Refunded, f.OrderCount, f.Cash(0), f.Pantry(0), f.Cash(1),
-                f.Pantry(1), f.Journal.Count, f.Treasury, f.Taxed(0), f.Taxed(1), f.Aid(0), f.Aid(1) };
+                f.Pantry(1), f.Journal.Count, f.Treasury, f.Taxed(0), f.Taxed(1), f.Aid(0), f.Aid(1),
+                f.Bank, f.Owed(0), f.Owed(1), f.Borrowed(0), f.Borrowed(1), f.Repaid(0), f.Repaid(1) };
         }
 
         private static void Reject(Action<bool, string> check, FoodLedger f, Func<bool> attempt, string reason)
@@ -22,7 +23,7 @@ namespace CivicObserver
         private static bool Balanced(FoodLedger f, int events)
         {
             return f.Journal.Count == events && f.Audit() &&
-                (long)f.Cash(0) + f.Cash(1) + f.Escrow + f.SellerCash + f.Treasury == 41 &&
+                (long)f.Cash(0) + f.Cash(1) + f.Escrow + f.SellerCash + f.Treasury + f.Bank == 41 &&
                 (long)f.Available + f.Reserved + f.Transit + f.Pantry(0) + f.Pantry(1) + f.Eaten + f.Lost == 6;
         }
 
@@ -203,11 +204,95 @@ namespace CivicObserver
                 f.Audit(), "credits collected across households can exceed the treasury's peak balance");
         }
 
+        private static bool InvalidOpening(int treasury, int bank, int[] debt)
+        {
+            try { new FoodLedger(new[] { 0 }, new[] { 1 }, new[] { 0, 0 }, treasury, bank, debt); }
+            catch (ArgumentException) { return true; }
+            return false;
+        }
+
+        private static void Credit(Action<bool, string> check)
+        {
+            var debt = new[] { 0, 0 };
+            check(InvalidOpening(-1, 8, debt) && InvalidOpening(0, -1, debt) &&
+                InvalidOpening(0, 8, null) && InvalidOpening(0, 8, new[] { 9 }) &&
+                InvalidOpening(0, 8, new[] { 0, 8 }) && InvalidOpening(0, 8, new[] { -9, 0 }),
+                "require funded opening balances and one zero or full claim per home");
+            var f = new FoodLedger(new[] { 1 }, new[] { 6 }, new[] { 12, 9 }, 3, 16, debt);
+            debt[0] = 9;
+            check(Balanced(f, 0) && f.Owed(0) == 0 && f.Bank == 16 && f.Treasury == 3 &&
+                f.Taxed(0) == 0 && f.Aid(0) == 0, "opening balances are independent of current flows and caller edits");
+            Reject(check, f, () => f.Borrow(null, 0), "missing loan event");
+            Reject(check, f, () => f.Borrow("loan", -1), "unknown borrower");
+            Reject(check, f, () => f.Repay("pay", 2), "unknown repayer");
+            Reject(check, f, () => f.Repay("pay", 0), "no debt");
+            check(f.Borrow("loan", 0) && f.Bank == 8 && f.Cash(0) == 20 && f.Owed(0) == 9 &&
+                f.Borrowed(0) == 8 && f.Repaid(0) == 0 && Balanced(f, 1),
+                "bank funds principal while the fee only increases the claim");
+            var loan = f.Journal[0];
+            check(loan.Kind == "Borrow" && loan.Home == 0 && loan.Credits == 8 && loan.HouseholdPaid == 0 &&
+                loan.Seller == -1 && loan.Buyer == -1 && loan.OrderId == null && loan.Units == 0,
+                "loan receipt has no sale or household payment");
+            Reject(check, f, () => f.Borrow("loan", 1), "reuse loan event for another home");
+            Reject(check, f, () => f.Levy("loan", 0, 1), "reuse loan event for tax");
+            Reject(check, f, () => f.Borrow("again", 0), "second loan despite sufficient bank cash");
+            Reject(check, f, () => f.Repay("pay", 0), "prepay a new loan");
+            check(f.Levy("tax", 0, 1) && f.SponsoredSale("sale", "a", 0, 7, 0, 4) && f.Eat("meal", 0, 1) &&
+                f.Cash(0) == 16 && f.Taxed(0) == 1 && f.Aid(0) == 4 && f.Treasury == 0 && Balanced(f, 4),
+                "opening treasury and new taxes fund a sale alongside borrowed cash");
+
+            // Carry all cash and outstanding claims into a fresh six-ration term.
+            f = new FoodLedger(new[] { f.Till(0) }, new[] { 6 }, new[] { f.Cash(0), f.Cash(1) },
+                f.Treasury, f.Bank, new[] { f.Owed(0), f.Owed(1) });
+            check(Balanced(f, 0) && f.Owed(0) == 9 && f.Owed(1) == 0 && f.Borrowed(0) == 0 &&
+                f.Repaid(0) == 0 && f.Taxed(0) == 0 && f.Aid(0) == 0, "only balances carry into a fresh term");
+            Reject(check, f, () => f.Borrow("again", 0), "borrow against an unsettled claim");
+            Reject(check, f, () => f.Repay(" ", 0), "blank repayment event");
+            check(f.Borrow("other", 1) && f.Bank == 0 && Balanced(f, 1), "another home can exhaust bank cash");
+            Reject(check, f, () => f.Repay("other", 0), "reuse borrowing event for repayment");
+            check(f.Repay("pay", 0) && f.Bank == 9 && f.Cash(0) == 7 && f.Repaid(0) == 9 &&
+                f.Owed(0) == 0 && Balanced(f, 2), "full repayment clears the opening claim");
+            var payment = f.Journal[1];
+            check(payment.Kind == "Repay" && payment.Home == 0 && payment.Credits == 9 &&
+                payment.HouseholdPaid == 9 && payment.Seller == -1 && payment.Buyer == -1 &&
+                payment.OrderId == null && payment.Units == 0, "repayment debits only the borrower");
+            Reject(check, f, () => f.Borrow("pay", 0), "reuse repayment event for borrowing");
+            check(f.Borrow("again", 0) && f.Bank == 1 && f.Cash(0) == 15 && f.Owed(0) == 9 &&
+                f.Repaid(0) == 9 && f.Borrowed(0) == 8 && Balanced(f, 3),
+                "settled cash can finance a fresh loan with one fee left in the bank");
+            Reject(check, f, () => f.Repay("twice", 0), "settle the same opening claim twice after renewal");
+
+            var shared = new[] { 9, 0 };
+            f = new FoodLedger(new[] { 0 }, new[] { 1 }, shared, 0, 7, shared);
+            shared[0] = 0;
+            Reject(check, f, () => f.Borrow("short", 1), "outstanding claims cannot fund advances");
+            check(f.Reserve("hold", "b", 0, 1, 1) && f.Owed(0) == 9 && f.Cash(0) == 8 && f.Audit(),
+                "debt and wallet stay independent even with aliased opening arrays");
+            Reject(check, f, () => f.Repay("pay", 0), "partial repayment or spending escrow");
+            check(f.Fail("fail", "b", 0) && f.Refund("refund", "b") && f.Repay("pay", 0) &&
+                f.Cash(0) == 0 && f.Bank == 16 && f.Owed(0) == 0 && f.Audit(),
+                "retry succeeds when the full balance becomes available");
+
+            f = new FoodLedger(new[] { 0 }, new[] { 1 }, new[] { int.MaxValue, 9 }, 0,
+                int.MaxValue - 1, new[] { 0, 9 });
+            Reject(check, f, () => f.Borrow("loan", 0), "wallet overflow");
+            Reject(check, f, () => f.Repay("pay", 1), "bank overflow");
+            check(f.Reserve("hold", "c", 0, 1, 8) && f.Borrow("loan", 0) && f.Fail("fail", "c", 0) &&
+                f.Repay("pay", 1) && f.Bank == int.MaxValue && f.Cash(0) == int.MaxValue && f.Audit(),
+                "bank and wallet may both reach their limits");
+            Reject(check, f, () => f.Refund("refund", "c"), "loan filled the wallet before refund");
+            check(f.Levy("tax", 0, 8) && f.Refund("refund", "c") && f.Levy("more", 0, int.MaxValue - 8) &&
+                f.SponsoredSale("aid", "d", 1, 1, 0, 1) && f.Cash(0) == 8 && f.Audit(),
+                "refund can retry once the wallet has room");
+            Reject(check, f, () => f.Levy("extra", 0, 1), "cumulative tax overflow after borrowing");
+        }
+
         internal static void Run(Action<bool, string> check)
         {
             Competition(check);
             Wholesale(check);
             PublicPayments(check);
+            Credit(check);
             var f = new FoodLedger(10, 6, 22, 9);
             check(Balanced(f, 0) && f.Reserve("ra", "a", 0, 4, 5) && Balanced(f, 1) &&
                 f.Available == 2 && f.Reserved == 4 && f.Cash(0) == 2 && f.Cash(1) == 9 &&

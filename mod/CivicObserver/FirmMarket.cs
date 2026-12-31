@@ -41,12 +41,12 @@ namespace CivicObserver
         }
         internal sealed class Home
         {
-            internal string First, Retry = "-", Seller = "none";
-            internal int Spent, Ate, Cash, Aid;
+            internal string First, Retry = "-", Seller = "none", Loan = "-";
+            internal int Spent, Ate, Cash, Aid, Debt, Borrowed;
         }
         internal readonly Store[] Shops = { new Store(), new Store() };
         internal readonly Home[] Homes = { new Home(), new Home(), new Home(), new Home() };
-        internal int Day, Cap, Warehouse, Wholesale, Treasury;
+        internal int Day, Cap, Warehouse, Wholesale, Treasury, Bank;
         internal int Sales { get { return Shops[0].Sold + Shops[1].Sold; } }
         internal int Revenue { get { return Shops[0].Revenue + Shops[1].Revenue; } }
         internal int Arrivals { get { return Shops[0].Received + Shops[1].Received; } }
@@ -65,12 +65,13 @@ namespace CivicObserver
         private const int Dock = 2, Cost = 3;
         private readonly int rotation;
         internal readonly bool Shock;
-        internal readonly FoodLedger Book = new FoodLedger(new[] { 12, 12, 0 }, new[] { 2, 2, 28 }, 32, 40, 48, 56);
+        internal FoodLedger Book { get; private set; }
         internal readonly List<FirmDay> History = new List<FirmDay>();
         private readonly int[] missed = new int[4];
 
         internal FirmMarket(bool shock, int menu)
         {
+            Book = new FoodLedger(new[] { 12, 12, 0 }, new[] { 2, 2, 28 }, endowments);
             Policy = "reset";
             Shock = shock;
             rotation = menu;
@@ -89,7 +90,8 @@ namespace CivicObserver
             for (int i = 0; i < 2; ++i)
             {
                 day.Shops[i].Opening = Book.Stock(i);
-                target[i] = last == null ? 0 : last.Shops[i].Ordered;
+                target[i] = last != null ? last.Shops[i].Ordered : day.Cap == 0 ? 0 :
+                    Math.Min(Book.Till(i) / Cost, Math.Max(0, 2 - Book.Stock(i)));
             }
             int next = day.Day % 2;
             for (int slot = 0; slot < day.Cap; ++slot)
@@ -130,10 +132,11 @@ namespace CivicObserver
             return "buys one ration at " + day.Shops[shop].Price + " credits with " + Book.Stock(shop) + " on hand";
         }
 
-        private FirmRequest Shop(FirmDay day, int home, bool retry)
+        private FirmRequest Shop(FirmDay day, int home, bool retry, bool credit = false)
         {
-            bool north = Book.Stock(0) > 0 && Book.Cash(home) + Discount(home) >= day.Shops[0].Price;
-            bool south = Book.Stock(1) > 0 && Book.Cash(home) + Discount(home) >= day.Shops[1].Price;
+            int buyingPower = Book.Cash(home) + Discount(home) + (credit ? FoodLedger.LoanPrincipal : 0);
+            bool north = Book.Stock(0) > 0 && buyingPower >= day.Shops[0].Price;
+            bool south = Book.Stock(1) > 0 && buyingPower >= day.Shops[1].Price;
             if (!north && !south) return null;
             string state = "Your household needs one meal today. You have " + Book.Cash(home) +
                 " credits, no food and no further income for " + (9 - day.Day) +
@@ -142,7 +145,12 @@ namespace CivicObserver
                 "A ration from either store covers today's meal. Budget for later days.";
             if (Fiscal) state += " Policy " + Policy + ". Tax already paid " + Book.Taxed(home) +
                 ". Your food discount is " + Discount(home) + " per ration.";
-            string stage = retry ? "retry" : "shop";
+            if (credit)
+                state += " Your cash cannot cover a meal. Choosing a store borrows 8 now, buys one ration " +
+                    "and obliges you to repay 9 from next term's income. Waiting avoids the loan.";
+            else if (Book.Owed(home) > 0)
+                state += " You owe " + Book.Owed(home) + " next term.";
+            string stage = credit ? "loan" : retry ? "retry" : "shop";
             const string wait = "saves cash and misses today's meal";
             return north && south ?
                 new FirmRequest(day.Day, stage, home, rotation, swap ? Query.SwappedStores : Query.BothStores, state, Offer(day, 0, home), Offer(day, 1, home), wait) :
@@ -192,6 +200,7 @@ namespace CivicObserver
 
         internal IEnumerable<FirmRequest> Run()
         {
+            if (Wealth) OpenBooks();
             if (Election != null && Election.Elected)
                 foreach (var ballot in Elect()) yield return ballot;
             LoadExperience();
@@ -199,12 +208,13 @@ namespace CivicObserver
             {
                 if (Election == null)
                     foreach (var ballot in PollBefore()) yield return ballot;
+                if (Persistent) SettleLoans();
                 Fund();
             }
             FirmDay last = null;
             for (int t = 1; t <= Days; t++)
             {
-                var day = new FirmDay { Day = t, Cap = t == 1 ? 0 : Shock && (t == 4 || t == 5) ? 1 : 4 };
+                var day = new FirmDay { Day = t, Cap = t == 1 ? (Persistent && TermNumber > 1 ? 4 : 0) : Shock && (t == 4 || t == 5) ? 1 : 4 };
                 Receive(day, last);
                 for (int i = 0; i < (Policy == "joint" ? 1 : 2); ++i)
                 {
@@ -237,9 +247,12 @@ namespace CivicObserver
                     day.Homes[h].Retry = choice;
                     if (!Sell(day, h, choice)) throw new InvalidOperationException("Stale retry");
                 }
+                if (CreditEnabled)
+                    foreach (var loan in OfferLoans(day)) yield return loan;
                 for (int h = 0; h < 4; ++h)
                 {
                     var buyer = day.Homes[h];
+                    buyer.Debt = Book.Owed(h);
                     buyer.Cash = Book.Cash(h);
                     buyer.Ate = Book.Pantry(h);
                     Post(Book.Eat("meal." + t + "." + h, h, 1));
@@ -277,9 +290,10 @@ namespace CivicObserver
                 day.Warehouse = Book.Stock(Dock);
                 day.Wholesale = Book.Till(Dock);
                 day.Treasury = Book.Treasury;
+                day.Bank = Book.Bank;
                 if (!Book.Audit() || Book.Escrow != 0 || Book.Reserved != 0 || Book.Transit != 0 ||
-                    Book.Eaten + Book.Unmet != t * 4 || Book.Eaten + Book.Available != 32 ||
-                    Book.Cash(0) + Book.Cash(1) + Book.Cash(2) + Book.Cash(3) + Book.SellerCash + Book.Treasury != 200)
+                    Book.Eaten + Book.Unmet != t * 4 || Book.Eaten + Book.Available != ExpectedStock ||
+                    Book.Cash(0) + Book.Cash(1) + Book.Cash(2) + Book.Cash(3) + Book.SellerCash + Book.Treasury + Book.Bank != ExpectedCash)
                     throw new InvalidOperationException("Daily accounts do not reconcile");
                 History.Add(day);
                 last = day;

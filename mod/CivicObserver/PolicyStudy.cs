@@ -61,9 +61,10 @@ namespace CivicObserver
         private void Fund()
         {
             if (Policy == "none") return;
+            int before = Book.Treasury;
             for (int i = 0; i < levy.Length; ++i)
                 if (levy[i] != 0) Post(Book.Levy("tax." + i, i, levy[i]));
-            if (Book.Treasury != 32) throw new InvalidOperationException("Public budget mismatch");
+            if (Book.Treasury - before != 32) throw new InvalidOperationException("Public budget mismatch");
         }
 
         internal int Served(int home)
@@ -75,13 +76,15 @@ namespace CivicObserver
 
         internal int PrivateSpend(int home)
         {
-            return endowments[home] - Book.Taxed(home) - Book.Cash(home);
+            int spend = 0;
+            foreach (var d in History) spend += d.Homes[home].Spent;
+            return spend;
         }
 
         private FirmRequest Ballot(int home, string stage)
         {
             string state = "Vote for the next eight-day market. You represent home " + (home + 1) +
-                ". It starts with " + endowments[home] + " credits and needs one meal per day. " +
+                ". " + (Persistent && stage == "after" ? "Its income is " : "It starts with ") + endowments[home] + " credits and needs one meal per day. " +
                 "Either aid plan collects 32 credits across four homes. Your tax would be " + levy[home] +
                 ". Only purchases get aid. Unused funds stay public.";
             if (stage != "prior") state += " Current policy: " + Policy + ".";
@@ -89,6 +92,10 @@ namespace CivicObserver
                 state += " Your results: meals " + Served(home) + " of 8, tax " + Book.Taxed(home) +
                     ", aid " + Book.Aid(home) + ", paid by you for food " + PrivateSpend(home) +
                     ", cash left " + Book.Cash(home) + ".";
+            if (Persistent && stage == "after")
+                state += " Next opening wallet after new income and repayment, before tax: " +
+                    (endowments[home] + NetWorth(home)) + ". Debt due from you: " + Book.Owed(home) +
+                    ". Treasury carried forward: " + Book.Treasury + ".";
             return new FirmRequest(stage == "prior" ? 0 : Days, stage, home, rotation, Query.FoodVote, state,
                 "means no tax and no food aid", "gives only home 1 a 4-credit discount per meal",
                 "gives every home a 1-credit discount per meal");

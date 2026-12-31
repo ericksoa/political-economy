@@ -5,6 +5,11 @@ using System.Threading;
 
 namespace CivicObserver
 {
+    internal static class WealthRunner
+    {
+        private static int Main(string[] args) { return PolicyRunner.Run(args, true, true); }
+    }
+
     internal static class ElectionRunner
     {
         private static int Main(string[] args) { return PolicyRunner.Run(args, true); }
@@ -14,9 +19,9 @@ namespace CivicObserver
     {
         private static int Main(string[] args) { return Run(args, false); }
 
-        internal static int Run(string[] args, bool binding)
+        internal static int Run(string[] args, bool binding, bool wealth = false)
         {
-            string name = binding ? "election" : "policy";
+            string name = wealth ? "wealth" : binding ? "election" : "policy";
             string columns = binding ? "run,term,path," : "run,arm,";
             Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
             if (args.Length != 1 || !Directory.Exists(args[0])) return 2;
@@ -29,14 +34,14 @@ namespace CivicObserver
             using (var polls = new StreamWriter(new FileStream(votes, FileMode.CreateNew)))
             {
                 calls.WriteLine(columns + "policy,day,stage,actor,menu,pick,call,ms,input,output");
-                days.WriteLine(columns + "policy,day,cap,warehouse,wholesale,treasury," +
+                days.WriteLine(columns + "policy,day,cap,warehouse,wholesale,treasury," + (wealth ? "bank," : "") +
                     "n_price,n_forecast,n_order,n_in,n_open,n_stock,n_sold,n_wanted,n_cash,n_revenue," +
                     "s_price,s_forecast,s_order,s_in,s_open,s_stock,s_sold,s_wanted,s_cash,s_revenue,h0,h1,h2,h3");
                 polls.WriteLine(binding ? columns + "home,source,incumbent,pick,call" :
                     columns + "policy,home,prior,info,after");
                 for (int run = 1; run <= 6; ++run)
                 {
-                    var batch = binding ? ElectionStudy.Create(run) : PolicyStudy.Create(run);
+                    var batch = wealth ? WealthStudy.Create(run) : binding ? ElectionStudy.Create(run) : PolicyStudy.Create(run);
                     while (!batch.Done)
                     {
                         var q = batch.Current;
@@ -63,9 +68,10 @@ namespace CivicObserver
                         }
                         foreach (var d in m.History)
                             days.WriteLine(prefix + string.Join(",", new object[] { d.Day, d.Cap,
-                                d.Warehouse, d.Wholesale, d.Treasury, FirmRunner.Store(d.Shops[0]),
+                                d.Warehouse, d.Wholesale, d.Treasury, (wealth ? d.Bank + "," : "") + FirmRunner.Store(d.Shops[0]),
                                 FirmRunner.Store(d.Shops[1]), string.Join(",", Array.ConvertAll(d.Homes,
-                                    h => FirmRunner.Household(h) + "/" + h.Aid)) }));
+                                    h => FirmRunner.Household(h) + "/" + h.Aid +
+                                        (wealth ? "/" + h.Loan + "/" + h.Borrowed + "/" + h.Debt : ""))) }));
                         if (binding && m.Election != null && m.Election.Elected)
                         {
                             for (int h = 0; h < 4; ++h)
