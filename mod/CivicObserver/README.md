@@ -64,6 +64,18 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Banking rules and creditor rights
+
+With **Cities II + Decision 8B**, follow the [lab precautions](#access-lab). Turn off autosave, pause the disposable city, pin a resident and select **Access lab → Banking**. The panel runs setting C. The city stays paused and all experimental accounts are fictional.
+
+1. Wait for **Four terms complete**. Compare the four paths in term 2, when North receives the surprise storage bill. The bank can pay the outstanding amount directly to the warehouse. It must cover the whole gap.
+2. In **Early**, the bank collects principal and a one-credit fee from the shop's till, writes off any unpaid amount and then releases North's savings. In **Late**, North's savings return just before collection. In both cases the last household has already shopped. The two events have no intervening decisions.
+3. **Floor** applies the Early collection order with an additional rule. The bank can make a business loan only if it would have at least eight credits left for a household advance. **Both** combines this protection with Late. The label **floor binds** means the bank withheld the offer. **Pass** means North declined it.
+4. Compare North's till before repayment, savings released, warehouse loss, bank loss and both closing balances. The bank loss includes any unpaid fee. Select a home to inspect earnings, meals, borrowing and debt. Check terms 3 and 4 to see who found work and could still buy food. Click the header for timing.
+5. Leave without saving, restore autosave and close the game to stop local inference.
+
+[Tests/Banking.cmd](Tests/Banking.cmd) builds the standalone study. With the local model running, pass an existing empty directory to write all six market series. See the [design](../../docs/studies/2026-12-31-banking.md) and [report and replay commands](../../docs/studies/2026-12-31-banking-results.md).
+
 ## Credit and supplier suspensions
 
 Use **Cities II + Decision 8B** and follow the [lab precautions](#access-lab). Disable autosave and pause the disposable city. Pin a resident, then choose **Access lab → Credit**. The pin gives access to a four-household experiment that keeps its own books.
@@ -137,7 +149,7 @@ Open **Cities II + Decision 8B** and follow the [lab precautions](#access-lab). 
 
 ## Production and profit
 
-From **Cities II + Decision 8B**, take the [lab precautions](#access-lab). Pause the disposable city with autosave off, pin a resident and open **Access lab → Production and profit**. The pin opens the panel for a separate four-household economy. Its transactions never settle in native game accounts.
+From **Cities II + Decision 8B**, take the [lab precautions](#access-lab). Pause the disposable city with autosave off, pin a resident and open **Access lab → Production**. The pin opens the panel for a separate four-household economy. Its transactions never settle in native game accounts.
 
 1. Wait for **Four terms complete**. The top grid gives the warehouse's local operating result before investment each term. The initial 28 donated warehouse rations can bring in cash but never count as locally earned revenue. No more free food arrives.
 2. **Auto** posts the maximum affordable shifts, up to two. **Plan** lets the manager post fewer or none. **Dear** and **Shock** raise the cost per batch from eight to 32 for Plan and Auto respectively. **Press** lets the manager buy equipment. **Force** requires the purchase in term 2 if funded.

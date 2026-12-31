@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Did getting the bank’s money back help families eat?
+
+In the [banking experiment](docs/studies/2026-12-31-banking-results.md), collecting after the shop's savings returned recovered **all 54 credits lent** across five settings. Collecting just before release recovered eight. In four settings North changed a price or order before collection. Over 24 days, household purchases fell in three settings, rose in one and stayed level in one.
+
+An eight-credit lending floor protected the bank's capacity to offer a household loan. In the only setting where it blocked the business loan, families received 11 offers over the next seven days and declined all of them. The warehouse absorbed a 17-credit loss.
+
+[Open Banking in the paused lab](mod/CivicObserver/README.md#banking-rules-and-creditor-rights) or run `python3 -B research/banking_results.py` to compare [settlements](research/banking-bridges.csv). Use `python3 -B research/banking_access.py --detail` to follow household credit, refusals and shortages in the fictional market.
+
 ### Did helping a shop borrow leave less credit for families?
 
 The [credit experiment](docs/studies/2026-12-31-credit-market-results.md) starts with a signed supply contract. After checkout, North gets a surprise storage bill. Compared with enforcement, waiving suspension brought North **one to five extra rations** on days 2–8 in all five settings. Over the three eight-day terms, households bought more meals in two settings, fewer in two and the same number in one.

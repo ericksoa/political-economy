@@ -50,7 +50,9 @@ def period(data, run, path, term):
             warehouse += bridge["late"]
             cash -= bridge["late"]
         elif i == 8:
-            cash -= bridge["repaid"]
+            # The banking pilot releases held savings at day-eight settlement.
+            # In the earlier credit study that transfer appears at the next opening.
+            cash += bridge.get("unlocked", 0) - bridge["repaid"]
             bank += bridge["repaid"]
         audit.require((cash, bank, warehouse) == tuple(int(day[k]) for k in ("n_cash", "bank", "wholesale")),
                       f"{run} {path} term {term} day {i} unreconciled account")
@@ -69,7 +71,7 @@ def market(data, run, path):
     for last, now in zip(terms, terms[1:]):
         previous, bill = last["bridge"], now["bridge"]
         audit.require(previous["closing"] == bill["carried"] and last["closing"] == now["opening"] and
-                      previous["restricted"] == bill["released"] and
+                      previous["restricted"] == bill["released"] + previous.get("unlocked", 0) and
                       last["bank"] + now["repaid"] - now["borrowed"] - bill["principal"] + bill["repaid"] == now["bank"],
                       "carried bank balance, till, reserve or warehouse discrepancy")
     out.update(periods=terms[1:], paid_terms=tuple(sum(t["jobs"][h] != "none" for t in terms[1:]) for h in range(4)))
