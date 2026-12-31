@@ -94,14 +94,16 @@ namespace CivicObserver
                 Invoices.Allocate(tills, TermNumber, Election.Path);
                 if (CreditStudy.Includes(Election.Path)) Bridge = new BridgeBook();
             }
-            Book = new FoodLedger(tills, goods, wallets, treasury, bank, due);
+            Book = new FoodLedger(tills, goods, wallets, treasury, bank, due, HouseholdStudy);
             if (!Book.Audit()) throw new InvalidOperationException("Invalid opening balances");
         }
 
         private void SettleLoans()
         {
             for (int h = 0; h < 4; h++)
-                if (Book.Owed(h) != 0) Post(Work == null ? Book.Repay("repay." + h, h) :
+                if (Book.Owed(h) != 0) Post(HouseholdStudy ?
+                    Book.ResolveDebt("repay." + h, h, ProtectionAtOpening(h)) :
+                    Work == null ? Book.Repay("repay." + h, h) :
                     Book.ResolveDebt("repay." + h, h));
         }
 
@@ -114,7 +116,13 @@ namespace CivicObserver
                 int h = (day.Day - 1 + priorityOffset + k) % 4;
                 var home = day.Homes[h];
                 if ((home.First != "budget" && home.Retry != "budget") || home.Seller != "none" ||
-                    Book.Owed(h) != 0 || Book.WrittenOff(h) > 0 || Book.Bank < FoodLedger.LoanPrincipal) continue;
+                    Book.Owed(h) != 0 || Book.WrittenOff(h) > 0) continue;
+                if (HouseholdStudy && DebtStudy.Active(TermNumber, day.Day))
+                {
+                    foreach (var request in HouseholdCredit(day, h)) yield return request;
+                    continue;
+                }
+                if (Book.Bank < FoodLedger.LoanPrincipal) continue;
                 var ask = Shop(day, h, false, true);
                 if (ask == null) continue;
                 yield return ask;

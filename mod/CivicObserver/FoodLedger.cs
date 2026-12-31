@@ -14,7 +14,7 @@ namespace CivicObserver
         internal sealed class Receipt
         {
             internal readonly string EventId, OrderId, Kind;
-            internal readonly int Home, Seller, Buyer, Units, Credits, Loss, Shortfall, Aid;
+            internal readonly int Home, Seller, Buyer, Units, Credits, Loss, Shortfall, Aid, Fee, ProtectedCash;
 
             // A delivery from escrow does not debit the household a second time.
             internal int HouseholdPaid
@@ -36,7 +36,8 @@ namespace CivicObserver
             }
 
             internal Receipt(string eventId, string orderId, string kind, int home,
-                int units, int credits, int loss, int shortfall, int seller, int buyer, int aid = 0)
+                int units, int credits, int loss, int shortfall, int seller, int buyer, int aid = 0,
+                int fee = 0, int protectedCash = 0)
             {
                 EventId = eventId;
                 OrderId = orderId;
@@ -49,6 +50,8 @@ namespace CivicObserver
                 Aid = aid;
                 Loss = loss;
                 Shortfall = shortfall;
+                Fee = fee;
+                ProtectedCash = protectedCash;
             }
         }
 
@@ -72,7 +75,8 @@ namespace CivicObserver
         private readonly int openingUnits, openingTreasury, openingBank;
         private readonly int[] openingTill, openingStock, till, stock;
         private readonly int[] openingCash, cash, pantry, taxed, aidReceived, wages, dividends;
-        private readonly int[] openingDebt, borrowed, repaid, writtenOff;
+        private readonly int[] openingDebt, borrowed, fees, repaid, writtenOff;
+        private readonly bool variableLoans;
         private int batches;
         private bool paidOperatingFee;
         private int bridgeBorrower = -1, bridgeCreditor = -1;
@@ -104,7 +108,10 @@ namespace CivicObserver
         internal int Borrowed(int home) { return borrowed[home]; }
         internal int Repaid(int home) { return repaid[home]; }
         internal int WrittenOff(int home) { return writtenOff[home]; }
-        internal int Owed(int home) { return borrowed[home] != 0 ? LoanDue : openingDebt[home] - repaid[home] - writtenOff[home]; }
+        internal int Owed(int home)
+        {
+            return borrowed[home] != 0 ? borrowed[home] + fees[home] : openingDebt[home] - repaid[home] - writtenOff[home];
+        }
         internal int Pantry(int home) { return pantry[home]; }
         internal int Stock(int seller) { return stock[seller]; }
         internal int Till(int seller) { return till[seller]; }
@@ -139,6 +146,12 @@ namespace CivicObserver
 
         internal FoodLedger(int[] merchantCash, int[] merchantStock, int[] householdCash,
             int openingTreasury, int bankCash, int[] inheritedDebt)
+            : this(merchantCash, merchantStock, householdCash, openingTreasury, bankCash, inheritedDebt, false)
+        {
+        }
+
+        internal FoodLedger(int[] merchantCash, int[] merchantStock, int[] householdCash,
+            int openingTreasury, int bankCash, int[] inheritedDebt, bool variableLoans)
         {
             if (merchantCash == null || merchantCash.Length == 0)
                 throw new ArgumentException("Supply at least one merchant.", "merchantCash");
@@ -155,11 +168,14 @@ namespace CivicObserver
             if (inheritedDebt == null || inheritedDebt.Length != householdCash.Length)
                 throw new ArgumentException("Supply debt for each household.", "inheritedDebt");
             foreach (int amount in inheritedDebt)
-                if (amount != 0 && amount != LoanDue) throw new ArgumentOutOfRangeException("inheritedDebt");
+                if (amount < 0 || amount > LoanDue || (!variableLoans && amount != 0 && amount != LoanDue))
+                    throw new ArgumentOutOfRangeException("inheritedDebt");
+            this.variableLoans = variableLoans;
             this.openingTreasury = Treasury = openingTreasury;
             openingBank = Bank = bankCash;
             openingDebt = (int[])inheritedDebt.Clone();
             borrowed = new int[householdCash.Length];
+            fees = new int[householdCash.Length];
             repaid = new int[householdCash.Length];
             writtenOff = new int[householdCash.Length];
             openingTill = (int[])merchantCash.Clone();
@@ -378,12 +394,29 @@ namespace CivicObserver
 
         internal bool Borrow(string eventId, int home)
         {
+            return Advance(eventId, home, LoanPrincipal, LoanDue - LoanPrincipal);
+        }
+
+        internal bool Borrow(string eventId, int home, int principal, int fee)
+        {
+            return variableLoans && Advance(eventId, home, principal, fee);
+        }
+
+        private bool ValidLoan(int principal, int fee)
+        {
+            return variableLoans ? principal >= 1 && principal <= LoanPrincipal && (fee == 0 || fee == 1) :
+                principal == LoanPrincipal && fee == LoanDue - LoanPrincipal;
+        }
+
+        private bool Advance(string eventId, int home, int principal, int fee)
+        {
             if (!Fresh(eventId) || home < 0 || home >= cash.Length || Owed(home) != 0 || writtenOff[home] != 0 ||
-                Bank < LoanPrincipal || cash[home] > int.MaxValue - LoanPrincipal) return false;
-            Bank -= LoanPrincipal;
-            cash[home] += LoanPrincipal;
-            borrowed[home] = LoanPrincipal;
-            return Record(new Receipt(eventId, null, "Borrow", home, 0, LoanPrincipal, 0, 0, -1));
+                !ValidLoan(principal, fee) || Bank < principal || cash[home] > int.MaxValue - principal) return false;
+            Bank -= principal;
+            cash[home] += principal;
+            borrowed[home] = principal;
+            fees[home] = fee;
+            return Record(new Receipt(eventId, null, "Borrow", home, 0, principal, 0, 0, -1, -1, fee: fee));
         }
 
         // Only an opening claim is due. A new loan stays outstanding until the next term.
@@ -398,18 +431,25 @@ namespace CivicObserver
             return SettleDebt(eventId, home, true);
         }
 
-        private bool SettleDebt(string eventId, int home, bool allowDefault)
+        internal bool ResolveDebt(string eventId, int home, int protectedCash)
         {
-            if (!Fresh(eventId) || home < 0 || home >= cash.Length || openingDebt[home] != LoanDue ||
+            return variableLoans && (protectedCash == 0 || protectedCash == 8) &&
+                SettleDebt(eventId, home, true, protectedCash);
+        }
+
+        private bool SettleDebt(string eventId, int home, bool allowDefault, int protectedCash = 0)
+        {
+            if (!Fresh(eventId) || home < 0 || home >= cash.Length || openingDebt[home] == 0 ||
                 repaid[home] != 0 || writtenOff[home] != 0) return false;
-            int paid = Math.Min(cash[home], LoanDue);
-            int shortfall = LoanDue - paid;
+            int paid = Math.Min(Math.Max(0, cash[home] - protectedCash), openingDebt[home]);
+            int shortfall = openingDebt[home] - paid;
             if ((!allowDefault && shortfall != 0) || paid > int.MaxValue - Bank) return false;
             cash[home] -= paid;
             Bank += paid;
             repaid[home] = paid;
             writtenOff[home] = shortfall;
-            return Record(new Receipt(eventId, null, shortfall == 0 ? "Repay" : "Default", home, 0, paid, 0, shortfall, -1));
+            return Record(new Receipt(eventId, null, shortfall == 0 ? "Repay" : "Default", home,
+                0, paid, 0, shortfall, -1, -1, protectedCash: protectedCash));
         }
 
         // A guaranteed handoff in the simulated market. Both payers settle
@@ -558,7 +598,8 @@ namespace CivicObserver
             // Refunds and returns may turn over the same credits and stock many times.
             long[] expense = new long[cash.Length], food = new long[cash.Length];
             long[] levies = new long[cash.Length], benefits = new long[cash.Length], payroll = new long[cash.Length];
-            int[] advances = new int[cash.Length], repayments = new int[cash.Length], defaults = new int[cash.Length];
+            int[] advances = new int[cash.Length], charges = new int[cash.Length];
+            int[] repayments = new int[cash.Length], defaults = new int[cash.Length];
             int[] wallets = (int[])openingCash.Clone(), payouts = new int[cash.Length];
             int[] tills = (int[])openingTill.Clone();
             int[] shelves = (int[])openingStock.Clone();
@@ -608,6 +649,8 @@ namespace CivicObserver
                 var receipt = receipts[i];
                 if (receipt == null || !pending.Remove(receipt.EventId) || receipt.Units < 0 ||
                     receipt.Credits < 0 || receipt.Aid < 0 || receipt.Aid > receipt.Credits ||
+                    (receipt.Kind != "Borrow" && receipt.Fee != 0) ||
+                    (receipt.Kind != "Repay" && receipt.Kind != "Default" && receipt.ProtectedCash != 0) ||
                     (receipt.Kind != "SponsoredSale" && receipt.Aid != 0)) return false;
                 // An ending till cannot distinguish an early invoice from a later one.
                 // Match each installment to its original posting before replaying cash.
@@ -700,7 +743,8 @@ namespace CivicObserver
                 }
                 if (receipt.Buyer != -1 || receipt.Home < 0 || receipt.Home >= cash.Length) return false;
                 int home = receipt.Home;
-                long wallet = (long)wallets[home] - receipt.HouseholdPaid;
+                int before = wallets[home];
+                long wallet = (long)before - receipt.HouseholdPaid;
                 if (receipt.Kind == "Refund" || receipt.Kind == "Borrow" ||
                     receipt.Kind == "Wage" || receipt.Kind == "Dividend") wallet += receipt.Credits;
                 if (wallet < 0 || wallet > int.MaxValue) return false;
@@ -729,32 +773,36 @@ namespace CivicObserver
                 if (receipt.Kind == "Levy" || receipt.Kind == "Borrow" || receipt.Kind == "Repay" || receipt.Kind == "Default")
                 {
                     if (receipt.Seller != -1 || receipt.OrderId != null || receipt.Units != 0 || receipt.Loss != 0) return false;
-                    if (receipt.Kind == "Default")
-                    {
-                        if (wallet != 0 || receipt.Credits < 0 || receipt.Credits >= LoanDue ||
-                            receipt.Shortfall != LoanDue - receipt.Credits) return false;
-                    }
-                    else if (receipt.Credits <= 0 || receipt.Shortfall != 0) return false;
                     if (receipt.Kind == "Levy")
                     {
+                        if (receipt.Credits <= 0 || receipt.Shortfall != 0) return false;
                         levies[home] += receipt.Credits;
                         treasury += receipt.Credits;
                         if (treasury > int.MaxValue) return false;
                     }
+                    else if (receipt.Kind != posted.Kind || receipt.EventId != posted.EventId ||
+                        home != posted.Home || receipt.ProtectedCash != posted.ProtectedCash) return false;
                     else if (receipt.Kind == "Borrow")
                     {
-                        if (receipt.Credits != LoanPrincipal || advances[home] != 0 ||
+                        if (!ValidLoan(receipt.Credits, receipt.Fee) || receipt.Shortfall != 0 ||
+                            advances[home] != 0 || defaults[home] != 0 ||
                             repayments[home] != openingDebt[home] || bank < receipt.Credits) return false;
                         advances[home] = receipt.Credits;
+                        charges[home] = receipt.Fee;
                         bank -= receipt.Credits;
                     }
                     else
                     {
-                        if (receipt.Credits + receipt.Shortfall != LoanDue || openingDebt[home] != LoanDue ||
+                        int keep = receipt.ProtectedCash;
+                        if ((keep != 0 && (!variableLoans || keep != 8)) || openingDebt[home] == 0 ||
                             repayments[home] != 0 || defaults[home] != 0 || advances[home] != 0) return false;
-                        repayments[home] = receipt.Credits;
-                        defaults[home] = receipt.Shortfall;
-                        bank += receipt.Credits;
+                        int collected = Math.Min(openingDebt[home], Math.Max(0, before - keep));
+                        int unpaid = openingDebt[home] - collected;
+                        if (receipt.Credits != collected || receipt.Shortfall != unpaid ||
+                            (receipt.Kind == "Default") != (unpaid > 0)) return false;
+                        repayments[home] = collected;
+                        defaults[home] = unpaid;
+                        bank += collected;
                         if (bank > int.MaxValue) return false;
                     }
                     continue;
@@ -804,7 +852,8 @@ namespace CivicObserver
             {
                 if (taxed[home] != levies[home] || aidReceived[home] != benefits[home] ||
                     wages[home] != payroll[home] || dividends[home] != payouts[home] || writtenOff[home] != defaults[home] ||
-                    borrowed[home] != advances[home] || repaid[home] != repayments[home] ||
+                    borrowed[home] != advances[home] || fees[home] != charges[home] || repaid[home] != repayments[home] ||
+                    Owed(home) != openingDebt[home] - repayments[home] - defaults[home] + advances[home] + charges[home] ||
                     cash[home] != wallets[home] || cash[home] + expense[home] + levies[home] +
                         repayments[home] != (long)openingCash[home] + advances[home] + payroll[home] + payouts[home] ||
                     pantry[home] < 0 || pantry[home] != food[home]) return false;

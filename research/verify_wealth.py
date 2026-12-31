@@ -69,6 +69,7 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
     supplier = 0 if dock is None else dock.supplier
     reserve = getattr(dock, "reserve", 0)
     bank_change = 0
+    advances = [0] * 4
     for day in range(1, 9):
         cap = 1 if term == 2 and day in (4, 5) else 4
         if day == 1 and not carry:
@@ -134,17 +135,24 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
             retry[h] = shop(h, "retry")
             if retry[h] in SHOPS:
                 sell(h, retry[h])
-        for h in buyers:
-            if (not credit or debt[h] or bank < 8 or not any(stock) or
-                    "budget" not in (first[h], retry[h]) or (jobs is not None and jobs.loss[h])):
-                continue
-            # Every admissible price is at most the advance. A refusal
-            # creates neither cash nor debt. Accepting must settle a sale.
-            loan[h] = shop(h, "loan")
+        for position, h in enumerate(buyers, 1):
+            if hasattr(dock, "household_offer"):
+                loan[h], principal, due = dock.household_offer(
+                    run, day, h, position, ask, bank, price, tuple(stock), wallet[h],
+                    day - 1 - meals[h], tax[h], discount[h], debt[h], bool(jobs.loss[h]),
+                    first[h], retry[h], seller[h])
+            else:
+                if (not credit or debt[h] or bank < 8 or not any(stock) or
+                        "budget" not in (first[h], retry[h]) or (jobs is not None and jobs.loss[h])):
+                    continue
+                loan[h] = shop(h, "loan")
+                principal, due = 8, 9
             if loan[h] in SHOPS:
-                bank -= 8
-                wallet[h] += 8
-                borrowed[h], debt[h] = 8, 9
+                require(not advances[h] and 0 < principal <= bank and due >= principal, "invalid household draw")
+                bank -= principal
+                wallet[h] += principal
+                advances[h] = borrowed[h] = principal
+                debt[h] = due
                 sell(h, loan[h])
 
         if hasattr(dock, "settle_bridge"):
@@ -194,9 +202,9 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
         require(warehouse + sum(stock) + start.eaten + sum(meals) == units and
                 treasury + bank + wholesale + supplier + reserve + sum(cash) + sum(wallet) == total and
                 treasury + sum(aid) == start.treasury + sum(tax) and
-                bank + 8 * debt.count(9) == start.bank + bank_change and
+                bank + sum(advances) == start.bank + bank_change and
                 min([treasury, bank, warehouse] + stock + wallet + cash) >= 0 and
-                all(wallet[h] + paid[h] + tax[h] == start.wallet[h] + 8 * bool(debt[h]) for h in HOMES),
+                all(wallet[h] + paid[h] + tax[h] == start.wallet[h] + advances[h] for h in HOMES),
                 f"run {run} term {term} {path} day {day}: conservation failed")
         history.append(result)
     return history, Accounts(tuple(wallet), tuple(debt), tuple(cash), tuple(stock),

@@ -214,6 +214,83 @@ namespace CivicObserver
             return false;
         }
 
+        private static bool InvalidVariableDebt(int amount)
+        {
+            try { new FoodLedger(new[] { 0 }, new[] { 0 }, new[] { 0 }, 0, 0, new[] { amount }, true); }
+            catch (ArgumentOutOfRangeException) { return true; }
+            return false;
+        }
+
+        private static void VariableCredit(Action<bool, string> check)
+        {
+            var till = new[] { 10 };
+            var stock = new[] { 6 };
+            var wallets = new[] { 6, 9 };
+            var f = new FoodLedger(till, stock, wallets, 0, 16, new[] { 0, 9 });
+            check(InvalidVariableDebt(-1) && InvalidVariableDebt(10) && InvalidOpening(0, 16, new[] { 1, 0 }),
+                "variable claims range from zero through nine only on opted-in books");
+            Reject(check, f, () => f.Borrow("draw", 0, 8, 1), "variable loan API on fixed books");
+            Reject(check, f, () => f.ResolveDebt("pay", 1, 0), "variable repayment API on fixed books");
+            Reject(check, f, () => f.ResolveDebt("pay", 1, 8), "protect cash on fixed books");
+            for (int amount = 1; amount <= 8; amount++)
+                for (int fee = 0; fee <= 1; fee++)
+                {
+                    f = new FoodLedger(till, stock, wallets, 0, 16, new[] { 0, 0 }, true);
+                    check(f.Borrow("draw", 0, amount, fee) && f.Bank == 16-amount && f.Cash(0) == 6+amount &&
+                        f.Borrowed(0) == amount && f.Owed(0) == amount+fee && f.Journal[0].Fee == fee &&
+                        f.Journal[0].Credits == amount && Balanced(f, 1), "only principal moves on each loan size");
+                    f = new FoodLedger(till, stock, new[] { f.Cash(0), 9 }, 0, f.Bank, new[] { f.Owed(0), 0 }, true);
+                    check(f.ResolveDebt("pay", 0) && f.Repaid(0) == amount+fee && f.Bank == 16+fee &&
+                        f.Owed(0) == 0 && f.Cash(0) == 6-fee && Balanced(f, 1), "unprotected collection of each claim size");
+                }
+
+            f = new FoodLedger(till, stock, wallets, 0, 16, new[] { 0, 0 }, true);
+            Reject(check, f, () => f.Borrow("draw", 0, 0, 1), "fee without principal");
+            Reject(check, f, () => f.Borrow("draw", 0, 9, 0), "principal above eight");
+            Reject(check, f, () => f.Borrow("draw", 0, 4, -1), "negative loan fee");
+            Reject(check, f, () => f.Borrow("draw", 0, 4, 2), "excess loan fee");
+            check(f.Borrow("draw", 0, 3, 1) && Balanced(f, 1), "retry valid advance after rejected offers");
+            Reject(check, f, () => f.Borrow("draw", 1, 1, 0), "same event for another borrower");
+            Reject(check, f, () => f.Borrow("twice", 0, 1, 0), "second variable advance");
+            Reject(check, f, () => f.Borrow("fixed", 0), "second advance via fixed method");
+            Reject(check, f, () => f.ResolveDebt("early", 0, 8), "prepay a new variable advance");
+            var copy = f.Journal.ToArray();
+            copy[0] = new FoodLedger.Receipt("draw", null, "Borrow", 0, 0, 3, 0, 0, -1, -1, fee: 0);
+            check(!f.Audit(copy), "removing a fee changes the claim despite unchanged cash");
+            copy[0] = new FoodLedger.Receipt("draw", null, "Borrow", 0, 0, 4, 0, 0, -1, -1, fee: 0);
+            check(!f.Audit(copy), "turning a fee into principal changes cash despite unchanged claim");
+
+            f = new FoodLedger(till, stock, new[] { 2, 13 }, 0, 16, new[] { 4, 3 }, true);
+            Reject(check, f, () => f.ResolveDebt("due", 0, -1), "negative protection");
+            Reject(check, f, () => f.ResolveDebt("due", 0, 7), "invalid protection level");
+            check(f.PayWage("w", 0, 0, 9) && f.ResolveDebt("due", 0, 8) && f.Cash(0) == 8 &&
+                f.Repaid(0) == 3 && f.WrittenOff(0) == 1 && f.Owed(0) == 0 && f.Bank == 19 &&
+                f.Journal[1].ProtectedCash == 8 && f.Journal[1].Shortfall == 1 && Balanced(f, 2),
+                "post-wage wallet pays three of four and protects the last eight");
+            Reject(check, f, () => f.Borrow("renew", 0, 1, 0), "fee-only default bars variable renewal");
+            Reject(check, f, () => f.Borrow("renew", 0), "fee-only default bars fixed renewal");
+            Reject(check, f, () => f.ResolveDebt("again", 0, 0), "second collection after protected default");
+            check(f.ResolveDebt("full", 1, 8) && f.Cash(1) == 10 && f.WrittenOff(1) == 0 &&
+                f.Borrow("renew", 1) && f.Borrowed(1) == 8 && f.Owed(1) == 9 && Balanced(f, 4),
+                "full protected repayment permits a standard eight-plus-one loan");
+            copy = f.Journal.ToArray();
+            copy[2] = new FoodLedger.Receipt("full", null, "Repay", 1, 0, 3, 0, 0, -1);
+            check(!f.Audit(copy), "detect forged protection even when full repayment would be identical");
+            copy[2] = f.Journal[2];
+            copy[1] = new FoodLedger.Receipt("due", null, "Default", 0, 0, 2, 0, 2, -1, -1, protectedCash: 8);
+            check(!f.Audit(copy) && f.Audit(), "reject optional undercollection from available wages");
+
+            f = new FoodLedger(till, stock, wallets, 0, 16, new[] { 1, 2 }, true);
+            check(f.ResolveDebt("zero", 0, 8) && f.Cash(0) == 6 && f.Repaid(0) == 0 && f.WrittenOff(0) == 1 &&
+                f.ResolveDebt("two", 1, 0) && f.Cash(1) == 7 && Balanced(f, 2), "protection never tops up a wallet");
+            Reject(check, f, () => f.Borrow("renew", 0, 5, 0), "zero recovery bars another loan");
+            f = new FoodLedger(till, stock, new[] { int.MaxValue, 0 }, 0, 1, new[] { 0, 0 }, true);
+            Reject(check, f, () => f.Borrow("limit", 0, 1, 0), "variable loan overflows wallet");
+            Reject(check, f, () => f.Borrow("limit", 1, 2, 0), "bank cannot cover the full principal");
+            check(f.Borrow("limit", 1, 1, 1) && f.Bank == 0 && f.Owed(1) == 2 && f.Audit(),
+                "bank needs funding for principal only");
+        }
+
         private static void Credit(Action<bool, string> check)
         {
             var debt = new[] { 0, 0 };
@@ -614,6 +691,7 @@ namespace CivicObserver
             Wholesale(check);
             PublicPayments(check);
             Credit(check);
+            VariableCredit(check);
             PayrollAndInvestment(check);
             Warehouse(check);
             Processing(check);

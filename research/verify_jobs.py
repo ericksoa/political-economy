@@ -102,7 +102,10 @@ def payroll(run, term, path, policy, ask, start, prior, *, dock=None):
         start = dock.settle(term, ask, start, homes, employer, wage)
         supplier = dock.supplier
     earned = [start.wallet[h] + wage[h] for h in HOMES]
-    repay = [min(earned[h], start.debt[h]) for h in HOMES]
+    if hasattr(dock, "household_repayment"):
+        repay = [dock.household_repayment(term, h, earned[h], start.debt[h]) for h in HOMES]
+    else:
+        repay = [min(earned[h], start.debt[h]) for h in HOMES]
     loss = tuple(start.debt[h] - repay[h] for h in HOMES)
     wallet = tuple(earned[h] - repay[h] for h in HOMES)
     tax = tuple(min(wallet[h], LEVY[h]) for h in HOMES) if policy != "none" else ZERO

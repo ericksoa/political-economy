@@ -5,9 +5,9 @@ namespace CivicObserver
     internal static class BankingStudy
     {
         internal static readonly string[] Paths = { "early", "floor", "late", "dual" };
-        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0; }
+        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0 || DebtStudy.Includes(path); }
         internal static bool HasFloor(string path) { return path == "floor" || path == "dual"; }
-        internal static bool AfterRelease(string path) { return path == "late" || path == "dual"; }
+        internal static bool AfterRelease(string path) { return path == "late" || path == "dual" || DebtStudy.Includes(path); }
         internal static FirmBatch Create(int run) { return JobsStudy.Create(run, Paths); }
 
         // A firm cannot consume the final household advance at origination.

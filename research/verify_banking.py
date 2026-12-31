@@ -18,6 +18,7 @@ LATE = ("late", "dual")
 
 class Dock(credit.Dock):
     counters = optional = PATHS
+    late_paths = LATE
 
     def bridge_decision(self, gap, bank, ask):
         if not gap:
@@ -34,7 +35,7 @@ class Dock(credit.Dock):
         if day != 8:
             return super().settle_bridge(day, cash, bank, ask)
         unlocked = self.reserve
-        collectible = cash + unlocked if self.path in LATE else cash
+        collectible = cash + unlocked if self.path in self.late_paths else cash
         transfers = super().settle_bridge(day, collectible, bank, ask)
         repaid = transfers[2]
         self.reserve = 0
@@ -44,7 +45,7 @@ class Dock(credit.Dock):
     def finish(self, history, closing):
         row = self.bridges[self.term]
         claim = row["principal"] + int(row["principal"] > 0)
-        accessible = row["day8_cash"] + (row["unlocked"] if self.path in LATE else 0)
+        accessible = row["day8_cash"] + (row["unlocked"] if self.path in self.late_paths else 0)
         require(row["released"] == 0 and row["unlocked"] == row["restricted"] and
                 row["repaid"] == min(claim, accessible) and
                 row["day8_cash"] + row["unlocked"] == row["closing"] + row["repaid"] and
