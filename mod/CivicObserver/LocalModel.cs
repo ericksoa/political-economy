@@ -10,6 +10,7 @@ namespace CivicObserver
 {
     internal sealed class ModelAnswer
     {
+        internal ModelAnswer[] Samples { get; set; }
         internal Choice Action;
         internal Ballot Vote;
         internal string Reason, Failure, Selection;
@@ -114,7 +115,9 @@ namespace CivicObserver
         internal static string[] Menu(Question q, int rotation)
         {
             var labels = Options(q);
-            if (rotation < 0 || rotation > 2) throw new ArgumentOutOfRangeException("rotation");
+            if (rotation < 0 || rotation > (labels.Length == 3 ? 5 : 2))
+                throw new ArgumentOutOfRangeException("rotation");
+            if (rotation >= 3) Array.Reverse(labels);
             var result = new string[labels.Length];
             for (int i = 0; i < labels.Length; ++i) result[i] = labels[(i + rotation) % labels.Length];
             return result;

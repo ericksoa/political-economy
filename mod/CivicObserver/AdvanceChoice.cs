@@ -22,7 +22,12 @@ namespace CivicObserver
                     try
                     {
                         var answer = ask();
-                        if (owner != null) owner.Record(answer);
+                        if (owner != null)
+                        {
+                            if (answer != null && answer.Samples != null)
+                                foreach (var sample in answer.Samples) owner.Record(sample);
+                            else owner.Record(answer);
+                        }
                         return answer;
                     }
                     finally { Interlocked.Exchange(ref busy, 0); }

@@ -56,6 +56,10 @@ namespace CivicObserver
             }
             var wallets = (int[])(Work == null ? endowments : savings).Clone();
             if (Work != null) tills[0] = tills[1] = 144;
+            if (Trade != null && QualityStudy.Includes(Election.Path))
+            {
+                for (int i = 0; i < tills.Length; i++) tills[i] = QualityStudy.Opening(i);
+            }
             var due = new int[4];
             int treasury = 0, bank = 32;
             if (Carried > 0)

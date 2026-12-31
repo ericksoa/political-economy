@@ -8,7 +8,7 @@ namespace CivicObserver
     internal static class WholesaleStudy
     {
         internal static readonly string[] Paths = { "fixed", "quote", "talk", "cost", "list", "deal" };
-        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0 || ReliabilityStudy.Includes(path); }
+        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0 || ReliabilityStudy.Includes(path) || QualityStudy.Includes(path); }
         internal static bool Stress(string path) { return path == "cost" || path == "list" || path == "deal"; }
         internal static FirmBatch Create(int run) { return JobsStudy.Create(run, Paths); }
     }
@@ -29,7 +29,7 @@ namespace CivicObserver
         internal WholesaleBook(ElectionTerm e)
         {
             Fixed = e.Term == 1 || e.Path == "fixed" || e.Path == "cost";
-            CanCounter = e.Path == "talk" || e.Path == "deal" || ReliabilityStudy.Includes(e.Path);
+            CanCounter = e.Path == "talk" || e.Path == "deal" || ReliabilityStudy.Includes(e.Path) || QualityStudy.Includes(e.Path);
             foreach (var c in Shops)
             {
                 c.Bid = Fixed ? "fixed" : "closed";
@@ -136,10 +136,14 @@ namespace CivicObserver
         {
             if (Trade.Fixed || previousTerm.Mill.Failed) yield break;
             int materials = WholesaleStudy.Stress(Election.Path) ? 32 : 8;
-            string seller = SellerState(materials, Book.Stock(Dock), Book.Till(Dock),
+            bool fields = QualityStudy.Fields(Election.Path);
+            bool cycle = QualityStudy.Cycle(Election.Path);
+            string seller = fields ? new QualityContext(previousTerm, Dock).Seller(materials, true, false) :
+                SellerState(materials, Book.Stock(Dock), Book.Till(Dock),
                 previousTerm.History.Sum(d => d.Arrivals), previousTerm.WholesaleSales,
                 ReliabilityStudy.OldSeller(Election.Path));
             var ask = AskPrice(seller, Trade.CanCounter, rotation);
+            ask.Balanced = cycle;
             yield return ask;
             int quote = ask.Pick == "three" ? 3 : ask.Pick == "five" ? 5 : 7;
             // Capture both replies without giving either shop its rival's answer.
@@ -147,9 +151,11 @@ namespace CivicObserver
             {
                 var c = Trade.Shops[i];
                 c.Quote = quote;
-                var bid = WholesaleBid(i, Book.Till(i), Book.Stock(i), previousTerm.Volume(i),
+                var bid = fields ? new QualityContext(previousTerm, i).Bid(quote, rotation, true) :
+                    WholesaleBid(i, Book.Till(i), Book.Stock(i), previousTerm.Volume(i),
                     previousTerm.History.Sum(d => d.Shops[i].Revenue), quote, Trade.CanCounter, rotation,
                     false, ReliabilityStudy.OldBuyer(Election.Path));
+                bid.Balanced = cycle;
                 yield return bid;
                 c.Bid = bid.Pick;
                 if (c.Bid == "accept") c.Rate = quote;
@@ -159,6 +165,7 @@ namespace CivicObserver
                 var c = Trade.Shops[i];
                 if (c.Bid != "counter") continue;
                 var answer = AnswerBid(seller, i, quote, rotation);
+                answer.Balanced = cycle;
                 yield return answer;
                 c.Proposal = answer.Pick;
                 c.Answer = ReliabilityStudy.Applied(Election.Path, TermNumber, c.Proposal);
@@ -171,7 +178,8 @@ namespace CivicObserver
             for (int i = 0; i < 2; i++)
             {
                 var c = Trade.Shops[i];
-                int opening = previousTerm == null ? 144 : previousTerm.Book.Till(i);
+                int opening = previousTerm != null ? previousTerm.Book.Till(i) :
+                    QualityStudy.Includes(Election.Path) ? QualityStudy.Opening(i) : 144;
                 int revenue = History.Sum(d => d.Shops[i].Revenue);
                 if (c.Delivered > c.Requested || c.Delivered != History.Sum(d => d.Shops[i].Received) ||
                     (c.Rate == 0 && c.Requested != 0) || c.Paid != c.Rate * c.Delivered ||

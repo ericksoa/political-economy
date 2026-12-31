@@ -181,7 +181,8 @@ def replay_series(records, schemas, rounds, dock_factory=None):
 
                 policy, start, jobs = "memory", Accounts(bank=0), None
                 if term:
-                    incumbent, closing, prior = previous.get(path, ("-", OPEN, Employment()))
+                    opening = getattr(dock, "opening", OPEN)
+                    incumbent, closing, prior = previous.get(path, ("-", opening, Employment()))
                     start = closing
                     if term > 1 and dock is None:
                         start = replace(closing, warehouse=closing.warehouse + 32)

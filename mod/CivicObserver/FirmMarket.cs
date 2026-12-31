@@ -10,6 +10,9 @@ namespace CivicObserver
         internal readonly int Day, Actor, Rotation;
         internal readonly string Stage, Prompt;
         internal readonly Query Question;
+        private readonly string snapshot;
+        private readonly string[] actions;
+        internal bool Balanced;
         internal string[] Labels { get { return LocalModel.Menu(Question, Rotation); } }
         internal string Pick;
         internal int Call;
@@ -24,13 +27,22 @@ namespace CivicObserver
             Question = q;
             string[] labels = LocalModel.Options(q);
             if (descriptions.Length != labels.Length) throw new ArgumentException("Missing action terms");
-            Prompt = "Day " + day + " of 8. " + state + " Choose one action.";
-            foreach (string label in LocalModel.Menu(q, rotation))
-                Prompt += " " + label + " " + descriptions[Array.IndexOf(labels, label)] + ".";
+            snapshot = "Day " + day + " of 8. " + state + " Choose one action.";
+            actions = descriptions;
+            Prompt = Render(rotation);
+        }
+
+        internal string Render(int order)
+        {
+            string body = snapshot;
+            string[] labels = LocalModel.Options(Question);
+            foreach (string label in LocalModel.Menu(Question, order))
+                body += " " + label + " " + actions[Array.IndexOf(labels, label)] + ".";
+            return body;
         }
 
         internal string Key { get { return Stage + "|" + Actor + "|" + Question + "|" + Prompt; } }
-        internal ModelAnswer Ask() { return DecisionClient.Ask(Prompt, Question, Rotation); }
+        internal ModelAnswer Ask() { return Balanced ? QualityStudy.Score(this) : DecisionClient.Ask(Prompt, Question, Rotation); }
     }
 
     internal sealed class FirmDay

@@ -158,7 +158,7 @@ namespace CivicObserver
                 Output = reply.usage == null ? -1 : Tokens(reply.usage.output_tokens) };
         }
 
-        internal static ModelAnswer Ask(string prompt, Question q, int rotation = 0)
+        internal static ModelAnswer Ask(string prompt, Question q, int rotation = 0, int deadline = LocalModel.DeadlineMs)
         {
             var watch = Stopwatch.StartNew();
             try
@@ -171,8 +171,8 @@ namespace CivicObserver
                 request.ContentType = "application/json";
                 request.ContentLength = body.Length;
                 long started = watch.ElapsedMilliseconds;
-                if (started >= LocalModel.DeadlineMs) throw new TimeoutException();
-                int remaining = LocalModel.DeadlineMs - (int)started;
+                if (started >= deadline) throw new TimeoutException();
+                int remaining = deadline - (int)started;
                 request.Timeout = request.ReadWriteTimeout = remaining;
                 // A per-read timeout alone lets a slow trickle keep the worker occupied.
                 using (new Timer(_ => request.Abort(), null, remaining, Timeout.Infinite))
@@ -188,13 +188,13 @@ namespace CivicObserver
                         int count;
                         while ((count = stream.Read(chunk, 0, chunk.Length)) > 0)
                         {
-                            if (watch.ElapsedMilliseconds >= LocalModel.DeadlineMs) throw new TimeoutException();
+                            if (watch.ElapsedMilliseconds >= deadline) throw new TimeoutException();
                             if (buffer.Length + count > Limit) throw new InvalidDataException();
                             buffer.Write(chunk, 0, count);
                         }
                         var result = Parse(buffer.ToArray(), q);
                         result.ElapsedMs = watch.ElapsedMilliseconds;
-                        if (result.ElapsedMs >= LocalModel.DeadlineMs) throw new TimeoutException();
+                        if (result.ElapsedMs >= deadline) throw new TimeoutException();
                         return result;
                     }
                 }
@@ -204,7 +204,7 @@ namespace CivicObserver
                 var web = ex as WebException;
                 if (web != null && web.Response != null) web.Response.Close();
                 long elapsed = watch.ElapsedMilliseconds;
-                bool timeout = elapsed >= LocalModel.DeadlineMs || (web != null && web.Status == WebExceptionStatus.Timeout);
+                bool timeout = elapsed >= deadline || (web != null && web.Status == WebExceptionStatus.Timeout);
                 return new ModelAnswer { Failure = timeout ? "TimeoutException" : ex.GetBaseException().GetType().Name,
                     ElapsedMs = elapsed, Input = -1, Output = -1 };
             }
