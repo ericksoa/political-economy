@@ -61,6 +61,8 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
     # The opening replenishment only tops up carried shelves. No day-eight
     # order, forecast or experience from the last term enters management.
     order = [min(max(0, 2 - stock[s]), affordable(s)) if carry else 0 for s in range(2)]
+    if hasattr(dock, "refill_orders"):
+        order = dock.refill_orders(ask, tuple(order), tuple(cash))
     periods = term if carry else 1
     total = 376 if jobs is not None else (232 if term else 200) + 176 * (periods - 1)
     units = 32 * periods if dock is None else dock.units

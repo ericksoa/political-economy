@@ -60,6 +60,8 @@ namespace CivicObserver
             {
                 for (int i = 0; i < tills.Length; i++) tills[i] = QualityStudy.Opening(i);
             }
+            if (Trade != null && RefillStudy.Includes(Election.Path))
+                for (int i = 0; i < tills.Length; i++) tills[i] = RefillStudy.Opening(i);
             var due = new int[4];
             int treasury = 0, bank = 32;
             if (Carried > 0)

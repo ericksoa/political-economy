@@ -5,12 +5,12 @@ namespace CivicObserver
     public sealed partial class ObserverPanel
     {
         internal FirmBatch Firms;
-        internal bool StartFirms, StopFirms, StartLearning, StartPolicy, StartElection, StartWealth, StartJobs, StartWarehouse, StartMargins, StartWholesale, StartReliability, StartQuality;
+        internal bool StartFirms, StopFirms, StartLearning, StartPolicy, StartElection, StartWealth, StartJobs, StartWarehouse, StartMargins, StartWholesale, StartReliability, StartQuality, StartRefill;
         private int firmTab, firmDay;
 
         internal void ClearFirms()
         {
-            StartFirms = StopFirms = StartLearning = StartPolicy = StartElection = StartWealth = StartJobs = StartWarehouse = StartMargins = StartWholesale = StartReliability = StartQuality = false;
+            StartFirms = StopFirms = StartLearning = StartPolicy = StartElection = StartWealth = StartJobs = StartWarehouse = StartMargins = StartWholesale = StartReliability = StartQuality = StartRefill = false;
             plantTerm = 2;
             plantPath = 2;
             plantHome = 0;
@@ -35,7 +35,8 @@ namespace CivicObserver
             var batch = Firms;
             if (batch.Markets.Length > 2 && batch.Markets[2].Plant != null)
             {
-                if (QualityStudy.Includes(batch.Markets[2].Election.Path)) DrawQuality();
+                if (RefillStudy.Includes(batch.Markets[2].Election.Path)) DrawRefill();
+                else if (QualityStudy.Includes(batch.Markets[2].Election.Path)) DrawQuality();
                 else if (ReliabilityStudy.Includes(batch.Markets[2].Election.Path)) DrawReliability();
                 else if (batch.Markets[2].Trade != null) DrawWholesale();
                 else if (batch.Markets[2].Mill != null) DrawMargins();

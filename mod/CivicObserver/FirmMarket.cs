@@ -103,7 +103,8 @@ namespace CivicObserver
             {
                 day.Shops[i].Opening = Book.Stock(i);
                 int rate = WholesaleRate(i);
-                target[i] = last != null ? last.Shops[i].Ordered : day.Cap == 0 || rate == 0 ? 0 :
+                target[i] = last != null ? last.Shops[i].Ordered :
+                    Refills != null ? Refills[i].Requested : day.Cap == 0 || rate == 0 ? 0 :
                     Math.Min(Book.Till(i) / rate, Math.Max(0, 2 - Book.Stock(i)));
                 if (Trade != null) Trade.Shops[i].Requested += target[i];
                 if (Work != null) target[i] = Math.Min(target[i], Work.Firms[i].Capacity);
@@ -246,7 +247,10 @@ namespace CivicObserver
             for (int t = 1; t <= Days; t++)
             {
                 var day = new FirmDay { Day = t, Cap = t == 1 ? (Persistent && TermNumber > 1 ? 4 : 0) : Shock && (t == 4 || t == 5) ? 1 : 4 };
+                if (t == 1 && Trade != null && RefillStudy.Includes(Election.Path))
+                    foreach (var opening in OpeningOrders()) yield return opening;
                 Receive(day, last);
+                if (t == 1 && Refills != null) CheckOpening(day);
                 if (Work != null) AllocateTickets(t);
                 for (int i = 0; i < (Policy == "joint" ? 1 : 2); ++i)
                 {

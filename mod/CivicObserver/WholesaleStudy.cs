@@ -8,7 +8,7 @@ namespace CivicObserver
     internal static class WholesaleStudy
     {
         internal static readonly string[] Paths = { "fixed", "quote", "talk", "cost", "list", "deal" };
-        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0 || ReliabilityStudy.Includes(path) || QualityStudy.Includes(path); }
+        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0 || ReliabilityStudy.Includes(path) || QualityStudy.Includes(path) || RefillStudy.Includes(path); }
         internal static bool Stress(string path) { return path == "cost" || path == "list" || path == "deal"; }
         internal static FirmBatch Create(int run) { return JobsStudy.Create(run, Paths); }
     }
@@ -29,7 +29,7 @@ namespace CivicObserver
         internal WholesaleBook(ElectionTerm e)
         {
             Fixed = e.Term == 1 || e.Path == "fixed" || e.Path == "cost";
-            CanCounter = e.Path == "talk" || e.Path == "deal" || ReliabilityStudy.Includes(e.Path) || QualityStudy.Includes(e.Path);
+            CanCounter = e.Path == "talk" || e.Path == "deal" || ReliabilityStudy.Includes(e.Path) || QualityStudy.Includes(e.Path) || RefillStudy.Includes(e.Path);
             foreach (var c in Shops)
             {
                 c.Bid = Fixed ? "fixed" : "closed";
@@ -151,7 +151,9 @@ namespace CivicObserver
             {
                 var c = Trade.Shops[i];
                 c.Quote = quote;
-                var bid = fields ? new QualityContext(previousTerm, i).Bid(quote, rotation, true) :
+                var bid = RefillStudy.Includes(Election.Path) ?
+                    RefillStudy.Bid(new QualityContext(previousTerm, i), quote, rotation, Election.Path) :
+                    fields ? new QualityContext(previousTerm, i).Bid(quote, rotation, true) :
                     WholesaleBid(i, Book.Till(i), Book.Stock(i), previousTerm.Volume(i),
                     previousTerm.History.Sum(d => d.Shops[i].Revenue), quote, Trade.CanCounter, rotation,
                     false, ReliabilityStudy.OldBuyer(Election.Path));
@@ -179,6 +181,7 @@ namespace CivicObserver
             {
                 var c = Trade.Shops[i];
                 int opening = previousTerm != null ? previousTerm.Book.Till(i) :
+                    RefillStudy.Includes(Election.Path) ? RefillStudy.Opening(i) :
                     QualityStudy.Includes(Election.Path) ? QualityStudy.Opening(i) : 144;
                 int revenue = History.Sum(d => d.Shops[i].Revenue);
                 if (c.Delivered > c.Requested || c.Delivered != History.Sum(d => d.Shops[i].Received) ||
