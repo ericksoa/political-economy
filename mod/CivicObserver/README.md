@@ -64,6 +64,18 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Wealth and debt
+
+Use **Cities II + Decision 8B**, the [lab precautions](#access-lab) and the original disposable save. With the city paused and autosave off, pin a resident and choose **Access lab → Wealth and debt**. This study keeps its own accounts in memory. Your pin opens the controls. The native resident never borrows or pays for the study.
+
+- The series runs two practice markets and six paths in each of four eight-day terms. The grid shows meal counts under the three elected paths. A dash means the term has not finished. **Reset** starts the books over each term. **Save** carries money and inventory. **Credit** also lets a priced-out household borrow for a purchase when food remains.
+- Select a term and then a path. **No tax**, **Target** and **All** keep one policy fixed, with saving and borrowing enabled. All means the universal subsidy. Each path uses its own prior balances. Term 2 cuts deliveries on days 4 and 5.
+- **Cash** is the household wallet at close. **Due** includes principal and fee. **Net** is cash minus that obligation. Equal values share the same rank. **Repaid** is the bank's receipt from earlier loans. **Lent** is new principal. A new loan advances eight and requires nine at the next opening. The last term shows debts still due.
+- Each later persistent term receives 176 credits of outside income and 32 new units of stock at the warehouse. Shops buy opening inventory at cost. Their working capital is cash plus shelf stock at three credits each. The bank's claim is reported separately from its cash.
+- Click the header for timing. An invalid or expired choice stops the run. Browsing sends no new requests. Close, Stop, release or reload discards the series. Exit without saving and restore autosave.
+
+[Tests/Wealth.cmd](Tests/Wealth.cmd) compiles the separate Windows runner with no arguments. With the verified service running, pass an existing directory free of the three export filenames to run the six series. See the [rules](../../docs/studies/2026-12-31-wealth.md) and [study report](../../docs/studies/2026-12-31-wealth-results.md) for the records and independent checks.
+
 ## Binding elections
 
 Use **Cities II + Decision 8B**, the [lab precautions](#access-lab) and the original disposable save. With the city paused, autosave off and a resident pinned, choose **Access lab → Elections**. This opens a fictional four-term government in the observer. The pin does not supply the voters or their accounts.

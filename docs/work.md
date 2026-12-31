@@ -54,7 +54,9 @@ The [learning and competition study](studies/2026-12-30-learning-results.md) com
 
 The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a targeted food credit and universal subsidy against no intervention and a tax-only control. Targeting shifted meals to the lowest-budget home, with mixed overall results. Comparisons at equal realized outlay and matched-length receipt controls remain open. Keep welfare, seller receipts and unspent funds separate.
 
-[Binding elections](studies/2026-12-30-elections-results.md) turned those votes into four eight-day terms. The second election ended universal aid. Personal receipts changed a ballot but never the winning platform in these runs. Compare the elected paths with fixed policies to see how similar aggregate meal counts can conceal very different household access. The next test should separate responses to actual outcomes from preferences for a policy name or its position in a list.
+[Binding elections](studies/2026-12-30-elections-results.md) turned those votes into four eight-day terms. The second election ended universal aid. Personal receipts changed a ballot but never the winning platform in these runs. Compare the elected paths with fixed policies to see how similar aggregate meal counts can conceal very different household access. Separating responses to actual outcomes from preferences for a policy name or its position in a list remains open.
+
+[Persistent wealth and mobility](studies/2026-12-31-wealth-results.md) carried household savings, debt, working capital and public reserves across elections. The spread in net worth widened more with carryover than with fresh starts in all five distinct settings. Borrowing had mixed effects on food access. Next, separate the effects of household saving from inventory carryover and test whether changing loan fees or repayment schedules reduces repeat borrowing without cutting meals.
 
 The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 

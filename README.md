@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### What changes when wealth survives an election?
+
+[Four terms of household accounts](docs/studies/2026-12-31-wealth-results.md) now carry savings, debt, shop inventory, merchant cash and public reserves across elections. In the main comparison, the gap between the highest and lowest household net worth grew from **3 to 13 credits** with saving. It went from 3 to 2 when accounts reset.
+
+Credit let one household buy an extra meal in the final term. It finished with two credits in cash, nine due and net worth of −7. The lowest-income home gained no meals from credit in that run. These are fictional balance sheets with fixed outside income and supply.
+
+[Run Wealth and debt in Civic Observer](mod/CivicObserver/README.md#wealth-and-debt) or run `python3 -B research/verify_wealth.py --test` to reconstruct the [daily accounts](research/wealth-days.csv).
+
 ### Can households vote a government out?
 
 Four AI households elected a food policy for each of four eight-day terms. In [the main run](docs/studies/2026-12-30-elections-results.md), universal aid won the opening election. The next government abolished both the tax and the subsidy. Giving voters their personal receipts changed one vote in that election. The no-tax platform won either way.
