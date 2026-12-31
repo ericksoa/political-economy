@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Can a buyer follow the lower price?
+
+In the [price-choice experiment](docs/studies/2026-12-31-price-results.md), two stores guaranteed identical rations for six or eight credits. With the short loan description and an explicit decision to buy, the model found the cheaper store in **all eight variations of each of four eligible histories**. Short failed a separate test of fee sensitivity. In the markets it waited on all five funded offers with two different prices.
+
+The menu also mattered without credit. In a scripted cash test showing prices alone, the model never chose to wait. Removing that unused option still changed 22 of 192 decisions from the expensive store to the cheaper one. We kept the defaults unchanged.
+
+[Open Prices in the paused lab](mod/CivicObserver/README.md#prices-and-purchase-decisions) or run `python3 -B research/price_probes.py` to compare identical offers and `python3 -B research/price_results.py --detail` for the purchases that actually settled in the fictional market.
+
 ### Would a family take the same loan if we changed the wording?
 
 In the [loan framing experiment](docs/studies/2026-12-31-framing-results.md), the local model accepted **4 of 25 offers under the Banking description and all 25 under the Debt description**. Each offer advanced eight credits, with nine due next term. In a follow-up on the same examples, moving the explanation of borrowing into each store action changed 71 of 100 comparisons from waiting to borrowing. Moving the fee and total due had a much smaller effect.

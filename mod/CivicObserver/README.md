@@ -64,6 +64,17 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Prices and purchase decisions
+
+Start **Cities II + Decision 8B** and follow the [lab precautions](#access-lab). Turn off autosave, pause the disposable city and pin a resident. Open **Access lab → Prices**. The seven fictional markets use setting A. A household that accepts a loan buys one ration with an eight-credit advance and owes nine at the next opening.
+
+1. Wait for **Four terms complete**. Term 1 is shared. From term 2 day 2, **Old** and **Now** use the Banking and Debt loan descriptions. **Short** states the advance in the common instructions and describes the food, price, cash left and stock in the purchase choices.
+2. Compare **Use** and **Verb** with Short. These repeat the borrowing instruction using “uses a loan” or “borrows” in each store choice. **Use8** and **Verb8** also repeat the eight-credit amount. Each pair changes the message while keeping the economic rules fixed.
+3. Switch between terms and select a home for its wages, food, prior repayments and debt. Whole-term totals include the first checkout. Study turns exclude offers before the switch. A refusal allows another offer. Borrowing blocks another draw until the next term. The header opens model timing.
+4. Exit without saving and restore autosave. Closing the game shuts down the local service.
+
+The panel shows settled markets. The fixed price swaps and cash-only comparisons run separately and never move game funds. [Tests/Price.cmd](Tests/Price.cmd) builds the study. With local inference running, pass an existing empty output directory followed by the absolute paths to [debt-probes.csv](../../research/debt-probes.csv) and [framing-probes.csv](../../research/framing-probes.csv) in that order. See the [design](../../docs/studies/2026-12-31-price.md) and [results and replay](../../docs/studies/2026-12-31-price-results.md).
+
 ## Loan framing
 
 Use **Cities II + Decision 8B** and follow the [lab precautions](#access-lab). Turn off autosave, pause the disposable city, pin a resident and open **Access lab → Framing**. The panel runs setting A in fictional accounts. Every loan advances eight credits and nine are due next term.
@@ -207,7 +218,7 @@ Use **Cities II + Decision 8B**, the [lab precautions](#access-lab) and the orig
 
 ## Wealth and debt
 
-Use **Cities II + Decision 8B**, the [lab precautions](#access-lab) and the original disposable save. With the city paused and autosave off, pin a resident and choose **Access lab → Wealth and debt**. This study keeps its own accounts in memory. Your pin opens the controls. The native resident never borrows or pays for the study.
+Use **Cities II + Decision 8B**, the [lab precautions](#access-lab) and the original disposable save. With the city paused and autosave off, pin a resident and choose **Access lab → Wealth**. This study keeps its own accounts in memory. Your pin opens the controls. The native resident never borrows or pays for the study.
 
 - The series runs two practice markets and six paths in each of four eight-day terms. The grid shows meal counts under the three elected paths. A dash means the term has not finished. **Reset** starts the books over each term. **Save** carries money and inventory. **Credit** also lets a priced-out household borrow for a purchase when food remains.
 - Select a term and then a path. **No tax**, **Target** and **All** keep one policy fixed, with saving and borrowing enabled. All means the universal subsidy. Each path uses its own prior balances. Term 2 cuts deliveries on days 4 and 5.
