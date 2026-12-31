@@ -64,6 +64,17 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Loan framing
+
+Use **Cities II + Decision 8B** and follow the [lab precautions](#access-lab). Turn off autosave, pause the disposable city, pin a resident and open **Access lab → Framing**. The panel runs setting A in fictional accounts. Every loan advances eight credits and nine are due next term.
+
+1. Wait for **Four terms complete**. Select term 2. **Old** uses the Banking description. **Now** uses the Debt description. **Cash-** omits the calculation of cash left after the purchase. **Fee** states the loan and total due together. **Wait** shortens the explanation of declining. **Fields** uses labeled values. Only the loan description changes between paths.
+2. **Whole term** includes offers before the change. **Study turns** counts only offers from term 2 day 2 onward. A home that declines can receive later offers. An accepted offer buys one ration and ends borrowing for that term.
+3. Select a home to see its employment, spending, offers, unpaid claims and vote. Follow it into later terms. The same original rule can lead to different jobs and prices after an early choice changes. Click the header to inspect timing.
+4. Exit without saving, restore autosave and close the game to stop local inference.
+
+[Tests/Framing.cmd](Tests/Framing.cmd) builds the standalone study. With the local model running, supply an existing empty output directory as the first argument and the absolute path to [debt-probes.csv](../../research/debt-probes.csv) as the second. The runner excludes earlier cases before the separate fee and wording checks. Only the standalone diagnostic changes the fee, and none of those questions makes a payment. See the [design](../../docs/studies/2026-12-31-framing.md) and [results and replay](../../docs/studies/2026-12-31-framing-results.md).
+
 ## Household debt
 
 Start **Cities II + Decision 8B**. Follow the [lab precautions](#access-lab), turn off autosave, pause the disposable city, pin a resident and open **Access lab → Debt**. The four fictional households share a bank with one of the stores. Their accounts are separate from the pinned household's native game cash.

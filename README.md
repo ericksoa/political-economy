@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Would a family take the same loan if we changed the wording?
+
+In the [loan framing experiment](docs/studies/2026-12-31-framing-results.md), the local model accepted **4 of 25 offers under the Banking description and all 25 under the Debt description**. Each offer advanced eight credits, with nine due next term. In a follow-up on the same examples, moving the explanation of borrowing into each store action changed 71 of 100 comparisons from waiting to borrowing. Moving the fee and total due had a much smaller effect.
+
+Only the Banking description passed the original pilot screen for fee response, repetition and menu order. Even there, rotating the choices changed three answers. In the main market, Home 1 borrowed and ate immediately under Debt but finished with two meals and a loan still due. Under Banking, it waited, later found a job and finished with four meals and no debt.
+
+[Open Framing in the paused lab](mod/CivicObserver/README.md#loan-framing) or run `python3 -B research/framing_probes.py` to inspect the matched comparisons and `python3 -B research/framing_results.py` to trace simulated outcomes. The wording tests measure the model’s choices. Human borrowing behavior remains unverified.
+
 ### Did smaller loans help families eat without borrowing again?
 
 In the [household debt experiment](docs/studies/2026-12-31-debt-results.md), families bought **17 meals either way** in the main setting. Lending only the shortfall gave Home 3 one more meal and Home 4 one fewer. Across five settings, meals rose from 98 to 110 in total, and the number of households borrowing in consecutive terms rose from eight to 13 out of 20 setting-household pairs.

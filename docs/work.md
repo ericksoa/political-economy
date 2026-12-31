@@ -80,7 +80,9 @@ The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a tar
 
 [Household debt](studies/2026-12-31-debt-results.md) tested fixed and shortfall advances, a one-credit fee, protected cash at collection and a pause in new lending. The main setting tied at 17 meals. Consecutive borrowing increased in four of five settings with smaller loans. In a separate exploratory test the model accepted 30 of 30 offers under the current description and 11 of the same offers under the prior description.
 
-**Next test.** For #9–11, separate the effect of displaying cash left, explaining the fee and spelling out the consequences of waiting. Use fresh histories and vary presentation order. Compare offers with different economic consequences under each description, then run complete markets with the rules held fixed. Count borrowing, repayment, default and meals. Keep the previous prompts as controls and leave any policy change contingent on robustness and independent evidence.
+[Loan framing](studies/2026-12-31-framing-results.md) tested 21 descriptions on 25 fresh histories. Current accepted every matched loan even with the highest fee. Classic accepted four at the standard fee and was the only description to pass the original pilot screen. An exploratory comparison found the largest change when the advance appeared in each store action. Neither result establishes human realism.
+
+**Next test.** For #9–11, replicate Classic and the exploratory short purchase form on unseen histories. Separate the effect of saying “borrows” from repeating the loan amount in each choice. Vary fees and compare shops selling the same ration at different prices. Rotate the choices, exchange labels and test whether the same buyer still prefers a cheaper offer. Measure lost offers, actual repayments and meals when the market is allowed to respond. Keep the original controls and publish failures before considering any change to live defaults.
 
 The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 
