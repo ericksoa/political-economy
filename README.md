@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Who sets the wholesale price?
+
+[Wholesale bargaining](docs/studies/2026-12-31-wholesale-results.md) lets a warehouse quote a price and each shop accept, refuse or counter. In the main run North negotiated a price of six and paid 48 for eight deliveries. South accepted seven and paid 42 for six. The shops requested 18 units between them. Only 14 arrived.
+
+**Changing two prompt descriptions reversed the result.** In the first version, households bought two meals under bargaining over 24 days. We clarified the automatic opening refill and the cost of inputs before examining the outcomes. With the corrected descriptions, households bought 38 meals. The fixed-price comparison stayed at 26. Both versions repeated exactly. Renaming the choices alone changed 12 of 24 isolated bids that allowed a counteroffer.
+
+[Open Wholesale in Civic Observer](mod/CivicObserver/README.md#wholesale-prices-and-bargaining) or run `python3 -B research/verify_wholesale.py --test` to check the [contracts](research/wholesale-contracts.csv) and [receipts](research/wholesale-days.csv). This is one simulated food market inside a paused city. The [buyer tests](research/wholesale_probes.py) illustrate why these responses need further validation.
+
 ### Can the warehouse pay for itself?
 
 [Production and profit](docs/studies/2026-12-31-margins-results.md) ends free supply after one opening term. A local AI manager chooses how many shifts to post and whether to buy a press. Civic Observer follows each batch through the warehouse, accounts for unsold stock and closes a firm when it has no stock and too little cash to restart.

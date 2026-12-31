@@ -216,8 +216,10 @@ def test_denials(choices, days, votes, workers, firms, talks, flows, lots, contr
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--test", action="store_true", help="check edge cases and reject damaged records")
+    parser.add_argument("--pilot", action="store_true", help="read the pre-amendment series")
     args = parser.parse_args()
-    records = {name: read(f"wholesale-{name}.csv", header) for name, header in FILES.items()}
+    prefix = "wholesale-pilot/" if args.pilot else ""
+    records = {name: read(f"{prefix}wholesale-{name}.csv", header) for name, header in FILES.items()}
     calls = replay(**records)
     print(f"{len(records['days'])} days, {len(records['votes'])} ballots, {len(records['flows'])} flows, "
           f"{len(records['lots'])} lots, {len(records['contracts'])} contracts, "

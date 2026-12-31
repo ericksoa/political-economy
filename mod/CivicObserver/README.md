@@ -64,6 +64,18 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Wholesale prices and bargaining
+
+Open **Cities II + Decision 8B** and follow the [lab precautions](#access-lab). With autosave off, pause the disposable city, pin a resident and select **Access lab → Wholesale**. The panel opens a separate economy with two shops, a warehouse and four homes. It leaves the pinned resident's finances and native employment untouched.
+
+1. Wait for **Four terms complete**. The grid shows meals across four eight-day terms. All paths share the same first term. Choose a term and path to inspect what settled.
+2. **Fixed** and **Cost** keep the rate at three. **Quote** and **List** let each shop accept or reject a warehouse quote. **Talk** and **Deal** also let each shop offer one credit less. Materials cost eight in the first three paths and 32 in the last three.
+3. **Ask** is the common quote. **Buyer** shows the shop's decision or bid. **Seller** records a response to a counteroffer. A declined counter ends the negotiation. A dash under **Rate** means no contract. **Closed** means the warehouse had failed before this term. The fixed paths still display their rate if stock runs out.
+4. **Order** includes the automatic opening refill request toward two units on the shelf and later discretionary orders. Only deliveries count under **Filled** and **Paid**. A shop can sell carried stock without a contract. The retail price is the average per meal sold, including any food aid.
+5. Select a home for its earnings, spending, prior job cut and debt. Use the header to see timing. Leave without saving, restore autosave and close the game to stop the private service.
+
+[Tests/Wholesale.cmd](Tests/Wholesale.cmd) compiles the exporter. Supply an empty existing directory to run all markets followed by the separate buyer diagnostic against the verified service. See [the design](../../docs/studies/2026-12-31-wholesale.md), [prompt correction](../../docs/studies/2026-12-31-wholesale-amendment.md) and [results and replay guide](../../docs/studies/2026-12-31-wholesale-results.md).
+
 ## Production and profit
 
 From **Cities II + Decision 8B**, take the [lab precautions](#access-lab). Pause the disposable city with autosave off, pin a resident and open **Access lab → Production and profit**. The pin opens the panel for a separate four-household economy. Its transactions never settle in native game accounts.
