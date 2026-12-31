@@ -64,6 +64,17 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Household debt
+
+Start **Cities II + Decision 8B**. Follow the [lab precautions](#access-lab), turn off autosave, pause the disposable city, pin a resident and open **Access lab → Debt**. The four fictional households share a bank with one of the stores. Their accounts are separate from the pinned household's native game cash.
+
+1. Wait for **Four terms complete**. The panel runs A. Select term 2, then compare **8** and **Gap**. The first offers eight credits, the second just enough to cover the price after discounts and available cash. A borrower chooses a funded shop or waits. A wait leaves later offers possible.
+2. The suffix **F** removes the one-credit fee, **P** protects the first eight wallet credits at collection, and **B** does both. **G** abbreviates Gap in those pairs. **Off** stops new lending. Changes start on day 2 of term 2. The initial checkout and its original loans still count in term totals.
+3. Read the term's offers, waits and draws separately. New debt is collected at the next opening after wages. Unpaid claims are written off and block borrowing in that term. Term 4 debt is still outstanding. The bank row shows the store's bridge separately.
+4. Select a home for its job, wages, spending, loans and debt. Follow it through later terms. Click the header for timing. Exit without saving, restore autosave and close the game to stop local inference.
+
+[Tests/Debt.cmd](Tests/Debt.cmd) builds the standalone comparison. With the local model running, pass an existing empty directory to export six market series and the separate offer checks. See the [study design](../../docs/studies/2026-12-31-debt.md) and [report and replay commands](../../docs/studies/2026-12-31-debt-results.md).
+
 ## Banking rules and creditor rights
 
 With **Cities II + Decision 8B**, follow the [lab precautions](#access-lab). Turn off autosave, pause the disposable city, pin a resident and select **Access lab → Banking**. The panel runs setting C. The city stays paused and all experimental accounts are fictional.

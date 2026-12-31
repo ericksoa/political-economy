@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Did smaller loans help families eat without borrowing again?
+
+In the [household debt experiment](docs/studies/2026-12-31-debt-results.md), families bought **17 meals either way** in the main setting. Lending only the shortfall gave Home 3 one more meal and Home 4 one fewer. Across five settings, meals rose from 98 to 110 in total, and the number of households borrowing in consecutive terms rose from eight to 13 out of 20 setting-household pairs.
+
+**How the loan was explained mattered.** In an exploratory check of 30 identical offers, the model accepted all 30 under the new description and 11 under the older Banking description. These simulated decisions cannot establish that people would borrow the same way.
+
+[Open Debt in the paused lab](mod/CivicObserver/README.md#household-debt) or run `python3 -B research/debt_results.py --detail` to trace [purchases](research/debt-days.csv) through [employment and repayment](research/debt-workers.csv). Run `python3 -B research/debt_wording.py` to inspect the additional wording check.
+
 ### Did getting the bank’s money back help families eat?
 
 In the [banking experiment](docs/studies/2026-12-31-banking-results.md), collecting after the shop's savings returned recovered **all 54 credits lent** across five settings. Collecting just before release recovered eight. In four settings North changed a price or order before collection. Over 24 days, household purchases fell in three settings, rose in one and stayed level in one.
