@@ -58,6 +58,10 @@ The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a tar
 
 [Persistent wealth and mobility](studies/2026-12-31-wealth-results.md) carried household savings, debt, working capital and public reserves across elections. The spread in net worth widened more with carryover than with fresh starts in all five distinct settings. Borrowing had mixed effects on food access. Next, separate the effects of household saving from inventory carryover and test whether changing loan fees or repayment schedules reduces repeat borrowing without cutting meals.
 
+[Jobs and unemployment](studies/2026-12-31-jobs-results.md) replaces fixed income with paid contracts for four model households. In the main comparison, posting every affordable opening delivered 18 additional meals to the two homes that otherwise lost work. Both shops bought equipment when given the choice and made the same staffing cuts without it. For #9 and #11 keep these payments separate from native settlement and the original ownership study.
+
+**Next test.** The warehouse ended the main Hiring path holding 183 of 376 credits. From one common opening, compare retaining wholesale receipts with paying for upstream work, then vary who receives any remaining surplus. Charge inputs and wages before dividends, record outside food separately and track reemployment, household spending, debt losses, meals and votes. Keep the same hiring rules and delivery limits so we can tell whether returning cash sustains trade. Treat the job and dividend comparisons separately.
+
 The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 
 | Work item | Depends on |

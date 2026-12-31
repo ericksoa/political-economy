@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### What happens when a paycheck disappears?
+
+[Jobs and unemployment](docs/studies/2026-12-31-jobs-results.md) replaces guaranteed income with paid contracts. Two shops post openings, bargain over wages and decide whether to invest. Four households buy food, borrow, repay what they can and vote again. The game stays paused while Civic Observer runs these fictional markets.
+
+In the main comparison the managers cut two jobs after the first term. Posting every affordable vacancy instead kept all four homes employed. Over the next 24 days they bought **48 meals versus 30**. The two households that lost renewals accounted for the entire difference, nine meals each. Machines raised receiving capacity, yet shops cut the same two jobs with and without them.
+
+[Open Jobs in Civic Observer](mod/CivicObserver/README.md#jobs-and-unemployment) or run `python3 -B research/verify_jobs.py --test` to check the [negotiations](research/jobs-talks.csv), [paychecks and defaults](research/jobs-workers.csv) and [daily purchases](research/jobs-days.csv). The experiment leaves native employment and money alone.
+
 ### What changes when wealth survives an election?
 
 [Four terms of household accounts](docs/studies/2026-12-31-wealth-results.md) now carry savings, debt, shop inventory, merchant cash and public reserves across elections. In the main comparison, the gap between the highest and lowest household net worth grew from **3 to 13 credits** with saving. It went from 3 to 2 when accounts reset.

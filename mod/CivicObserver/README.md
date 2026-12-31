@@ -64,6 +64,18 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Jobs and unemployment
+
+Use **Cities II + Decision 8B**, the [lab precautions](#access-lab) and the original disposable save. With the city paused and autosave off, pin a resident and choose **Access lab → Jobs**. The pin opens the controls. The experiment uses its own modeled households, shops, bank and treasury. It cannot change a native employer or issue a native paycheck.
+
+1. Wait for **Four terms complete**. The grid counts filled jobs, out of four. Each term lasts eight model days. In the second term a delivery cut restricts shipments for two days. All four paths start from the same choices.
+2. **Hiring** lets the two shops choose how many roles to offer after the opening term. **Optional** adds the choice to purchase a machine. **Forced** buys equipment in term 2 where affordable. **Max slots** posts every affordable job up to two per shop. A vacancy does not guarantee a contract.
+3. Choose a term and a path. **Kit** shows equipment ownership. **Intake** is maximum daily receiving capacity before shared supply constraints. **Pay** is the sum of accepted wages. **Due** is outstanding debt. **Loss** is the unpaid portion of an earlier bank claim.
+4. Select a home for its ballot, opening and closing wallet, repayments, taxes and negotiations. A worker can accept, counter for eight more or walk away. A match settles the counter. If the shop stands, the worker decides on the original offer. A cut means no renewal slot was available at the prior employer. That worker may still obtain a different job.
+5. Click the header for timing. Browsing never submits a decision. Closing, stopping, releasing or reloading discards the session. Exit without saving, restore autosave and let the launcher stop the model.
+
+[Tests/Jobs.cmd](Tests/Jobs.cmd) compiles the standalone runner without game assemblies. With the verified service available, pass an existing directory without the six output files to run the full comparison. See the [study design](../../docs/studies/2026-12-31-jobs.md) and [results and data guide](../../docs/studies/2026-12-31-jobs-results.md).
+
 ## Wealth and debt
 
 Use **Cities II + Decision 8B**, the [lab precautions](#access-lab) and the original disposable save. With the city paused and autosave off, pin a resident and choose **Access lab → Wealth and debt**. This study keeps its own accounts in memory. Your pin opens the controls. The native resident never borrows or pays for the study.
