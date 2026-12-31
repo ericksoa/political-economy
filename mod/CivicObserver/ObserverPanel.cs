@@ -683,17 +683,20 @@ namespace CivicObserver
             bool credit = Click(340, 74, "Credit", 685);
             bool warehouse = Click(16, 99, "Warehouse", 725);
             bool wholesale = Click(310, 104, "Wholesale", 725);
-            bool margins = Click(121, 183, "Production and profit", 725);
+            bool margins = Click(121, 101, "Production", 725);
+            bool banking = Click(228, 76, "Banking", 725);
             bool election = Click(16, 119, "Elections", 766);
             bool wealth = Click(142, 136, "Wealth and debt", 766);
             bool jobs = Click(286, 128, "Jobs", 766);
             bool learning = Click(218, 94, "Learning", 807);
             bool policy = Click(319, 95, "Food aid", 807);
-            if (Click(117, 94, "Firms", 807) || learning || policy || election || wealth || jobs || warehouse || margins || wholesale || reliability || quality || refill || liquidity || credit)
+            if (Click(117, 94, "Firms", 807) || learning || policy || election || wealth || jobs || warehouse || margins || wholesale || reliability || quality || refill || liquidity || credit || banking)
             {
                 ClearRequest();
                 StartLiquidity = liquidity;
                 StartCredit = credit;
+                StartBanking = banking;
+                if (banking) { plantTerm = 2; plantPath = 0; plantHome = 0; }
                 if (liquidity || credit) plantPath = 1;
                 StartRefill = refill;
                 StartQuality = quality;

@@ -188,7 +188,7 @@ namespace CivicObserver
                 int opening = previousTerm != null ? previousTerm.Book.Till(i) :
                     RefillStudy.Includes(Election.Path) ? RefillStudy.Opening(i) :
                     QualityStudy.Includes(Election.Path) ? QualityStudy.Opening(i) : 144;
-                if (i == 0 && Invoices != null) opening = Invoices.Available - NorthPayments;
+                if (i == 0 && Invoices != null) opening = Invoices.Available + Book.Unlocked - NorthPayments;
                 int revenue = History.Sum(d => d.Shops[i].Revenue);
                 if (c.Delivered > c.Requested || c.Delivered != History.Sum(d => d.Shops[i].Received) ||
                     (c.Rate == 0 && c.Requested != 0) || c.Paid != c.Rate * c.Delivered ||

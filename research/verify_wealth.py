@@ -150,7 +150,9 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
         if hasattr(dock, "settle_bridge"):
             # The bank pays the warehouse directly, after household loans.
             collected, advance, repaid = dock.settle_bridge(day, cash[0], bank, ask)
-            cash[0] -= collected + repaid
+            # North may regain held savings at the close of this window.
+            cash[0] += reserve - dock.reserve - collected - repaid
+            reserve = dock.reserve
             wholesale += collected + advance
             bank += repaid - advance
             bank_change += repaid - advance

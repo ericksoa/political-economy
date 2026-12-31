@@ -13,7 +13,7 @@ namespace CivicObserver
                 f.Bank, f.Owed(0), f.Owed(1), f.Borrowed(0), f.Borrowed(1), f.Repaid(0), f.Repaid(1),
                 f.Wages(0), f.Wages(1), f.WrittenOff(0), f.WrittenOff(1), f.Till(0),
                 f.Inputs, f.Dividend(0), f.Dividend(1), f.BridgePrincipal, f.BridgeDue,
-                f.BridgeRepaid, f.BridgeLoss };
+                f.BridgeRepaid, f.BridgeLoss, f.Unlocked };
         }
 
         private static void Reject(Action<bool, string> check, FoodLedger f, Func<bool> attempt, string reason)
@@ -524,6 +524,51 @@ namespace CivicObserver
                 f.BridgeRepaid == 2 && f.Audit(), "collection retries after bank capacity becomes available");
         }
 
+        private static void Savings(Action<bool, string> check)
+        {
+            var tills = new[] { 4, 1, 0, 0, 6 };
+            var goods = new[] { 2, 2, 2, 0, 0 };
+            var early = new FoodLedger(tills, goods, new[] { 8, 6 }, 0, 16, new[] { 0, 0 });
+            var late = new FoodLedger(tills, goods, new[] { 8, 6 }, 0, 16, new[] { 0, 0 });
+            check(early.FundBridge("fund", 0, 2, 8) && late.FundBridge("fund", 0, 2, 8) &&
+                Balanced(early, 1) && Balanced(late, 1), "same funded bridge before both collection sequences");
+            Reject(check, early, () => early.ReleaseSavings(" "), "empty release ID");
+            Reject(check, early, () => early.ReleaseSavings("fund"), "reuse bridge ID for savings");
+            check(early.ResolveBridge("due", 0) && early.ReleaseSavings("unlock") &&
+                early.BridgeRepaid == 4 && early.BridgeLoss == 5 && early.Bank == 12 &&
+                early.Unlocked == 6 && early.Till(0) == 6 && early.Till(4) == 0 && Balanced(early, 3),
+                "collection before release leaves all savings with North");
+            check(late.ReleaseSavings("unlock") && late.Till(0) == 10 && late.Unlocked == 6 &&
+                late.Till(4) == 0 && late.SellerCash == 19 && Balanced(late, 2) &&
+                late.ResolveBridge("due", 0) && late.BridgeRepaid == 9 && late.BridgeLoss == 0 &&
+                late.Bank == 17 && late.Till(0) == 1 && Balanced(late, 3),
+                "collection after release recovers the full claim without creating cash");
+            var copy = late.Journal.ToArray();
+            check(copy[1].Kind == "ReleaseSavings" && copy[1].Buyer == 4 && copy[1].Seller == 0 &&
+                copy[1].Units == 0 && copy[1].Credits == 6 && copy[1].HouseholdPaid == 0 && late.Audit(copy),
+                "release receipt moves only cash from reserve to North");
+            copy[1] = new FoodLedger.Receipt("unlock", null, "Machine", -1, 0, 6, 0, 0, 0, 4);
+            check(!late.Audit(copy), "reject release disguised as an identical machine payment");
+            copy[1] = new FoodLedger.Receipt("unlock", null, "ReleaseSavings", -1, 0, -1, 0, 0, 0, 4);
+            check(!late.Audit(copy), "reject negative savings release");
+            copy[1] = late.Journal[2];
+            copy[2] = late.Journal[1];
+            check(!late.Audit(copy) && late.Audit(), "reject collection moved ahead of the actual release");
+            check(early.PayInvoice("refill", 0, 4, 1) && Balanced(early, 4), "replenish the reserve after release");
+            Reject(check, early, () => early.ReleaseSavings("unlock"), "duplicate release event");
+            Reject(check, early, () => early.ReleaseSavings("again"), "second release under another ID");
+
+            var absent = new FoodLedger(1, 0, 0, 0);
+            Reject(check, absent, () => absent.ReleaseSavings("x"), "missing reserve account");
+            var empty = new FoodLedger(new int[5], goods, 0, 0);
+            Reject(check, empty, () => empty.ReleaseSavings("x"), "empty reserve");
+            check(InvalidMerchants(new[] { 1, 0, 0, 0, -1 }, goods) &&
+                InvalidMerchants(new[] { 1, 0, 0, 0, int.MaxValue }, goods), "reject negative or overflowing reserves");
+            var limit = new FoodLedger(new[] { 1, 0, 0, 0, int.MaxValue-1 }, goods, 0, 0);
+            check(limit.ReleaseSavings("x") && limit.Till(0) == int.MaxValue && limit.Till(4) == 0 &&
+                limit.SellerCash == int.MaxValue && limit.Audit(), "release exactly up to the aggregate till limit");
+        }
+
         private static void Maturity(Action<bool, string> check)
         {
             var f = new FoodLedger(new[] { 13 }, new[] { 6 }, new[] { 12, 0 }, 0, 16, new[] { 9, 9 });
@@ -574,6 +619,7 @@ namespace CivicObserver
             Processing(check);
             Invoices(check);
             Bridge(check);
+            Savings(check);
             Maturity(check);
             var f = new FoodLedger(10, 6, 22, 9);
             check(Balanced(f, 0) && f.Reserve("ra", "a", 0, 4, 5) && Balanced(f, 1) &&

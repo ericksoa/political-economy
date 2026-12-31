@@ -420,6 +420,7 @@ internal static class Checks
         RefillChecks.Run(Check);
         LiquidityChecks.Run(Check);
         CreditChecks.Run(Check);
+        BankingChecks.Run(Check);
         FirmBatchChecks.Run(Check);
         TransferChecks.Run(Check);
         LaborBookChecks.Run(Check);

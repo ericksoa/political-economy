@@ -8,7 +8,7 @@ namespace CivicObserver
     {
         internal static readonly string[] Paths = { "plain", "stop", "grace", "offer", "line" };
         internal const int Charge = 48, Floor = 8;
-        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0; }
+        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0 || BankingStudy.Includes(path); }
         internal static FirmBatch Create(int run) { return JobsStudy.Create(run, Paths); }
     }
 
@@ -18,11 +18,12 @@ namespace CivicObserver
     {
         internal int Bank, Day8Cash;
         private int closed;
+        private string collectionOrder = " before savings return.";
 
         internal string Terms(InvoiceBook bill, FoodLedger book)
         {
             if (book.BridgeDue > 0) return " Storage paid. The bank collects up to " + book.BridgeDue +
-                " from your till after day 8 sales before savings return. Unpaid debt is written off.";
+                " from your till after day 8 sales" + collectionOrder + " Unpaid debt is written off.";
             if (bill.Loss > 0) return bill.Suspended ? " Supplier wrote off the balance and stopped deliveries this term." :
                 " Supplier wrote off the balance. Deliveries remain permitted.";
             if (bill.Overdue > 0 && closed == 1)
@@ -40,13 +41,15 @@ namespace CivicObserver
             if (day == 1)
             {
                 Bank = book.Bank;
+                if (BankingStudy.AfterRelease(path)) collectionOrder = " after savings return.";
                 bill.Day1Cash = book.Till(0);
                 if (term == 2 && path != "plain") bill.Face = CreditStudy.Charge;
                 bill.OnTime = Collect(bill.Face, book, day);
                 bill.Overdue = bill.Face - bill.OnTime;
-                if (bill.Overdue > 0 && (path == "offer" || path == "line"))
+                if (bill.Overdue > 0 && (path == "offer" || path == "line" || BankingStudy.Includes(path)))
                 {
                     if (Bank < bill.Overdue) bill.Decision = "short";
+                    else if (BankingStudy.ProtectsHousehold(path, Bank, bill.Overdue)) bill.Decision = "reserve";
                     else if (path == "line") bill.Decision = "auto";
                     else
                     {
@@ -56,7 +59,7 @@ namespace CivicObserver
                             ". Till " + book.Till(0) + ". Unexpected storage assessment 48. You paid " + bill.OnTime +
                             ". You still owe " + bill.Overdue + ". The bank can pay the entire gap directly to the warehouse." +
                             " It will collect up to " + (bill.Overdue + 1) + " including one fee from your till after day 8 sales," +
-                            " before savings return. Unpaid bank debt is written off.",
+                            collectionOrder + " Unpaid bank debt is written off.",
                             "borrows " + bill.Overdue + " to settle now and preserve access to deliveries",
                             "declines credit, losing deliveries on day 2. After those sales the warehouse takes cash above 8" +
                             " up to the shortfall. An unpaid balance blocks all later deliveries this term");
@@ -81,8 +84,7 @@ namespace CivicObserver
             if (day == 8)
             {
                 Day8Cash = book.Till(0);
-                if (book.BridgeDue > 0 && !book.ResolveBridge("storage.resolve", 0))
-                    throw new InvalidOperationException("Bridge settlement failed");
+                BankingStudy.Settle(book, path, term);
                 bill.Closing = book.Till(0);
             }
         }
@@ -110,13 +112,17 @@ namespace CivicObserver
             int principal = Book.BridgePrincipal;
             int due = principal == 0 ? 0 : principal + 1;
             bool funded = Invoices.Decision == "take" || Invoices.Decision == "auto";
+            int unlocked = BankingStudy.Includes(Election.Path) && TermNumber == 2 ? Invoices.Restricted : 0;
+            int accessible = Bridge.Day8Cash + (BankingStudy.AfterRelease(Election.Path) ? unlocked : 0);
+            bool reserved = BankingStudy.ProtectsHousehold(Election.Path, Bridge.Bank, Invoices.Overdue);
             int borrowed = 0;
             foreach (var d in History) foreach (var h in d.Homes) borrowed += h.Borrowed;
             int first = 0;
             foreach (var h in History[0].Homes) first += h.Borrowed;
             if (principal != (funded ? Invoices.Overdue : 0) || principal > Bridge.Bank ||
-                Book.BridgeDue != 0 || Book.BridgeRepaid != Math.Min(Bridge.Day8Cash, due) ||
-                Book.BridgeRepaid + Book.BridgeLoss != due || Invoices.Closing != Bridge.Day8Cash - Book.BridgeRepaid ||
+                Book.Unlocked != unlocked || (Invoices.Decision == "reserve") != reserved ||
+                Book.BridgeDue != 0 || Book.BridgeRepaid != Math.Min(accessible, due) ||
+                Book.BridgeRepaid + Book.BridgeLoss != due || Invoices.Closing != Bridge.Day8Cash + unlocked - Book.BridgeRepaid ||
                 Book.Bank != Bridge.Bank + first - borrowed - principal + Book.BridgeRepaid)
                 throw new InvalidOperationException("Bank cash or loan mismatch");
         }

@@ -135,9 +135,9 @@ namespace CivicObserver
             }
             if (InvoiceCash + x.Loss != x.Face || x.Overdue != x.Late + x.Loss + Book.BridgePrincipal ||
                 x.Blocked != expected || x.Closing != Book.Till(0) ||
-                Book.Till(LiquidityStudy.Reserve) != x.Restricted ||
+                Book.Till(LiquidityStudy.Reserve) + Book.Unlocked != x.Restricted ||
                 x.Available + x.Restricted != x.Carried + x.Released ||
-                x.Closing != x.Available - Work.Firms[0].Payroll - north.Paid - NorthPayments + RevenueOf(0))
+                x.Closing != x.Available + Book.Unlocked - Work.Firms[0].Payroll - north.Paid - NorthPayments + RevenueOf(0))
                 throw new InvalidOperationException("Storage debt or reserve mismatch");
             for (int i = 0; i < expected; i++)
                 if (History[i].Shops[0].Ordered != 0 || History[i+1].Shops[0].Received != 0)

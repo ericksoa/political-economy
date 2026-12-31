@@ -84,6 +84,7 @@ namespace CivicObserver
         internal int BridgeRepaid { get; private set; }
         internal int BridgeLoss { get; private set; }
         internal int BridgeDue { get { return BridgePrincipal == 0 ? 0 : BridgePrincipal + 1 - BridgeRepaid - BridgeLoss; } }
+        internal int Unlocked { get; private set; }
         internal int Inputs { get; private set; }
         internal int Available { get; private set; }
         internal int Reserved { get; private set; }
@@ -268,7 +269,7 @@ namespace CivicObserver
             return Record(new Receipt(eventId, null, "BridgeFund", -1, 0, principal, 0, 0, creditor, borrower));
         }
 
-        // The caller closes the bridge before releasing any reserved funds.
+        // The study chooses whether the bank collects before or after release.
         // Both receipts identify the same parties. Recovery goes only to the bank.
         internal bool ResolveBridge(string eventId, int borrower)
         {
@@ -283,6 +284,17 @@ namespace CivicObserver
             BridgeLoss = due - collected;
             return Record(new Receipt(eventId, null, "BridgeResolve", -1, 0, collected, 0, BridgeLoss,
                 bridgeCreditor, borrower));
+        }
+
+        // The reserve is already included in SellerCash. Only its location changes.
+        internal bool ReleaseSavings(string eventId)
+        {
+            if (!Fresh(eventId) || Unlocked != 0 || till.Length <= 4 || till[4] <= 0 ||
+                till[4] > int.MaxValue - till[0]) return false;
+            Unlocked = till[4];
+            till[4] = 0;
+            till[0] += Unlocked;
+            return Record(new Receipt(eventId, null, "ReleaseSavings", -1, 0, Unlocked, 0, 0, 0, 4));
         }
 
         // Each batch converts eight external inputs. Only finished rations enter food stocks.
@@ -550,7 +562,7 @@ namespace CivicObserver
             int[] wallets = (int[])openingCash.Clone(), payouts = new int[cash.Length];
             int[] tills = (int[])openingTill.Clone();
             int[] shelves = (int[])openingStock.Clone();
-            int inputs = 0, batchCount = 0;
+            int inputs = 0, batchCount = 0, unlocked = 0;
             int borrower = -1, creditor = -1, principal = 0, due = 0, recovered = 0, loss = 0;
             bool fee = false;
             var hired = new bool[till.Length];
@@ -638,14 +650,22 @@ namespace CivicObserver
                     continue;
                 }
                 if (receipt.Kind == "Restock" || receipt.Kind == "Machine" || receipt.Kind == "Inputs" ||
-                    receipt.Kind == "Batch" || receipt.Kind == "OperatingFee" || receipt.Kind == "Invoice")
+                    receipt.Kind == "Batch" || receipt.Kind == "OperatingFee" || receipt.Kind == "Invoice" ||
+                    receipt.Kind == "ReleaseSavings")
                 {
                     int source = receipt.Seller, buyer = receipt.Buyer;
                     if (source < 0 || source >= stock.Length || buyer < 0 || buyer >= stock.Length ||
                         source == buyer || receipt.Home != -1 || receipt.OrderId != null ||
                         receipt.Credits <= 0 || receipt.Credits > tills[buyer] ||
                         receipt.Loss != 0 || receipt.Shortfall != 0) return false;
-                    if (receipt.Kind == "Inputs" || receipt.Kind == "Batch")
+                    if (receipt.Kind == "ReleaseSavings")
+                    {
+                        if (unlocked != 0 || source != 0 || buyer != 4 || receipt.Units != 0 ||
+                            receipt.Credits != tills[4] || receipt.Credits > int.MaxValue - tills[0] ||
+                            posted.Kind != receipt.Kind || posted.EventId != receipt.EventId) return false;
+                        unlocked = receipt.Credits;
+                    }
+                    else if (receipt.Kind == "Inputs" || receipt.Kind == "Batch")
                     {
                         if (receipt.Kind == "Batch")
                         {
@@ -801,7 +821,7 @@ namespace CivicObserver
             }
             return pending.Count == 0 && immediate.Count == 0 && treasury == Treasury && bank == Bank &&
                 borrower == bridgeBorrower && creditor == bridgeCreditor && principal == BridgePrincipal &&
-                due == BridgeDue && recovered == BridgeRepaid && loss == BridgeLoss &&
+                due == BridgeDue && recovered == BridgeRepaid && loss == BridgeLoss && unlocked == Unlocked &&
                 fee == paidOperatingFee && batchCount == batches && inputs == Inputs &&
                 available == Available && units == openingUnits + inputs && reserved == Reserved &&
                 transit == Transit && lost == Lost && eaten == Eaten && unmet == Unmet &&

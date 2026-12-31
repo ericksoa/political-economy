@@ -36,6 +36,15 @@ class Dock(RefillDock):
         self.negotiate_prices(term, ask)
         return replace(start, cash=(available, south))
 
+    def bridge_decision(self, gap, bank, ask):
+        if not gap or self.path not in ("offer", "line"):
+            return "none"
+        if bank < gap:
+            return "short"
+        if self.path == "line":
+            return "auto"
+        return ask(1, "bridge", 0, ("take", "pass"))
+
     def settle_bridge(self, day, cash, bank, ask):
         """Return North-to-dock, bank-to-dock and North-to-bank cash flows."""
         record = self.bridges[self.term]
@@ -44,16 +53,9 @@ class Dock(RefillDock):
             face = 48 if self.term == 2 and self.path != "plain" else 0
             collected = min(max(0, cash - 8), face)
             gap = face - collected
-            decision = "none"
-            if gap and self.path in ("offer", "line"):
-                if bank < gap:
-                    decision = "short"
-                elif self.path == "line":
-                    decision = "auto"
-                else:
-                    decision = ask(1, "bridge", 0, ("take", "pass"))
-                if decision in ("auto", "take"):
-                    advance = gap
+            decision = self.bridge_decision(gap, bank, ask)
+            if decision in ("auto", "take"):
+                advance = gap
             record.update(face=face, day1_cash=cash, ontime=collected, overdue=gap,
                           bank=bank, decision=decision, principal=advance)
             self.day1_collection = collected
@@ -79,7 +81,7 @@ class Dock(RefillDock):
         residual = r["overdue"] - r["principal"]
         blocked = 0 if self.path == "grace" or not residual else 7 if r["loss"] else 1
         north = self.contracts[self.term][0]
-        funds = self.openings[self.term][0]["postpay"] + sum(d["n_revenue"] for d in history)
+        funds = self.openings[self.term][0]["postpay"] + sum(d["n_revenue"] for d in history) + r.get("unlocked", 0)
         require(r["face"] == r["ontime"] + r["principal"] + r["late"] + r["loss"]
                 and r["principal"] in (0, r["overdue"]) and r["principal"] <= r["bank"]
                 and r["repaid"] + r["bank_loss"] == r["principal"] + int(r["principal"] > 0)
@@ -99,9 +101,13 @@ class Dock(RefillDock):
 def replay(choices, days, votes, workers, firms, talks, flows, lots, contracts, openings, bridges):
     records = dict(choices=choices, days=days, votes=votes, workers=workers, firms=firms,
                    talks=talks, flows=flows)
-    calls, runs = replay_openings(records, lots, contracts, openings, ROUNDS, Dock)
+    return replay_bridges(records, lots, contracts, openings, bridges, ROUNDS, Dock, BRIDGES)
+
+
+def replay_bridges(records, lots, contracts, openings, bridges, rounds, factory, schema):
+    calls, runs = replay_openings(records, lots, contracts, openings, rounds, factory)
     stream = iter(bridges)
-    fields = set(BRIDGES.split(","))
+    fields = set(schema.split(","))
     for run, docks in enumerate(runs, 1):
         for term in range(1, 5):
             for dock in docks:
@@ -119,7 +125,7 @@ def load():
     return records, replay(**records)
 
 
-def alignment(data, liquidity):
+def alignment(data, liquidity, paths=PATHS, reference="room"):
     """Compare the pre-bill decisions and checkout with Room. Report any drift as evidence."""
     def snapshot(source, run, path):
         def rows(name):
@@ -141,8 +147,8 @@ def alignment(data, liquidity):
 
     drift, unsigned = [], []
     for run in map(str, range(1, 7)):
-        old = snapshot(liquidity, run, "room")
-        for path in PATHS:
+        old = snapshot(liquidity, run, reference)
+        for path in paths:
             if snapshot(data, run, path) != old:
                 drift.append((run, path))
     for c in data["contracts"]:
