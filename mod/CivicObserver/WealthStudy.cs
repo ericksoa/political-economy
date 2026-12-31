@@ -55,7 +55,7 @@ namespace CivicObserver
                 Array.Resize(ref tills, merchants);
                 Array.Resize(ref goods, merchants);
             }
-            var wallets = (int[])(Work == null ? endowments : savings).Clone();
+            var wallets = (int[])(Work == null ? endowments : OpeningWallets).Clone();
             if (Work != null) tills[0] = tills[1] = 144;
             if (Trade != null && QualityStudy.Includes(Election.Path))
             {

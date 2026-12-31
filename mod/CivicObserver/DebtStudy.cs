@@ -8,7 +8,7 @@ namespace CivicObserver
     {
         internal static readonly string[] Paths =
             { "eight", "gap", "zero8", "zeroGap", "keep8", "keepGap", "both8", "bothGap", "cashonly" };
-        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0; }
+        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0 || FramingStudy.Includes(path); }
         internal static bool Active(int term, int day) { return term > 2 || (term == 2 && day > 1); }
         internal static bool Gap(string path)
         {
@@ -102,9 +102,9 @@ namespace CivicObserver
                 offer.Price[i] = day.Shops[i].Price;
             }
             string path = Election.Path;
-            var request = offer.Question(path);
+            var request = FramingStudy.Includes(path) ? FramingLoan(day, offer) : offer.Question(path);
             if (request == null) yield break;
-            if (path == "eight" && !DebtSamples.Exists(s => s.Home == h)) DebtSamples.Add(offer);
+            if ((path == "eight" || path == "current") && !DebtSamples.Exists(s => s.Home == h)) DebtSamples.Add(offer);
             yield return request;
             var buyer = day.Homes[h];
             buyer.Loan = Physical(request.Pick);

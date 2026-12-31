@@ -85,15 +85,16 @@ class Dock(banking.Dock):
         return reply, principal, principal + fee
 
 
-def replay(choices, days, votes, workers, firms, talks, flows, lots, contracts, openings, bridges, *, events=None):
+def replay(choices, days, votes, workers, firms, talks, flows, lots, contracts, openings, bridges, *,
+           events=None, rounds=ROUNDS, dock_type=Dock):
     records = dict(choices=choices, days=days, votes=votes, workers=workers, firms=firms,
                    talks=talks, flows=flows)
     # Publish observations only after the complete replay and all row checks pass.
     observed = [] if events is not None else None
-    calls = replay_bridges(records, lots, contracts, openings, bridges, ROUNDS,
-                           lambda path: Dock(path, observed), BRIDGES)
+    calls = replay_bridges(records, lots, contracts, openings, bridges, rounds,
+                           lambda path: dock_type(path, observed), BRIDGES)
     if events is not None:
-        require(len(observed) == 6 * len(PATHS) * 23 * 4, "missing post-treatment turns")
+        require(len(observed) == 6 * len(rounds[2][1]) * 23 * 4, "missing post-treatment turns")
         events.extend(observed)
     return calls
 
@@ -103,10 +104,10 @@ def load():
     return records, replay(**records)
 
 
-def observations(data):
+def observations(data, *, rounds=ROUNDS, dock_type=Dock):
     """All post-treatment home-days, in lending order, before each possible draw."""
     events = []
-    replay(**data, events=events)
+    replay(**data, events=events, rounds=rounds, dock_type=dock_type)
     return events
 
 

@@ -689,16 +689,18 @@ namespace CivicObserver
             bool wealth = Click(113, 134, "Wealth and debt", 766);
             bool jobs = Click(253, 71, "Jobs", 766);
             bool debt = Click(330, 84, "Debt", 766);
-            bool learning = Click(218, 94, "Learning", 807);
-            bool policy = Click(319, 95, "Food aid", 807);
-            if (Click(117, 94, "Firms", 807) || learning || policy || election || wealth || jobs || warehouse || margins || wholesale || reliability || quality || refill || liquidity || credit || banking || debt)
+            bool learning = Click(166, 81, "Learning", 807);
+            bool policy = Click(253, 74, "Food aid", 807);
+            bool framing = Click(333, 81, "Framing", 807);
+            if (Click(107, 53, "Firms", 807) || learning || policy || election || wealth || jobs || warehouse || margins || wholesale || reliability || quality || refill || liquidity || credit || banking || debt || framing)
             {
                 ClearRequest();
                 StartLiquidity = liquidity;
                 StartCredit = credit;
                 StartBanking = banking;
                 StartDebt = debt;
-                if (debt) { plantTerm = 2; plantPath = 1; plantHome = 0; }
+                StartFraming = framing;
+                if (debt || framing) { plantTerm = 2; plantPath = 1; plantHome = 0; }
                 if (banking) { plantTerm = 2; plantPath = 0; plantHome = 0; }
                 if (liquidity || credit) plantPath = 1;
                 StartRefill = refill;
@@ -718,7 +720,7 @@ namespace CivicObserver
                 RequestFrame = SampleFrame;
                 return;
             }
-            if (Click(16, 94, "Recovery", 807))
+            if (Click(16, 85, "Recovery", 807))
             {
                 ClearRequest();
                 StartRecovery = true;

@@ -422,6 +422,7 @@ internal static class Checks
         CreditChecks.Run(Check);
         BankingChecks.Run(Check);
         DebtChecks.Run(Check);
+        FramingChecks.Run(Check);
         FirmBatchChecks.Run(Check);
         TransferChecks.Run(Check);
         LaborBookChecks.Run(Check);

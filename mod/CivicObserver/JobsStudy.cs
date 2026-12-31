@@ -66,6 +66,10 @@ namespace CivicObserver
         internal readonly JobsBook Work;
         private const int MachinePrice = 24, MinimumPay = 24, InventoryReserve = 6;
         private static readonly int[] savings = { 8, 12, 16, 20 };
+        private int[] OpeningWallets
+        {
+            get { return Election != null && FramingStudy.Includes(Election.Path) ? FramingStudy.Wallets : savings; }
+        }
         private static string ShopId(int i) { return i == 0 ? "north" : "south"; }
 
         private string Manager(int s)
@@ -240,7 +244,7 @@ namespace CivicObserver
             string state = "Vote on the next eight-day food policy for Home " + (h+1) +
                 ". Income depends on getting a job. Either aid plan taxes you up to " + levy[h] +
                 " after debt service. Discounts require treasury cash. Unspent funds carry over.";
-            if (stage == "prior") return state + " Starting savings " + savings[h] + ".";
+            if (stage == "prior") return state + " Starting savings " + OpeningWallets[h] + ".";
             var w = Work.Workers[h];
             return state + " Outgoing policy " + Policy + ". Your last term: employer " +
                 w.Employer + ", wage " + w.Wage + ", lost renewal " + (w.Cut ? "yes" : "no") +
