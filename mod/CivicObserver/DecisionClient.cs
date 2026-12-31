@@ -71,6 +71,8 @@ namespace CivicObserver
         {
             switch (q)
             {
+                case Question.RenamedQuote: return Question.WholesaleQuote.ToString();
+                case Question.RenamedAnswer: return Question.CounterAnswer.ToString();
                 case Question.RenamedTake: return Question.TakeQuote.ToString();
                 case Question.RenamedCounter: return Question.CounterQuote.ToString();
                 case Question.SwappedStores: return Question.BothStores.ToString();

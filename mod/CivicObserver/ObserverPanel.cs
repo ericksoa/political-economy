@@ -674,8 +674,9 @@ namespace CivicObserver
         {
             Section(540, "ACCESS EXPERIMENT   /   DISPOSABLE LAB ONLY");
             GUI.Label(new Rect(16, 575, 398, 35), "Market experiments", title);
-            GUI.Label(new Rect(16, 615, 398, 146),
-                "AI markets use fictional accounts. Unchanged watches a trip. Route control may refresh it. Deny once blocks a search. Supplies and Food ledger can block a trip. Keep autosave off and exit without saving.", prose);
+            GUI.Label(new Rect(16, 605, 398, 78),
+                "AI markets use fictional accounts. Route control, Deny once, Supplies and Food ledger can affect trips. Keep autosave off and exit without saving.", prose);
+            bool reliability = Click(16, 398, "Reliability   /   Buyer and seller decisions", 685);
             bool warehouse = Click(16, 99, "Warehouse", 725);
             bool wholesale = Click(310, 104, "Wholesale", 725);
             bool margins = Click(121, 183, "Production and profit", 725);
@@ -684,9 +685,11 @@ namespace CivicObserver
             bool jobs = Click(286, 128, "Jobs", 766);
             bool learning = Click(218, 94, "Learning", 807);
             bool policy = Click(319, 95, "Food aid", 807);
-            if (Click(117, 94, "Firms", 807) || learning || policy || election || wealth || jobs || warehouse || margins || wholesale)
+            if (Click(117, 94, "Firms", 807) || learning || policy || election || wealth || jobs || warehouse || margins || wholesale || reliability)
             {
                 ClearRequest();
+                StartReliability = reliability;
+                if (reliability) plantPath = 3;
                 StartWholesale = wholesale;
                 StartMargins = margins;
                 if (margins) plantPath = 1;

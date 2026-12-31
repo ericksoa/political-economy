@@ -18,10 +18,14 @@ QUOTES = {"three": 3, "five": 5, "seven": 7}
 
 class Dock(Mill):
     expensive = ("cost", "list", "deal")
+    counters = ("talk", "deal")
 
     def __init__(self, path):
         super().__init__(path)
         self.contracts = {}
+
+    def apply_answer(self, term, proposal):
+        return proposal
 
     def negotiate_prices(self, term, ask):
         if term == 1 or self.path in ("fixed", "cost"):
@@ -30,7 +34,7 @@ class Dock(Mill):
             quote, bids = 0, ("closed", "closed")
         else:
             quote = QUOTES[ask(0, "quote", 2, QUOTES)]
-            labels = ("accept", "counter", "reject") if self.path in ("talk", "deal") else ("accept", "reject")
+            labels = ("accept", "counter", "reject") if self.path in self.counters else ("accept", "reject")
             # Obtain both bids before responding to either counteroffer.
             bids = [ask(0, "bid", s, labels) for s in range(2)]
         contracts = []
@@ -38,7 +42,8 @@ class Dock(Mill):
             answer = "-"
             rate = quote if bid in ("accept", "fixed") else 0
             if bid == "counter":
-                answer = ask(0, "answer", s, ("match", "decline"))
+                proposal = ask(0, "answer", s, ("match", "decline"))
+                answer = self.apply_answer(term, proposal)
                 if answer == "match":
                     rate = quote - 1
             contracts.append(dict(shop=SHOPS[s], quote=quote, bid=bid, answer=answer, rate=rate))
@@ -84,7 +89,11 @@ class Dock(Mill):
 def replay(choices, days, votes, workers, firms, talks, flows, lots, contracts):
     records = dict(choices=choices, days=days, votes=votes, workers=workers,
                    firms=firms, talks=talks, flows=flows)
-    calls, runs = replay_production(records, lots, LEDGERS, ROUNDS, Dock)
+    return replay_contracts(records, lots, contracts, ROUNDS, Dock)
+
+
+def replay_contracts(records, lots, contracts, rounds, factory):
+    calls, runs = replay_production(records, lots, LEDGERS, rounds, factory)
     stream = iter(contracts)
     fields = set(CONTRACTS.split(","))
     for run, docks in enumerate(runs, 1):

@@ -38,7 +38,8 @@ namespace CivicObserver
             foreach (Question q in Enum.GetValues(typeof(Question)))
             {
                 var labels = LocalModel.Options(q);
-                string key = q == Question.RenamedCounter ? "CounterQuote" : q == Question.RenamedTake ? "TakeQuote" :
+                string key = q == Question.RenamedQuote ? "WholesaleQuote" : q == Question.RenamedAnswer ? "CounterAnswer" :
+                    q == Question.RenamedCounter ? "CounterQuote" : q == Question.RenamedTake ? "TakeQuote" :
                     q == Question.SwappedStores ? "BothStores" : q == Question.RecoveryReverse ? "Recovery" :
                     q == Question.FastReverse ? "FastOnly" : q == Question.SaverReverse ? "SaverOnly" : q.ToString();
                 string json = DecisionClient.Payload("A \"snapshot\".\nGive your main reason in 5 to 10 words. " +

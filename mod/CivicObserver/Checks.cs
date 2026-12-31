@@ -415,6 +415,7 @@ internal static class Checks
         WarehouseChecks.Run(Check);
         MarginsChecks.Run(Check);
         WholesaleChecks.Run(Check);
+        ReliabilityChecks.Run(Check);
         FirmBatchChecks.Run(Check);
         TransferChecks.Run(Check);
         LaborBookChecks.Run(Check);
