@@ -64,6 +64,18 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Behavioral reliability
+
+Use **Cities II + Decision 8B** and the [lab precautions](#access-lab). Pause the disposable city with autosave off, pin a resident, then select **Access lab → Reliability / Buyer and seller decisions**. All eight paths use fictional balances, the low material cost and a one-round bargaining rule. No native worker or shop pays for this experiment.
+
+1. Wait for **Four terms complete**. The grid counts meals for four homes in each eight-day term. Start at term 2. All branches shared the same first term.
+2. Compare **Pilot** (original wording), **Buyer** (only the automatic refill disclosure corrected), **Seller** (only the warehouse cost wording corrected) and **Both**. The original buyer message deliberately reproduces a misleading description of the automatic refill so the earlier result can be examined.
+3. **Old-** and **Old+** use the Pilot wording. **New-** and **New+** use Both. In term 2 only, minus declines every counteroffer and plus matches every counteroffer. If nobody counters, nothing is overridden. Terms 3 and 4 return control to the model.
+4. **Model** shows the reply returned by the warehouse. **Applied** is the reply that governs this contract. An acceptance at the quoted rate bypasses this step. **Filled** shows delivered units over requested units. Opening refill requests count toward orders. Only delivered units cost money.
+5. Select a home to follow its earnings, purchases, loans and ballot. The panel compares the selected term with the displayed alternative. The study report sums the three terms after the opening. Click the header for timing. Browsing makes no new requests. Exit without saving, restore autosave and let the launcher close the service with the game.
+
+[Tests/Reliability.cmd](Tests/Reliability.cmd) compiles the standalone study. Give it an empty existing directory to run the six settings and the separate 1,032 diagnostic calls with the verified service. The in-game panel runs A only. See the [protocol](../../docs/studies/2026-12-31-reliability.md) and [results and replay guide](../../docs/studies/2026-12-31-reliability-results.md).
+
 ## Wholesale prices and bargaining
 
 Open **Cities II + Decision 8B** and follow the [lab precautions](#access-lab). With autosave off, pause the disposable city, pin a resident and select **Access lab → Wholesale**. The panel opens a separate economy with two shops, a warehouse and four homes. It leaves the pinned resident's finances and native employment untouched.

@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Which instructions changed who ate?
+
+The [reliability study](docs/studies/2026-12-31-reliability-results.md) separates two corrections that previously moved a four-household market from two meals to 38. In the main run, explaining the automatic opening refill to buyers alone led to **30 meals** over 24 days. Clarifying input costs to the warehouse alone led to **26**. The seller correction did better in three of five settings, so neither change consistently mattered more.
+
+We also held the warehouse's first counteroffer decisions fixed, then returned control to the model. In one menu rotation, requiring acceptance and requiring refusal both led to 11 meals immediately. Only the refusal path kept trading. Over the next two terms it served 23 more meals.
+
+Both exact repeats of 132 isolated decisions matched. Renaming options changed 19 of 36 buyer bids. The tests used one local model and fictional accounts in a paused city. [Open Reliability in the mod](mod/CivicObserver/README.md#behavioral-reliability) or run `python3 -B research/reliability_results.py` for the matched comparisons, including the [diagnostic limits](docs/studies/2026-12-31-reliability-results.md#a-limitation-in-the-diagnostic-cases).
+
 ### Who sets the wholesale price?
 
 [Wholesale bargaining](docs/studies/2026-12-31-wholesale-results.md) lets a warehouse quote a price and each shop accept, refuse or counter. In the main run North negotiated a price of six and paid 48 for eight deliveries. South accepted seven and paid 42 for six. The shops requested 18 units between them. Only 14 arrived.
