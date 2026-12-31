@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Where does the warehouse money go?
+
+In [the warehouse experiment](docs/studies/2026-12-31-warehouse-results.md), the warehouse can buy inputs, pay displaced shop workers to process food and distribute cash to one household or all four. The shops negotiate wages, households decide whether to take shifts and the bank records unpaid debts.
+
+With the same total food supply, households bought **34 meals instead of 30** over 24 days when the warehouse hired workers. Two homes gained four meals apiece. The other two lost one and three. In the final term, Home 3 lost its shop job after South posted no openings. Both warehouse shifts went to other homes. Home 3 borrowed to buy its only meal that term.
+
+Warehouse work raised meals in all five settings. Equal dividends did better than a single owner in two settings and worse in three. The experiment runs on fictional accounts in a paused city. [Open the Warehouse panel](mod/CivicObserver/README.md#warehouse-work-and-dividends) or run `python3 -B research/verify_warehouse.py --test` to check the [money flows](research/warehouse-flows.csv) against the [decisions](research/warehouse-choices.csv).
+
 ### What happens when a paycheck disappears?
 
 [Jobs and unemployment](docs/studies/2026-12-31-jobs-results.md) replaces guaranteed income with paid contracts. Two shops post openings, bargain over wages and decide whether to invest. Four households buy food, borrow, repay what they can and vote again. The game stays paused while Civic Observer runs these fictional markets.

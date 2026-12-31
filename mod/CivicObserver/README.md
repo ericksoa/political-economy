@@ -64,6 +64,18 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Warehouse work and dividends
+
+Using **Cities II + Decision 8B** and the [lab precautions](#access-lab), pause the disposable city with autosave off. Pin a resident and choose **Access lab → Warehouse / Work and dividends**. The pin opens the experiment. No one in the native city changes job or receives a payment from this panel.
+
+1. Wait for **Four terms complete**. The top table counts meals bought by four households, up to 32 per term. Only term 1 shares answers across paths. Select a term and path to view settled accounts.
+2. **Retain** adds 32 outside rations each later term. **Limited** adds 16. Both leave cash at the warehouse. **Work** adds 16 and can hire two workers after retail hiring. **Owner** adds a payout to Home 4. **Shared** uses the same payout rule and splits it among all four homes.
+3. **Warehouse** shows opening cash, sales and closing cash. Subtract the input bill, payroll and cash dividend from opening cash plus sales to get that close. The supplier holds cumulative payments. One accepted dock shift pays 16 and turns eight inputs into eight rations. A listed opening can go unfilled.
+4. Choose a home. A shop cut and a new dock job can appear together. **Div** is the dividend. **Loss** is debt written off at the opening. **Due** is debt outstanding at the close. The ballot precedes this term's new jobs and dividends.
+5. Click the header for recent model timings. Browsing costs no calls. Close the panel and exit without saving, then restore autosave. Closing the game shuts down the local model started by the launcher.
+
+[Tests/Warehouse.cmd](Tests/Warehouse.cmd) compiles the standalone experiment. Give it an existing empty output directory to run all six series against the verified Decision service. Use [the study design](../../docs/studies/2026-12-31-warehouse.md) and [replay guide](../../docs/studies/2026-12-31-warehouse-results.md) to interpret the seven files.
+
 ## Jobs and unemployment
 
 Use **Cities II + Decision 8B**, the [lab precautions](#access-lab) and the original disposable save. With the city paused and autosave off, pin a resident and choose **Access lab → Jobs**. The pin opens the controls. The experiment uses its own modeled households, shops, bank and treasury. It cannot change a native employer or issue a native paycheck.
