@@ -105,8 +105,22 @@ namespace CivicObserver
             var request = FramingStudy.Includes(path) ? FramingLoan(day, offer) : offer.Question(path);
             if (request == null) yield break;
             if ((path == "eight" || path == "current" || path == "priceCurrent") && !DebtSamples.Exists(s => s.Home == h)) DebtSamples.Add(offer);
-            yield return request;
             var buyer = day.Homes[h];
+            if (SequenceStudy.Includes(path))
+            {
+                Func<bool> valid = () => StillOffered(offer, day);
+                if (SequenceStudy.Split(path) && request.Labels.Length == 3)
+                {
+                    var gate = SequenceStudy.Gate(request, rotation);
+                    gate.StillValid = valid;
+                    yield return gate;
+                    if (gate.Pick == "wait") { buyer.Loan = "wait"; yield break; }
+                    if (gate.Pick != "take") throw new InvalidOperationException("Invalid loan intention");
+                    request = SequenceStudy.Store(request);
+                }
+                request.StillValid = valid;
+            }
+            yield return request;
             buyer.Loan = Physical(request.Pick);
             if (buyer.Loan == "wait") yield break;
             int shop = buyer.Loan == "north" ? 0 : 1;

@@ -681,10 +681,11 @@ namespace CivicObserver
             bool liquidity = Click(253, 81, "Liquidity", 685);
             bool quality = Click(112, 72, "Quality", 685);
             bool credit = Click(340, 74, "Credit", 685);
-            bool warehouse = Click(16, 99, "Warehouse", 725);
-            bool wholesale = Click(310, 104, "Wholesale", 725);
-            bool margins = Click(121, 101, "Production", 725);
-            bool banking = Click(228, 76, "Banking", 725);
+            bool warehouse = Click(16, 86, "Warehouse", 725);
+            bool wholesale = Click(268, 83, "Wholesale", 725);
+            bool margins = Click(108, 85, "Production", 725);
+            bool banking = Click(199, 63, "Banking", 725);
+            bool sequence = Click(357, 57, "Steps", 725);
             bool election = Click(16, 91, "Elections", 766);
             bool wealth = Click(113, 78, "Wealth", 766);
             bool jobs = Click(197, 59, "Jobs", 766);
@@ -693,7 +694,7 @@ namespace CivicObserver
             bool learning = Click(166, 81, "Learning", 807);
             bool policy = Click(253, 74, "Food aid", 807);
             bool framing = Click(333, 81, "Framing", 807);
-            if (Click(107, 53, "Firms", 807) || learning || policy || election || wealth || jobs || warehouse || margins || wholesale || reliability || quality || refill || liquidity || credit || banking || debt || framing || prices)
+            if (Click(107, 53, "Firms", 807) || learning || policy || election || wealth || jobs || warehouse || margins || wholesale || reliability || quality || refill || liquidity || credit || banking || debt || framing || prices || sequence)
             {
                 ClearRequest();
                 StartLiquidity = liquidity;
@@ -702,6 +703,8 @@ namespace CivicObserver
                 StartDebt = debt;
                 StartFraming = framing;
                 StartPrice = prices;
+                StartSequence = sequence;
+                if (sequence) { plantTerm = 2; plantPath = 5; plantHome = 0; }
                 if (prices) { plantTerm = 2; plantPath = 2; plantHome = 0; }
                 if (debt || framing) { plantTerm = 2; plantPath = 1; plantHome = 0; }
                 if (banking) { plantTerm = 2; plantPath = 0; plantHome = 0; }

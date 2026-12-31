@@ -78,6 +78,12 @@ namespace CivicObserver
                 cursor.Dispose();
                 return;
             }
+            if (Current.StillValid != null && !Current.StillValid())
+            {
+                Failure = "Offer changed";
+                cursor.Dispose();
+                return;
+            }
             Calls.Add(answer);
             known.Add(Current.Key, Calls.Count);
             Record(Calls.Count);

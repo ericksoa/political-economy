@@ -11,7 +11,7 @@ namespace CivicObserver
         private static readonly string[] prefixes = { "", "uses a loan and ", "borrows and ",
             "uses a loan of 8 and ", "borrows 8 and " };
 
-        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0; }
+        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0 || SequenceStudy.Includes(path); }
         internal static FirmBatch Create(int run) { return JobsStudy.Create(run, Paths); }
 
         internal static int Slot(int history, int step, int count)
@@ -30,6 +30,7 @@ namespace CivicObserver
         // The short form keeps the original shared advance and repayment sentences.
         internal static FirmRequest Question(DebtOffer o, string policy, string path, int fee)
         {
+            if (SequenceStudy.Includes(path)) return SequenceStudy.Offer(o, policy, path, fee);
             int style = Array.IndexOf(Paths, path);
             if (style < 0) throw new ArgumentException("Unknown loan description");
             var reference = FramingStudy.Question(o, policy, style == 0 ? 0 : style == 1 ? 15 : 13, fee, false);

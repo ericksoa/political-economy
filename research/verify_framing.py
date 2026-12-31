@@ -33,7 +33,7 @@ def observations(data):
     return debt.observations(data, rounds=ROUNDS, dock_type=Dock)
 
 
-def alignment(data, events=None, *, paths=PATHS):
+def alignment(data, events=None, *, paths=PATHS, offer_stages=("loan",)):
     """Report differences even when both paths have legal choices and balanced books."""
     if events is None:
         events = observations(data)
@@ -62,8 +62,10 @@ def alignment(data, events=None, *, paths=PATHS):
         if term < 2 or key in menus:
             continue
         action = tuple(r[k] for k in ("term", "policy", "day", "stage", "actor", "menu"))
-        if r["stage"] == "loan" and active(term, day):
-            menus[key] = action
+        if r["stage"] in offer_stages and active(term, day):
+            # In a split decision the displayed question differs by design.
+            # Replay checks its actual menu. Match the actor, time, policy and physical state here.
+            menus[key] = action if len(offer_stages) == 1 else (term, day, r["actor"], r["policy"])
         else:
             prefix[key].append(action + (r["pick"],))
     for e in events:

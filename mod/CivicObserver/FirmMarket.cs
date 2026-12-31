@@ -15,6 +15,7 @@ namespace CivicObserver
         internal string Option(int index) { return actions[index]; }
         private readonly string[] actions;
         internal bool Balanced;
+        internal Func<bool> StillValid;
         internal string[] Labels { get { return LocalModel.Menu(Question, Rotation); } }
         internal string Pick;
         internal int Call;

@@ -71,6 +71,7 @@ namespace CivicObserver
             get
             {
                 if (Election == null) return savings;
+                if (SequenceStudy.Includes(Election.Path)) return SequenceStudy.Wallets;
                 if (PriceStudy.Includes(Election.Path)) return PriceStudy.Wallets;
                 return FramingStudy.Includes(Election.Path) ? FramingStudy.Wallets : savings;
             }
