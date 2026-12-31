@@ -75,8 +75,10 @@ namespace CivicObserver
                 "Four homes can each buy one ration daily at 4, 6 or 8. Cash " + cash +
                 ", stock " + stock + ". Last term sold " + sold +
                 " for " + revenue + ". Sole warehouse asks " +
-                quote + " per delivered ration this term. You choose staffing and orders later. " +
-                "No minimum order. No fee for unused supply. No other supplier.";
+                quote + " per delivered ration this term. You choose staffing next. " +
+                "A contract automatically requests an opening refill up to two units on the shelf after payroll, " +
+                "limited by cash. You pay for all deliveries including this refill. Later orders are optional. " +
+                "Supply and delivery capacity are limited. No other supplier.";
             string yes = "accepts the quote of " + quote;
             const string no = "rejects the quote and receives no new stock";
             return counter ?
@@ -90,8 +92,8 @@ namespace CivicObserver
             if (Trade.Fixed || previousTerm.Mill.Failed) yield break;
             int materials = WholesaleStudy.Stress(Election.Path) ? 32 : 8;
             string seller = "Run the sole warehouse. Earn profit and keep trading. " +
-                "Two shops can sell at 4, 6 or 8. A shift makes 8 rations for 16 wages and " +
-                materials + " inputs, plus 8 once if producing. Stock " + Book.Stock(Dock) +
+                "Two shops can sell at 4, 6 or 8. A shift makes 8 rations for 16 credits in wages and " +
+                materials + " credits for eight inputs, plus 8 once if producing. Stock " + Book.Stock(Dock) +
                 ", cash " + Book.Till(Dock) + ". Last term you shipped " +
                 previousTerm.History.Sum(d => d.Arrivals) + " and collected " + previousTerm.WholesaleSales +
                 ". No more free supply. Only actual deliveries pay.";

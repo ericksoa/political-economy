@@ -42,6 +42,11 @@ namespace CivicObserver
         internal static void Run(Action<bool, string> check)
         {
             var b = Play(false, false);
+            check(b.Uses[10].Where(q => q.Stage == "bid").All(q =>
+                    q.Prompt.Contains("automatically requests an opening refill up to two") &&
+                    q.Prompt.Contains("pay for all deliveries including this refill")) &&
+                b.Uses[12].Single(q => q.Stage == "quote").Prompt.Contains("32 credits for eight inputs"),
+                "the buyer sees mandatory refill exposure and the seller sees the input bill in credits");
             check(b.Arm == 26 && Enumerable.Range(3, 5).All(k =>
                 b.Uses[k].Select(q => q.Call).SequenceEqual(b.Uses[2].Select(q => q.Call))) &&
                 b.Uses.Skip(8).SelectMany(u => u).Select(q => q.Call).Distinct().Count() ==
