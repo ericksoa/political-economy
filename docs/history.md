@@ -2,7 +2,7 @@
 
 A factory installs a machine. A worker loses hours, buys cheaper goods and might still collect a dividend. **What changes for that household, and how would we know?** Following the money led from a paper factory to neighborhood elections and eventually to a shopper whose household paid for goods 84 game minutes before the visit.
 
-[First experiments](#27-december-2026) · [Inside Cities II](#28-december-2026) · [Household decisions and elections](#29-december-2026) · [Work and ownership](#30-december-2026) · [Following a payment](#who-got-the-money) · [Food and competing shops](#when-does-food-reach-the-pantry) · [Shop memory](#can-shops-learn-from-an-earlier-market) · [Food aid and votes](#who-benefited-from-food-aid) · [Binding elections](#31-december-2026)
+[First experiments](#27-december-2026) · [Inside Cities II](#28-december-2026) · [Household decisions and elections](#29-december-2026) · [Work and ownership](#30-december-2026) · [Following a payment](#who-got-the-money) · [Food and competing shops](#when-does-food-reach-the-pantry) · [Shop memory](#can-shops-learn-from-an-earlier-market) · [Food aid and votes](#who-benefited-from-food-aid) · [Binding elections](#31-december-2026) · [Wealth and debt](#who-moved-up-when-wealth-carried-forward)
 
 Dates follow the commits in UTC. Each short code links to the change itself. You can also [browse every commit](https://github.com/ericksoa/political-economy/commits/main/). The [work map](work.md) tracks open questions. Throughout this history, **native** means the game supplied the event. Civic Observer can add rules that transfer game cash. Some experiments run entirely on fictional accounts, even when their results appear inside the game.
 
@@ -139,3 +139,11 @@ The earlier poll became a binding election before each of four eight-day terms. 
 In the main comparison, four homes ate **98 meals under elected policies and 97 under fixed targeting**. The lowest-budget home received 18 and 31 respectively. All 48 elected markets matched their fixed-policy counterparts. The AI governed fictional accounts in a paused city. Wallets and inventory reset each term, so this experiment does not measure accumulated wealth or human voting.
 
 [Study and results](studies/2026-12-30-elections-results.md) · [Ballots](../research/election-votes.csv) · [Daily accounts](../research/election-days.csv) · [Independent recount](../research/verify_elections.py) · [`ec06926`](https://github.com/ericksoa/political-economy/commit/ec069268f020904fe156a1f030359b356fcc001c)
+
+### Who moved up when wealth carried forward?
+
+We carried wallets, loans, shop working capital and public reserves through four elections. In the main savings comparison, Home 4 moved from last to first in closing wealth. The gap between the highest and lowest balances grew from **3 to 13 credits**. Restarting the accounts each term reduced the gap from three to two.
+
+With credit available, Home 2 bought one extra meal and ended with two credits in cash and nine due. The paused lab reproduced the elected paths. Income and outside supply were fixed, so these rank changes describe four model households. They do not establish real economic mobility or default risk.
+
+[Results and limitations](studies/2026-12-31-wealth-results.md) · [Balance sheets](../research/wealth-days.csv) · [Ballots](../research/wealth-votes.csv) · [Independent replay](../research/verify_wealth.py) · [`c6a10aa`](https://github.com/ericksoa/political-economy/commit/c6a10aa04058edb0e472f9a0a16f61188dd84c17)
