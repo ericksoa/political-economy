@@ -68,7 +68,12 @@ namespace CivicObserver
         private static readonly int[] savings = { 8, 12, 16, 20 };
         private int[] OpeningWallets
         {
-            get { return Election != null && FramingStudy.Includes(Election.Path) ? FramingStudy.Wallets : savings; }
+            get
+            {
+                if (Election == null) return savings;
+                if (PriceStudy.Includes(Election.Path)) return PriceStudy.Wallets;
+                return FramingStudy.Includes(Election.Path) ? FramingStudy.Wallets : savings;
+            }
         }
         private static string ShopId(int i) { return i == 0 ? "north" : "south"; }
 

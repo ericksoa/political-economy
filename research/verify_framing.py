@@ -33,7 +33,7 @@ def observations(data):
     return debt.observations(data, rounds=ROUNDS, dock_type=Dock)
 
 
-def alignment(data, events=None):
+def alignment(data, events=None, *, paths=PATHS):
     """Report differences even when both paths have legal choices and balanced books."""
     if events is None:
         events = observations(data)
@@ -48,8 +48,8 @@ def alignment(data, events=None):
 
         if selected(run="1") != selected(run="6"):
             repeat.append(name)
-        prior = selected(term="1", path=PATHS[0])
-        for p in PATHS[1:]:
+        prior = selected(term="1", path=paths[0])
+        for p in paths[1:]:
             if prior != selected(term="1", path=p):
                 common.append((name, p))
 
@@ -74,8 +74,8 @@ def alignment(data, events=None):
     require(menus.keys() == states.keys(), "first eligible offer and recorded request disagree")
     missing, drift = [], []
     for run in range(1, 7):
-        base = run, PATHS[0]
-        for p in PATHS:
+        base = run, paths[0]
+        for p in paths:
             key = run, p
             if key not in menus:
                 missing.append(key)
@@ -117,7 +117,11 @@ def test_rules():
 
 def test_denials(data):
     test_rules()
-    count = reject_damaged(data, replay, PATHS)
+    return reject_loan_damage(data, replay, PATHS)
+
+
+def reject_loan_damage(data, replay, paths):
+    count = reject_damaged(data, replay, paths)
 
     def reject(name, rows):
         nonlocal count

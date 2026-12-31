@@ -104,7 +104,7 @@ namespace CivicObserver
             string path = Election.Path;
             var request = FramingStudy.Includes(path) ? FramingLoan(day, offer) : offer.Question(path);
             if (request == null) yield break;
-            if ((path == "eight" || path == "current") && !DebtSamples.Exists(s => s.Home == h)) DebtSamples.Add(offer);
+            if ((path == "eight" || path == "current" || path == "priceCurrent") && !DebtSamples.Exists(s => s.Home == h)) DebtSamples.Add(offer);
             yield return request;
             var buyer = day.Homes[h];
             buyer.Loan = Physical(request.Pick);

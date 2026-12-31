@@ -8,7 +8,7 @@ namespace CivicObserver
         internal static readonly string[] Paths = { "classic", "current", "omitCash", "bundle", "brief", "loanFields" };
         private static readonly int[] Masks = { 0, 15, 14, 13, 11, 16 };
         internal static readonly int[] Wallets = { 5, 11, 17, 23 };
-        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0; }
+        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0 || PriceStudy.Includes(path); }
         internal static FirmBatch Create(int run) { return JobsStudy.Create(run, Paths); }
 
         // 37 is coprime to 105, so every case sees the complete grid once.
@@ -110,7 +110,8 @@ namespace CivicObserver
     {
         private FirmRequest FramingLoan(FirmDay day, DebtOffer offer)
         {
-            var request = FramingStudy.Question(offer, Policy, FramingStudy.Mask(Election.Path), 1, false);
+            var request = PriceStudy.Includes(Election.Path) ? PriceStudy.Question(offer, Policy, Election.Path, 1) :
+                FramingStudy.Question(offer, Policy, FramingStudy.Mask(Election.Path), 1, false);
             if (request == null) return null;
             var classic = FramingStudy.Question(offer, Policy, 0, 1, false);
             var current = FramingStudy.Question(offer, Policy, 15, 1, false);

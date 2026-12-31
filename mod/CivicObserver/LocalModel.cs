@@ -52,7 +52,8 @@ namespace CivicObserver
             Recovery, FastOnly, SaverOnly, RecoveryReverse, FastReverse, SaverReverse,
             FirmPrice, Demand, Restock, SmallRestock, BothStores, NorthOnly, SouthOnly, SwappedStores, FoodVote,
             Headcount, OneJob, PayThree, PayTwo, WageReply, WageResponse, WageFinal,
-            WholesaleQuote, TakeQuote, CounterQuote, CounterAnswer, RenamedCounter, RenamedTake, RenamedQuote, RenamedAnswer, RefillOne, RefillTwo, StorageBill, BridgeLoan
+            WholesaleQuote, TakeQuote, CounterQuote, CounterAnswer, RenamedCounter, RenamedTake, RenamedQuote, RenamedAnswer, RefillOne, RefillTwo, StorageBill, BridgeLoan,
+            BuyHere, SwapBuy, NorthAsSouth, SouthAsNorth
         }
 
         internal static string[] Options(Question q)
@@ -108,6 +109,10 @@ namespace CivicObserver
                 case Question.Demand: return new[] { "one", "two", "three" };
                 case Question.Restock: return new[] { "none", "regular", "large" };
                 case Question.SmallRestock: return new[] { "none", "regular" };
+                case Question.BuyHere: return new[] { "north", "south" };
+                case Question.SwapBuy: return new[] { "south", "north" };
+                case Question.SouthAsNorth: return new[] { "north", "wait" };
+                case Question.NorthAsSouth: return new[] { "south", "wait" };
                 case Question.SwappedStores: return new[] { "south", "north", "wait" };
                 case Question.BothStores: return new[] { "north", "south", "wait" };
                 case Question.NorthOnly: return new[] { "north", "wait" };

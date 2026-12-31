@@ -11,6 +11,8 @@ namespace CivicObserver
         internal readonly string Stage, Prompt;
         internal readonly Query Question;
         private readonly string snapshot;
+        internal readonly string State;
+        internal string Option(int index) { return actions[index]; }
         private readonly string[] actions;
         internal bool Balanced;
         internal string[] Labels { get { return LocalModel.Menu(Question, Rotation); } }
@@ -27,6 +29,7 @@ namespace CivicObserver
             Question = q;
             string[] labels = LocalModel.Options(q);
             if (descriptions.Length != labels.Length) throw new ArgumentException("Missing action terms");
+            State = state;
             snapshot = "Day " + day + " of 8. " + state + " Choose one action.";
             actions = descriptions;
             Prompt = Render(rotation);

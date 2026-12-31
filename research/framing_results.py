@@ -39,7 +39,7 @@ def market(data, run, path, events=None):
     return m
 
 
-def evaluate(data, events=None):
+def evaluate(data, events=None, *, paths=PATHS, market_fn=market):
     """Index once so each branch reads only its own receipts."""
     if events is None:
         events = observations(data)
@@ -49,7 +49,7 @@ def evaluate(data, events=None):
             tables[int(row["run"]), row["path"]][name].append(row)
     for e in events:
         turns[e["run"], e["path"]].append(e)
-    return {label: {p: market(tables[run, p], run, p, turns[run, p]) for p in PATHS}
+    return {label: {p: market_fn(tables[run, p], run, p, turns[run, p]) for p in paths}
             for run, label in enumerate(SETTINGS, 1)}
 
 
@@ -85,11 +85,7 @@ def detail(label, path, m):
               "output", t["output"], "delivered", t["delivered"])
 
 
-def report(data, calls, verbose=False):
-    events = observations(data)
-    checks = audit.alignment(data, events)
-    markets = evaluate(data, events)
-    print("Alignment flags", checks)
+def timing(data, calls):
     for run in (None, "1"):
         fresh = [r for r in calls if run is None or r["run"] == run]
         uses = sum(run is None or r["run"] == run for r in data["choices"])
@@ -97,6 +93,14 @@ def report(data, calls, verbose=False):
         usage = [[int(r[k]) for r in fresh] for k in ("input", "output")]
         print(run or "All", "fresh/shared", len(ms), uses - len(ms), "median/p95 ms", median(ms),
               ms[ceil(.95 * len(ms))-1], "input/output", *(sum(v) if min(v) >= 0 else "unknown" for v in usage))
+
+
+def report(data, calls, verbose=False):
+    events = observations(data)
+    checks = audit.alignment(data, events)
+    markets = evaluate(data, events)
+    print("Alignment flags", checks)
+    timing(data, calls)
     print("Meals include term 2 day 1. Only subsequent offers and draws count.")
     print("Setting Path | first reply | offers draws declines | meals T2 T3 T4 total | work terms wages debt")
     for label, paths in markets.items():
