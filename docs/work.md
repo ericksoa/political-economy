@@ -52,7 +52,9 @@ The [adaptive firms pilot](studies/2026-12-30-firms-results.md) added pricing, d
 
 The [learning and competition study](studies/2026-12-30-learning-results.md) compared prior records, fresh starts, two inventory targets and shared pricing. Memory improved total meals in all five primary settings, but the lowest-budget household gained none in cycle 3. A separate control for the length of the manager's memory prompt remains open.
 
-The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a targeted food credit and universal subsidy against no intervention and a tax-only control. Targeting shifted meals to the lowest-budget home, with mixed overall results. Next, compare programs with the same realized outlay, isolate response to receipts with matched text and menu controls, and distinguish a nonbinding ballot from a binding electoral decision. Keep welfare, seller receipts and unspent funds separate.
+The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a targeted food credit and universal subsidy against no intervention and a tax-only control. Targeting shifted meals to the lowest-budget home, with mixed overall results. Comparisons at equal realized outlay and matched-length receipt controls remain open. Keep welfare, seller receipts and unspent funds separate.
+
+[Binding elections](studies/2026-12-30-elections-results.md) turned those votes into four eight-day terms. The second election ended universal aid. Personal receipts changed a ballot but never the winning platform in these runs. Compare the elected paths with fixed policies to see how similar aggregate meal counts can conceal very different household access. The next test should separate responses to actual outcomes from preferences for a policy name or its position in a list.
 
 The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 

@@ -64,6 +64,18 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Binding elections
+
+Use **Cities II + Decision 8B**, the [lab precautions](#access-lab) and the original disposable save. With the city paused, autosave off and a resident pinned, choose **Access lab → Elections**. This opens a fictional four-term government in the observer. The pin does not supply the voters or their accounts.
+
+1. Wait for **Four terms complete**. The market runs two practice cycles, then five paths for each of four terms. A term lasts eight modeled days. In term 2, deliveries are limited to one unit on days 4 and 5.
+2. Read the two columns of election results. **Receipts** gives a household its own previous meals, taxes, assistance, spending and cash alongside the outgoing government's policy. **Name** identifies the policy alone. Both paths have the same opening election. Most votes win. In a 2–2 tie, the home whose number matches the incoming term breaks the tie with its existing vote.
+3. Choose a term, then a path. **Last** is that household's meal count in the preceding term. **Vote** is its choice for the displayed term. **Ate**, **Aid** and **Cash** show what it received and retained under that term's government. Last is visible to the reader even when the model sees only the policy name.
+4. The last three tabs hold a policy fixed. **No tax** charges nothing and pays no subsidy. **Target** discounts each purchased meal for Home 1 by four credits. **All** pays one per meal for any home. Both aid plans collect 32 credits in taxes. Each term resets accounts. Only the last government and permitted information about the last term enter the next vote.
+5. Click the header for timing. Switching views sends no new requests. A failed answer ends the series. **Close**, **Stop**, release and reload discard the session. Exit without saving and restore autosave. No native game account or law changes.
+
+[Tests/Elections.cmd](Tests/Elections.cmd) compiles the standalone Windows runner with no arguments. With the verified service running, pass an existing directory free of the three export filenames to execute six series. See the [study protocol](../../docs/studies/2026-12-30-elections.md) for rules and the [report](../../docs/studies/2026-12-30-elections-results.md) for the data and checks.
+
 ## Food aid and household votes
 
 Start with **Cities II + Decision 8B**, the [lab precautions](#access-lab) and the original disposable save. With autosave off and the city paused, pin a resident and choose **Access lab → Food aid**. The pin opens the interface. No resident's actual account is taxed. The [study](../../docs/studies/2026-12-30-policy.md) runs on fictional budgets inside the observer.

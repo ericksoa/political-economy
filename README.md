@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Can households vote a government out?
+
+Four AI households elected a food policy for each of four eight-day terms. In [the main run](docs/studies/2026-12-30-elections-results.md), universal aid won the opening election. The next government abolished both the tax and the subsidy. Giving voters their personal receipts changed one vote in that election. The no-tax platform won either way.
+
+Over 32 days, the lowest-budget home ate 18 meals under the elected governments and 31 under a fixed targeted program. The four homes together ate 98 and 97, respectively. These ballots set the rules inside a fictional market while Cities II was paused. They did not change native city laws.
+
+[Run binding elections](mod/CivicObserver/README.md#binding-elections) or use `python3 -B research/verify_elections.py --test` to recount the [ballots](research/election-votes.csv) and reconstruct the [daily accounts](research/election-days.csv).
+
 ### Who benefits from food aid?
 
 [Four households and two shops tested two food programs](docs/studies/2026-12-30-policy-results.md) with the same 32-credit public budget. In the main comparison both programs delivered 24 meals. Targeting the lowest-budget home gave it eight meals instead of five. The other three homes each lost one meal. Targeted aid used all 32 credits, while universal aid spent 24.
