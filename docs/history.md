@@ -2,7 +2,7 @@
 
 A factory installs a machine. A worker loses hours, buys cheaper goods and might still collect a dividend. **What changes for that household, and how would we know?** Following the money led from a paper factory to neighborhood elections and eventually to a shopper whose household paid for goods 84 game minutes before the visit.
 
-[First experiments](#27-december-2026) · [Inside Cities II](#28-december-2026) · [Household decisions and elections](#29-december-2026) · [Work and ownership](#30-december-2026) · [Following a payment](#who-got-the-money) · [Food and competing shops](#when-does-food-reach-the-pantry) · [Shop memory](#can-shops-learn-from-an-earlier-market) · [Food aid and votes](#who-benefited-from-food-aid) · [Binding elections](#31-december-2026) · [Wealth and debt](#who-moved-up-when-wealth-carried-forward) · [Jobs and unemployment](#who-ate-more-when-shops-kept-their-workers) · [Warehouse work](#what-happened-when-the-warehouse-hired-workers)
+[First experiments](#27-december-2026) · [Inside Cities II](#28-december-2026) · [Household decisions and elections](#29-december-2026) · [Work and ownership](#30-december-2026) · [Following a payment](#who-got-the-money) · [Food and competing shops](#when-does-food-reach-the-pantry) · [Shop memory](#can-shops-learn-from-an-earlier-market) · [Food aid and votes](#who-benefited-from-food-aid) · [Binding elections](#31-december-2026) · [Wealth and debt](#who-moved-up-when-wealth-carried-forward) · [Jobs and unemployment](#who-ate-more-when-shops-kept-their-workers) · [Warehouse work](#what-happened-when-the-warehouse-hired-workers) · [Production and profit](#could-the-warehouse-cover-its-costs-without-free-shipments)
 
 Dates follow the commits in UTC. Each short code links to the change itself. You can also [browse every commit](https://github.com/ericksoa/political-economy/commits/main/). The [work map](work.md) tracks open questions. Throughout this history, **native** means the game supplied the event. Civic Observer can add rules that transfer game cash. Some experiments run entirely on fictional accounts, even when their results appear inside the game.
 
@@ -163,3 +163,11 @@ The warehouse had kept every credit it earned. We let it pay workers to process 
 Meals increased in all five settings. Splitting dividends equally beat paying Home 4 alone in only two. Wages and borrowing also changed. The local AI chose whether to take a shift in a fictional economy inside the paused game. We fixed pay and output per shift.
 
 [Study and results](studies/2026-12-31-warehouse-results.md) · [Warehouse accounts](../research/warehouse-flows.csv) · [Workers](../research/warehouse-workers.csv) · [Daily records](../research/warehouse-days.csv) · [Independent replay](../research/verify_warehouse.py) · [`522db93`](https://github.com/ericksoa/political-economy/commit/522db93e54657e1950ce325599bdb4abb20ec80b)
+
+### Could the warehouse cover its costs without free shipments?
+
+We stopped free deliveries after the first term. Letting the local AI choose how many shifts to post left the same **24-credit operating loss** as posting every affordable shift in all five settings. In the main comparison, households bought 26 meals instead of 34. With four times the input cost, both manual warehouses closed after term two. Each had 52 credits and needed 56 to restart.
+
+Every manager offered a press bought one. In the main run, the warehouse earned 34.5 credits before equipment costs. The press cost 16 and unsold food tied up another 13.5, leaving **five extra credits in cash**. Home 1 earned no wages and borrowed for both its meals. We set the press’s productivity and the closure rule in this fictional economy.
+
+[Study and results](studies/2026-12-31-margins-results.md) · [Warehouse accounts](../research/margins-flows.csv) · [Inventory lots](../research/margins-lots.csv) · [Household records](../research/margins-days.csv) · [Independent replay](../research/verify_margins.py) · [`f9c032c`](https://github.com/ericksoa/political-economy/commit/f9c032c45c09d5c299495eea776f8e0ea99158f8)
