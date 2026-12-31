@@ -71,7 +71,7 @@ namespace CivicObserver
         private string Manager(int s)
         {
             string state = "You run " + ShopId(s) + " for an eight-day term. Maximize profit while staying solvent. " +
-                "Four homes can each buy one unit daily for 4, 6 or 8. Wholesale cost 3. " +
+                "Four homes can each buy one unit daily for 4, 6 or 8." + ShopTerms(s, " Wholesale cost 3.") + " " +
                 "You can receive one unit daily yourself plus one per employee, two per employee with a machine, " +
                 "up to four total. You have " + Book.Till(s) + " cash and " + Book.Stock(s) + " goods. ";
             if (previousTerm != null)

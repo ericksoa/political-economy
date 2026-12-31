@@ -37,7 +37,7 @@ namespace CivicObserver
     internal sealed partial class FirmMarket
     {
         internal readonly WarehouseBook Plant;
-        internal int WholesaleSales { get { return Cost * History.Sum(day => day.Arrivals); } }
+        internal int WholesaleSales { get { return Trade == null ? Cost * History.Sum(day => day.Arrivals) : Trade.Revenue; } }
 
         private IEnumerable<FirmRequest> Produce()
         {

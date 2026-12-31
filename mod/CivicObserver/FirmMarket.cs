@@ -90,8 +90,10 @@ namespace CivicObserver
             for (int i = 0; i < 2; ++i)
             {
                 day.Shops[i].Opening = Book.Stock(i);
-                target[i] = last != null ? last.Shops[i].Ordered : day.Cap == 0 ? 0 :
-                    Math.Min(Book.Till(i) / Cost, Math.Max(0, 2 - Book.Stock(i)));
+                int rate = WholesaleRate(i);
+                target[i] = last != null ? last.Shops[i].Ordered : day.Cap == 0 || rate == 0 ? 0 :
+                    Math.Min(Book.Till(i) / rate, Math.Max(0, 2 - Book.Stock(i)));
+                if (Trade != null) Trade.Shops[i].Requested += target[i];
                 if (Work != null) target[i] = Math.Min(target[i], Work.Firms[i].Capacity);
             }
             int next = day.Day % 2;
@@ -99,7 +101,8 @@ namespace CivicObserver
             {
                 if (target[next] == 0) next = 1 - next;
                 if (target[next] == 0) break;
-                Post(Book.Restock("load." + day.Day + "." + slot, Dock, next, 1, Cost));
+                Post(Book.Restock("load." + day.Day + "." + slot, Dock, next, 1, WholesaleRate(next)));
+                if (Trade != null) Trade.Deliver(next, Mill);
                 day.Shops[next].Received++;
                 target[next]--;
                 next = 1 - next;
@@ -109,7 +112,7 @@ namespace CivicObserver
         internal FirmRequest Price(FirmDay day, FirmDay last, int i, int available, int cash)
         {
             string state = "Run a food shop competing for four households, each buying at most one ration daily. " +
-                "Earn profit and avoid unsold stock. Replacement cost is 3. You have " + available +
+                "Earn profit and avoid unsold stock." + ShopTerms(i, " Replacement cost is 3.") + " You have " + available +
                 " rations and " + cash + " credits. ";
             if (last == null) state += (Memory[i].Length == 0 ? "No sales history." : "First day of a fresh cycle.") +
                 " The two stores sell identical goods.";
@@ -218,6 +221,8 @@ namespace CivicObserver
             {
                 if (Election == null)
                     foreach (var ballot in PollBefore()) yield return ballot;
+                if (Trade != null)
+                    foreach (var agreement in AgreeRates()) yield return agreement;
                 if (Work != null)
                     foreach (var decision in Hiring()) yield return decision;
                 if (Plant != null)
@@ -285,15 +290,17 @@ namespace CivicObserver
                         continue;
                     }
                     var forecast = new FirmRequest(t, "forecast", i, rotation, Query.Demand,
-                        Trading(day, i) + ProgramTerms + Recall(i) + " Forecast tomorrow's first choices at your store for your order.",
+                        Trading(day, i) + ShopTerms(i, "") + ProgramTerms + Recall(i) + " Forecast tomorrow's first choices at your store for your order.",
                         "expects one or fewer", "expects two", "expects three or more");
                     yield return forecast;
                     shop.Forecast = forecast.Pick == "one" ? 1 : forecast.Pick == "two" ? 2 : 3;
-                    int max = Math.Min(4, Math.Min(shop.Cash / Cost, 6 - shop.Stock));
+                    int rate = WholesaleRate(i);
+                    if (rate == 0) continue;
+                    int max = Math.Min(4, Math.Min(shop.Cash / rate, 6 - shop.Stock));
                     if (max == 0) continue;
                     string state = Trading(day, i) + ProgramTerms + Recall(i) +
                         (Work == null ? "" : " Intake limit " + Work.Firms[i].Capacity + " per day.") + " Your demand forecast is " + shop.Forecast +
-                        " for tomorrow. Each incoming ration costs 3 credits. Unsold stock carries over but has no final value. " +
+                        " for tomorrow. Each incoming ration costs " + rate + " credits. Unsold stock carries over but has no final value. " +
                         "Maximize profit. You compete for deliveries. Only delivered units are paid for.";
                     string standard = "orders " + Math.Min(2, max) + " for tomorrow";
                     var order = max > 2 ?

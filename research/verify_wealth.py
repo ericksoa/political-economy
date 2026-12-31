@@ -53,9 +53,14 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
     meals, aid, paid = [0] * 4, [0] * 4, [0] * 4
     names = SHOPS[::-1] if run == 5 else SHOPS
     yesterday, history = [(), ()], []
+    rates = getattr(dock, "rates", (3, 3))
+
+    def affordable(s):
+        return cash[s] // rates[s] if rates[s] else 0
+
     # The opening replenishment only tops up carried shelves. No day-eight
     # order, forecast or experience from the last term enters management.
-    order = [min(max(0, 2 - stock[s]), cash[s] // 3) if carry else 0 for s in range(2)]
+    order = [min(max(0, 2 - stock[s]), affordable(s)) if carry else 0 for s in range(2)]
     periods = term if carry else 1
     total = 376 if jobs is not None else (232 if term else 200) + 176 * (periods - 1)
     units = 32 * periods if dock is None else dock.units
@@ -71,10 +76,10 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
         delivered = queue[:min(cap, warehouse)]
         arrived = [delivered.count(s) for s in range(2)]
         warehouse -= len(delivered)
-        wholesale += 3 * len(delivered)
         for s in range(2):
             stock[s] += arrived[s]
-            cash[s] -= 3 * arrived[s]
+            cash[s] -= rates[s] * arrived[s]
+            wholesale += rates[s] * arrived[s]
         price = tuple(PRICES[ask(day, "price", s, PRICES, stock[s], cash[s],
                                  arrived[s] if day > 1 else 0, yesterday[s], memory[s])]
                       for s in range(2))
@@ -156,7 +161,7 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
             if day < 8:
                 trade = price, wanted, sold, stock[s], cash[s], arrived[s], memory[s]
                 forecast = FORECASTS[ask(day, "forecast", s, FORECASTS, trade)]
-                limit = min(4, 6 - stock[s], cash[s] // 3)
+                limit = min(4, 6 - stock[s], affordable(s))
                 if limit:
                     menu = list(ORDERS)[:2 if limit <= 2 else 3]
                     pick = ask(day, "order", s, menu, trade, forecast)

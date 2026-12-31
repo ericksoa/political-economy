@@ -30,6 +30,8 @@ class Employment:
 
 def payroll(run, term, path, policy, ask, start, prior, *, dock=None):
     """Settle employment and debt. The daily market will collect the capped taxes."""
+    if hasattr(dock, "negotiate_prices"):
+        dock.negotiate_prices(term, ask)
     tills = list(start.cash)
     slots, capex, staff = [0, 0], [0, 0], [0, 0]
     machine = list(prior.machine)

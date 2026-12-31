@@ -26,6 +26,8 @@ class Lot:
 
 class Dock:
     """One path. Cash is in credits, inventory costs and results in half credits."""
+    expensive = ("dear", "shock")
+
     def __init__(self, path):
         self.path = path
         self.supplier = 0
@@ -39,7 +41,7 @@ class Dock:
         require(sum(lot.units for lot in self.stock) == start.warehouse, "wrong carried quantity")
         self.opening_cost2 = sum(lot.units * lot.unit_cost2 for lot in self.stock)
         opening = start.wholesale
-        price = 0 if term == 1 else 32 if self.path in ("dear", "shock") else 8
+        price = 0 if term == 1 else 32 if self.path in self.expensive else 8
         capex = capacity = slots = hires = output = 0
         if term > 1 and not self.failed:
             if not self.machine and opening >= 48:
@@ -79,6 +81,9 @@ class Dock:
                          payroll=pay, fee=fee, machine=int(self.machine), capex=capex, supplier=self.supplier)
         return replace(start, warehouse=start.warehouse + output, wholesale=cash)
 
+    def receipts(self, history, sold, free):
+        return 3 * sold, 3 * free
+
     def finish(self, history, closing):
         # Reconstruct actual warehouse sales from retail deliveries. Unfilled
         # orders, retail sales and a shift's nominal output are not receipts.
@@ -101,31 +106,37 @@ class Dock:
         self.stock = carried
         f = self.flow
         cost = f["payroll"] + f["hires"] * f["price"]
+        receipts, donated = self.receipts(history, sold, free)
         require(not unfilled and sum(lot.units for lot in carried) == closing.warehouse
                 and stock2 + cogs2 == self.opening_cost2 + 2 * cost
-                and closing.wholesale == f["opening"] + 3 * sold - cost - f["capex"] - f["fee"],
+                and closing.wholesale == f["opening"] + receipts - cost - f["capex"] - f["fee"],
                 "FIFO quantities, inventory cost or warehouse cash failed to reconcile")
         if self.term > 1 and not carried and closing.wholesale < 8 + 16 + f["price"]:
             self.failed = True
         local = sold - free
-        return dict(f, receipts=3 * sold, free_sold=free, local_sold=local, cogs2=cogs2, stock2=stock2,
-                    margin2=6 * local - cogs2 - 2 * f["fee"], failed=int(self.failed),
+        return dict(f, receipts=receipts, free_sold=free, local_sold=local, cogs2=cogs2, stock2=stock2,
+                    margin2=2 * (receipts - donated - f["fee"]) - cogs2, failed=int(self.failed),
                     closing=closing.wholesale)
 
 
 def replay(choices, days, votes, workers, firms, talks, flows, lots):
     records = dict(choices=choices, days=days, votes=votes, workers=workers,
                    firms=firms, talks=talks, flows=flows)
+    calls, _ = replay_production(records, lots, LEDGERS, ROUNDS, Dock)
+    return calls
+
+
+def replay_production(records, lots, schemas, rounds, factory):
     runs = []
 
     def create(path):
-        if path == PATHS[0]:
+        if not runs or runs[-1][0].path == path:
             runs.append([])
-        dock = Dock(path)
+        dock = factory(path)
         runs[-1].append(dock)
         return dock
 
-    calls = replay_series(records, LEDGERS, ROUNDS, create)
+    calls = replay_series(records, schemas, rounds, create)
     # No reported lot feeds a later decision or an inventory balance.
     stream = iter(lots)
     fields = set(LOTS.split(","))
@@ -139,7 +150,7 @@ def replay(choices, days, votes, workers, firms, talks, flows, lots):
                             all(isinstance(x, str) for x in row.values()), f"{tag}: missing or malformed")
                     expect(row, tag, run=run, term=term, path=dock.path, **lot)
     require(next(stream, None) is None, "extra lot")
-    return calls
+    return calls, runs
 
 
 def test_rules():

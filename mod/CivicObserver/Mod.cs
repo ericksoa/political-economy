@@ -381,7 +381,8 @@ namespace CivicObserver
                 bool jobs = panel.StartJobs;
                 bool warehouse = panel.StartWarehouse;
                 bool margins = panel.StartMargins;
-                panel.StartLearning = panel.StartPolicy = panel.StartElection = panel.StartWealth = panel.StartJobs = panel.StartWarehouse = panel.StartMargins = false;
+                bool wholesale = panel.StartWholesale;
+                panel.StartLearning = panel.StartPolicy = panel.StartElection = panel.StartWealth = panel.StartJobs = panel.StartWarehouse = panel.StartMargins = panel.StartWholesale = false;
                 if (panel.Firms == null && panel.Recovery == null && audit == null && society == null &&
                     watch.Pinned && panel.RequestFrame == frame && simulation.selectedSpeed == 0 &&
                     purchases.Lab.Manual && purchases.Lab.Buttons && !purchases.Lab.Holding &&
@@ -389,7 +390,7 @@ namespace CivicObserver
                     LabChoice.ManualLab(World))
                 {
                     Inference.Current = new SessionTiming();
-                    panel.Firms = margins ? MarginsStudy.Create(1) : warehouse ? WarehouseStudy.Create(1) : jobs ? JobsStudy.Create(1) : wealth ? WealthStudy.Create(1) : election ? ElectionStudy.Create(1) : policy ? PolicyStudy.Create(1) :
+                    panel.Firms = wholesale ? WholesaleStudy.Create(1) : margins ? MarginsStudy.Create(1) : warehouse ? WarehouseStudy.Create(1) : jobs ? JobsStudy.Create(1) : wealth ? WealthStudy.Create(1) : election ? ElectionStudy.Create(1) : policy ? PolicyStudy.Create(1) :
                         learning ? LearningStudy.Create(1) : new FirmBatch();
                 }
             }

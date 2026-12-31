@@ -79,6 +79,7 @@ namespace CivicObserver
             if (JobsStudy.Includes(election.Path)) Work = new JobsBook();
             if (WarehouseStudy.Includes(election.Path)) Plant = new WarehouseBook(election);
             if (MarginsStudy.Includes(election.Path)) Mill = new Processing();
+            if (WholesaleStudy.Includes(election.Path)) Trade = new WholesaleBook(election);
             previousTerm = previous;
         }
 

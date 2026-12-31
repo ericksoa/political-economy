@@ -9,7 +9,7 @@ namespace CivicObserver
     internal static class MarginsStudy
     {
         internal static readonly string[] Paths = { "auto", "plan", "dear", "press", "force", "shock" };
-        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0; }
+        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0 || WholesaleStudy.Includes(path); }
         internal static FirmBatch Create(int run) { return JobsStudy.Create(run, Paths); }
         internal static string Credits(int twice)
         {
@@ -37,11 +37,11 @@ namespace CivicObserver
         }
 
         internal readonly List<Lot> Lots = new List<Lot>();
-        internal int Price, Capacity, Capex, PaidFee, FreeSold, LocalSold, Cogs2;
+        internal int Price, Capacity, Capex, PaidFee, FreeSold, LocalSold, Cogs2, LocalRevenue, FreeRevenue;
         internal bool Machine, Failed;
         internal int Yield { get { return Machine ? 16 : 8; } }
         internal int Stock2 { get { return Lots.Sum(l => l.UnitCost2 * l.Left); } }
-        internal int Margin2 { get { return 6 * LocalSold - Cogs2 - 2 * PaidFee; } }
+        internal int Margin2 { get { return 2 * LocalRevenue - Cogs2 - 2 * PaidFee; } }
         internal int ShiftCost { get { return Price + WarehouseBook.Wage; } }
 
         internal void Open(int term, string path, Processing old)
@@ -51,23 +51,23 @@ namespace CivicObserver
                 Lots.Add(new Lot(1, -1, 28, 0));
                 return;
             }
-            Price = path == "dear" || path == "shock" ? 32 : 8;
+            Price = path == "dear" || path == "shock" || WholesaleStudy.Stress(path) ? 32 : 8;
             Failed = old.Failed;
             Machine = old.Machine;
             foreach (var l in old.Lots)
                 if (l.Left > 0) Lots.Add(new Lot(l.Born, l.Home, l.Left, l.UnitCost2));
         }
 
-        internal void Sell(int quantity)
+        internal void Sell(int quantity, int unitPrice = 3)
         {
-            if (quantity < 0 || quantity > Lots.Sum(l => l.Left))
+            if (unitPrice <= 0 || quantity < 0 || quantity > Lots.Sum(l => l.Left))
                 throw new InvalidOperationException("Unbacked wholesale sale");
             foreach (var l in Lots)
             {
                 int sold = Math.Min(quantity, l.Left);
                 l.Sold += sold;
-                if (l.Home < 0) FreeSold += sold;
-                else LocalSold += sold;
+                if (l.Home < 0) { FreeSold += sold; FreeRevenue += sold * unitPrice; }
+                else { LocalSold += sold; LocalRevenue += sold * unitPrice; }
                 Cogs2 += sold * l.UnitCost2;
                 quantity -= sold;
                 if (quantity == 0) break;
@@ -85,7 +85,7 @@ namespace CivicObserver
         {
             return "You manage a food warehouse. Aim to earn operating profit and stay solvent. " +
                 "This term and " + (4 - TermNumber) + " more remain. Cash now " + Book.Till(Dock) +
-                ", stock " + Book.Stock(Dock) + ". No more free supply. Shops pay 3 per unit delivered. " +
+                ", stock " + Book.Stock(Dock) + ". No more free supply." + DockTerms() +
                 "Last term they bought " + previousTerm.History.Sum(d => d.Arrivals) +
                 ". Prior local operating result " + MarginsStudy.Credits(previousTerm.Mill.Margin2) +
                 ". Future orders uncertain. Pay 8 once if any shift runs, plus 16 in wages and " +
@@ -146,7 +146,8 @@ namespace CivicObserver
 
         private void CloseMill()
         {
-            Mill.Sell(History.Sum(d => d.Arrivals));
+            if (Trade != null) CheckContracts();
+            else Mill.Sell(History.Sum(d => d.Arrivals));
             int closing = Book.Till(Dock);
             if (TermNumber > 1 && !Mill.CanRestart(closing)) Mill.Failed = true;
             int supplier = previousTerm == null ? 0 : previousTerm.Book.Till(WarehouseBook.Supplier);
@@ -158,7 +159,7 @@ namespace CivicObserver
                 Book.Till(WarehouseBook.Supplier) != supplier + bill ||
                 closing != Plant.Opening + WholesaleSales - Plant.Payroll - bill ||
                 Mill.Cogs2 + Mill.Stock2 != priorCost2 + 2 * Plant.Hires * Mill.ShiftCost ||
-                2 * (closing - Plant.Opening + Mill.Capex - 3 * Mill.FreeSold) != Mill.Margin2 + priorCost2 - Mill.Stock2 ||
+                2 * (closing - Plant.Opening + Mill.Capex - Mill.FreeRevenue) != Mill.Margin2 + priorCost2 - Mill.Stock2 ||
                 Work.Workers.Count(w => w.Employer == "dock") != Plant.Hires ||
                 Work.Workers.Sum(w => w.Wage) != Work.Payroll + Plant.Payroll)
                 throw new InvalidOperationException("Warehouse cost or payment mismatch");

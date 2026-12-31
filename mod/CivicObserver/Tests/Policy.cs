@@ -5,6 +5,60 @@ using System.Threading;
 
 namespace CivicObserver
 {
+    internal static class WholesaleRunner
+    {
+        private static int Main(string[] args)
+        {
+            if (args.Length != 1) return 2;
+            var file = Path.Combine(args[0], "wholesale-probes.csv");
+            if (File.Exists(file)) return 3;
+            int code = PolicyRunner.Run(args, true, true, true, true, true, true);
+            if (code != 0) return code;
+            // Separate matched diagnostics after every market has closed.
+            using (var probes = new StreamWriter(new FileStream(file, FileMode.CreateNew)))
+            {
+                probes.WriteLine("variant,shop,cash,stock,sold,revenue,quote,counter,menu,pick,choice,ms,input,output");
+                foreach (string variant in new[] { "base", "rotate", "rename", "repeat" })
+                    for (int shop = 0; shop < 2; shop++)
+                        foreach (int cash in new[] { 48, 120 })
+                            foreach (int stock in new[] { 0, 3 })
+                                foreach (int price in new[] { 3, 5, 7 })
+                                    foreach (bool counter in new[] { false, true })
+                                    {
+                                        var q = FirmMarket.WholesaleBid(shop, cash, stock, 12, 72, price, counter,
+                                            variant == "rotate" ? 1 : 0, variant == "rename");
+                                        var answer = q.Ask();
+                                        if (answer == null || answer.Failure != null || answer.ElapsedMs < 0 ||
+                                            answer.ElapsedMs >= LocalModel.DeadlineMs ||
+                                            !LocalModel.Permitted(q.Question, answer.Selection))
+                                        {
+                                            Console.Error.WriteLine("Stopped at probe {0} {1} {2} {3} {4} {5}",
+                                                variant, shop, cash, stock, price, counter);
+                                            return 1;
+                                        }
+                                        string pick = answer.Selection;
+                                        string choice = pick == "take" ? "accept" : pick == "pass" ? "reject" :
+                                            pick == "revise" ? "counter" : pick;
+                                        probes.WriteLine(string.Join(",", new object[] { variant, shop, cash, stock, 12, 72,
+                                            price, counter ? 1 : 0, string.Join("/", q.Labels), pick, choice,
+                                            answer.ElapsedMs, answer.Input, answer.Output }));
+                                    }
+            }
+            Console.WriteLine("Completed 192 isolated price and presentation probes.");
+            return 0;
+        }
+
+        internal static void Write(string key, FirmMarket market, StreamWriter contracts)
+        {
+            for (int s = 0; s < 2; s++)
+            {
+                var c = market.Trade.Shops[s];
+                contracts.WriteLine(key + string.Join(",", new object[] { s == 0 ? "north" : "south",
+                    c.Quote, c.Bid, c.Answer, c.Rate, c.Requested, c.Delivered, c.Paid }));
+            }
+        }
+    }
+
     internal static class MarginsRunner
     {
         private static int Main(string[] args) { return PolicyRunner.Run(args, true, true, true, true, true); }
@@ -17,7 +71,8 @@ namespace CivicObserver
             flows.WriteLine(key + string.Join(",", new object[] { p.Opening, market.WholesaleSales, p.Outside,
                 m.Price, m.Capacity, p.Slots, p.Hires, p.Hires * WarehouseBook.Batch, p.Output, p.Payroll,
                 m.PaidFee, m.Machine ? 1 : 0, m.Capex, book.Till(WarehouseBook.Supplier), m.FreeSold, m.LocalSold,
-                m.Cogs2, m.Stock2, m.Margin2, m.Failed ? 1 : 0, book.Till(2) }));
+                m.Cogs2, m.Stock2, m.Margin2, m.Failed ? 1 : 0, book.Till(2) }) +
+                (market.Trade == null ? "" : "," + m.FreeRevenue + "," + m.LocalRevenue));
             foreach (var lot in m.Lots)
                 lots.WriteLine(key + string.Join(",", new object[] { lot.Born, lot.Home, lot.Units,
                     lot.UnitCost2, lot.Sold, lot.Left }));
@@ -77,9 +132,9 @@ namespace CivicObserver
     {
         private static int Main(string[] args) { return Run(args, false); }
 
-        internal static int Run(string[] args, bool binding, bool wealth = false, bool jobs = false, bool warehouse = false, bool margins = false)
+        internal static int Run(string[] args, bool binding, bool wealth = false, bool jobs = false, bool warehouse = false, bool margins = false, bool wholesale = false)
         {
-            string name = margins ? "margins" : warehouse ? "warehouse" : jobs ? "jobs" : wealth ? "wealth" : binding ? "election" : "policy";
+            string name = wholesale ? "wholesale" : margins ? "margins" : warehouse ? "warehouse" : jobs ? "jobs" : wealth ? "wealth" : binding ? "election" : "policy";
             string columns = binding ? "run,term,path," : "run,arm,";
             Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
             if (args.Length != 1 || !Directory.Exists(args[0])) return 2;
@@ -95,6 +150,9 @@ namespace CivicObserver
             if (warehouse && File.Exists(dock)) return 3;
             string batches = Path.Combine(args[0], name + "-lots.csv");
             if (margins && File.Exists(batches)) return 3;
+            string agreements = Path.Combine(args[0], name + "-contracts.csv");
+            if (wholesale && File.Exists(agreements)) return 3;
+            using (var contracts = wholesale ? new StreamWriter(new FileStream(agreements, FileMode.CreateNew)) : null)
             using (var lots = margins ? new StreamWriter(new FileStream(batches, FileMode.CreateNew)) : null)
             using (var flows = warehouse ? new StreamWriter(new FileStream(dock, FileMode.CreateNew)) : null)
             using (var workers = jobs ? new StreamWriter(new FileStream(staff, FileMode.CreateNew)) : null)
@@ -119,14 +177,16 @@ namespace CivicObserver
                 if (margins)
                 {
                     flows.WriteLine(columns + "opening,receipts,outside,price,capacity,slots,hires,inputs,output,payroll," +
-                        "fee,machine,capex,supplier,free_sold,local_sold,cogs2,stock2,margin2,failed,closing");
+                        "fee,machine,capex,supplier,free_sold,local_sold,cogs2,stock2,margin2,failed,closing" +
+                        (wholesale ? ",free_revenue,local_revenue" : ""));
+                    if (wholesale) contracts.WriteLine(columns + "shop,quote,bid,answer,rate,requested,delivered,paid");
                     lots.WriteLine(columns + "born,home,units,unit_cost2,sold,left");
                 }
                 else if (warehouse) flows.WriteLine(columns +
                     "opening,receipts,outside,slots,hires,inputs,output,payroll,supplier,dividends,d0,d1,d2,d3,closing");
                 for (int run = 1; run <= 6; ++run)
                 {
-                    var batch = margins ? MarginsStudy.Create(run) : warehouse ? WarehouseStudy.Create(run) : jobs ? JobsStudy.Create(run) : wealth ? WealthStudy.Create(run) : binding ? ElectionStudy.Create(run) : PolicyStudy.Create(run);
+                    var batch = wholesale ? WholesaleStudy.Create(run) : margins ? MarginsStudy.Create(run) : warehouse ? WarehouseStudy.Create(run) : jobs ? JobsStudy.Create(run) : wealth ? WealthStudy.Create(run) : binding ? ElectionStudy.Create(run) : PolicyStudy.Create(run);
                     while (!batch.Done)
                     {
                         var q = batch.Current;
@@ -146,6 +206,7 @@ namespace CivicObserver
                         string identity = run + "," + (binding ? m.TermNumber + "," : "") + path + ",";
                         string prefix = identity + m.Policy + ",";
                         if (m.Work != null) JobsRunner.Write(identity, m, workers, firms, talks);
+                        if (m.Trade != null) WholesaleRunner.Write(identity, m, contracts);
                         if (m.Mill != null) MarginsRunner.Write(identity, m, flows, lots);
                         else if (m.Plant != null) WarehouseRunner.Write(identity, m, flows);
                         foreach (var use in batch.Uses[i])
@@ -173,6 +234,7 @@ namespace CivicObserver
                     days.Flush();
                     calls.Flush();
                     polls.Flush();
+                    if (wholesale) contracts.Flush();
                     if (margins) lots.Flush();
                     if (warehouse) flows.Flush();
                     if (jobs) { workers.Flush(); firms.Flush(); talks.Flush(); }
