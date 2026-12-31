@@ -75,10 +75,15 @@ namespace CivicObserver
         private readonly int[] openingDebt, borrowed, repaid, writtenOff;
         private int batches;
         private bool paidOperatingFee;
+        private int bridgeBorrower = -1, bridgeCreditor = -1;
 
         internal int SellerCash { get; private set; }
         internal int Treasury { get; private set; }
         internal int Bank { get; private set; }
+        internal int BridgePrincipal { get; private set; }
+        internal int BridgeRepaid { get; private set; }
+        internal int BridgeLoss { get; private set; }
+        internal int BridgeDue { get { return BridgePrincipal == 0 ? 0 : BridgePrincipal + 1 - BridgeRepaid - BridgeLoss; } }
         internal int Inputs { get; private set; }
         internal int Available { get; private set; }
         internal int Reserved { get; private set; }
@@ -242,6 +247,42 @@ namespace CivicObserver
             till[buyer] -= amount;
             till[creditor] += amount;
             return Record(new Receipt(eventId, null, "Invoice", -1, 0, amount, 0, 0, creditor, buyer));
+        }
+
+        private bool BridgeParties(int borrower, int creditor)
+        {
+            return (borrower == 0 || borrower == 1) && creditor == 2 && creditor < till.Length;
+        }
+
+        // The bank pays the warehouse directly. Only the claim includes the fee.
+        internal bool FundBridge(string eventId, int borrower, int creditor, int principal)
+        {
+            if (!Fresh(eventId) || BridgePrincipal != 0 || !BridgeParties(borrower, creditor) ||
+                principal < 1 || principal > 48 || principal > Bank || principal > int.MaxValue - SellerCash) return false;
+            Bank -= principal;
+            till[creditor] += principal;
+            SellerCash += principal;
+            bridgeBorrower = borrower;
+            bridgeCreditor = creditor;
+            BridgePrincipal = principal;
+            return Record(new Receipt(eventId, null, "BridgeFund", -1, 0, principal, 0, 0, creditor, borrower));
+        }
+
+        // The caller closes the bridge before releasing any reserved funds.
+        // Both receipts identify the same parties. Recovery goes only to the bank.
+        internal bool ResolveBridge(string eventId, int borrower)
+        {
+            int due = BridgeDue;
+            if (!Fresh(eventId) || due == 0 || borrower != bridgeBorrower) return false;
+            int collected = Math.Min(till[borrower], due);
+            if (collected > int.MaxValue - Bank) return false;
+            till[borrower] -= collected;
+            SellerCash -= collected;
+            Bank += collected;
+            BridgeRepaid = collected;
+            BridgeLoss = due - collected;
+            return Record(new Receipt(eventId, null, "BridgeResolve", -1, 0, collected, 0, BridgeLoss,
+                bridgeCreditor, borrower));
         }
 
         // Each batch converts eight external inputs. Only finished rations enter food stocks.
@@ -510,6 +551,7 @@ namespace CivicObserver
             int[] tills = (int[])openingTill.Clone();
             int[] shelves = (int[])openingStock.Clone();
             int inputs = 0, batchCount = 0;
+            int borrower = -1, creditor = -1, principal = 0, due = 0, recovered = 0, loss = 0;
             bool fee = false;
             var hired = new bool[till.Length];
             int merchants = Total(openingTill, "openingTill");
@@ -562,6 +604,39 @@ namespace CivicObserver
                     (receipt.Kind != posted.Kind || receipt.EventId != posted.EventId ||
                      receipt.Buyer != posted.Buyer || receipt.Seller != posted.Seller ||
                      receipt.Credits != posted.Credits || receipt.Units != 0)) return false;
+                if (receipt.Kind == "BridgeFund" || receipt.Kind == "BridgeResolve")
+                {
+                    if (receipt.Kind != posted.Kind || receipt.EventId != posted.EventId || receipt.Home != -1 ||
+                        receipt.OrderId != null || receipt.Units != 0 || receipt.Loss != 0) return false;
+                    if (receipt.Kind == "BridgeFund")
+                    {
+                        borrower = receipt.Buyer;
+                        creditor = receipt.Seller;
+                        if (principal != 0 || !BridgeParties(borrower, creditor) || receipt.Shortfall != 0 ||
+                            receipt.Credits < 1 || receipt.Credits > 48 || receipt.Credits > bank ||
+                            receipt.Credits > int.MaxValue - merchants) return false;
+                        principal = receipt.Credits;
+                        due = principal + 1;
+                        bank -= principal;
+                        merchants += principal;
+                        tills[creditor] += principal;
+                        netCredits[creditor] += principal;
+                    }
+                    else
+                    {
+                        if (due == 0 || receipt.Buyer != borrower || receipt.Seller != creditor) return false;
+                        recovered = Math.Min(tills[borrower], due);
+                        loss = due - recovered;
+                        if (receipt.Credits != recovered || receipt.Shortfall != loss ||
+                            bank > int.MaxValue - recovered) return false;
+                        due = 0;
+                        bank += recovered;
+                        merchants -= recovered;
+                        tills[borrower] -= recovered;
+                        netCredits[borrower] -= recovered;
+                    }
+                    continue;
+                }
                 if (receipt.Kind == "Restock" || receipt.Kind == "Machine" || receipt.Kind == "Inputs" ||
                     receipt.Kind == "Batch" || receipt.Kind == "OperatingFee" || receipt.Kind == "Invoice")
                 {
@@ -725,6 +800,8 @@ namespace CivicObserver
                 sellerCash += till[seller];
             }
             return pending.Count == 0 && immediate.Count == 0 && treasury == Treasury && bank == Bank &&
+                borrower == bridgeBorrower && creditor == bridgeCreditor && principal == BridgePrincipal &&
+                due == BridgeDue && recovered == BridgeRepaid && loss == BridgeLoss &&
                 fee == paidOperatingFee && batchCount == batches && inputs == Inputs &&
                 available == Available && units == openingUnits + inputs && reserved == Reserved &&
                 transit == Transit && lost == Lost && eaten == Eaten && unmet == Unmet &&

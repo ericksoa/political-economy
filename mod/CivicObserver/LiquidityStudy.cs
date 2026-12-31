@@ -8,7 +8,7 @@ namespace CivicObserver
     {
         internal static readonly string[] Paths = { "thin", "due", "room", "bill", "thin2", "due2", "room2", "bill2" };
         internal const int Reserve = 4, Invoice = 16;
-        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0; }
+        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0 || CreditStudy.Includes(path); }
         internal static FirmBatch Create(int run) { return JobsStudy.Create(run, Paths); }
 
         internal static string Terms(int face)
@@ -81,12 +81,13 @@ namespace CivicObserver
     internal sealed partial class FirmMarket
     {
         internal InvoiceBook Invoices { get; private set; }
-        private int InvoiceCash { get { return Invoices == null ? 0 : Invoices.Paid; } }
+        private int InvoiceCash { get { return Invoices == null ? 0 : Invoices.Paid + Book.BridgePrincipal; } }
 
         private string BillNote(int shop)
         {
             if (shop != 0 || Invoices == null || TermNumber != 2) return "";
             if (Invoices.Face == 0) return " No storage bill.";
+            if (Bridge != null) return CreditNotice(shop);
             if (Invoices.Early > 0) return " Storage invoice paid.";
             if (Invoices.Loss > 0) return " In default. No further deliveries this term.";
             if (Invoices.Overdue > 0 && Invoices.Suspended)
@@ -127,11 +128,16 @@ namespace CivicObserver
             if (x == null) return;
             var north = Trade.Shops[0];
             int expected = x.Loss > 0 ? 7 : x.Overdue > 0 ? 1 : 0;
-            if (x.Paid + x.Loss != x.Face || x.Overdue != x.Late + x.Loss ||
+            if (Bridge != null)
+            {
+                CheckBridge();
+                if (Election.Path == "grace" || Book.BridgePrincipal > 0) expected = 0;
+            }
+            if (InvoiceCash + x.Loss != x.Face || x.Overdue != x.Late + x.Loss + Book.BridgePrincipal ||
                 x.Blocked != expected || x.Closing != Book.Till(0) ||
                 Book.Till(LiquidityStudy.Reserve) != x.Restricted ||
                 x.Available + x.Restricted != x.Carried + x.Released ||
-                x.Closing != x.Available - Work.Firms[0].Payroll - north.Paid - x.Paid + RevenueOf(0))
+                x.Closing != x.Available - Work.Firms[0].Payroll - north.Paid - NorthPayments + RevenueOf(0))
                 throw new InvalidOperationException("Storage debt or reserve mismatch");
             for (int i = 0; i < expected; i++)
                 if (History[i].Shops[0].Ordered != 0 || History[i+1].Shops[0].Received != 0)

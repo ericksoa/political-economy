@@ -92,6 +92,7 @@ namespace CivicObserver
             {
                 Invoices = new InvoiceBook();
                 Invoices.Allocate(tills, TermNumber, Election.Path);
+                if (CreditStudy.Includes(Election.Path)) Bridge = new BridgeBook();
             }
             Book = new FoodLedger(tills, goods, wallets, treasury, bank, due);
             if (!Book.Audit()) throw new InvalidOperationException("Invalid opening balances");

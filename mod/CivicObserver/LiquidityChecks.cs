@@ -5,7 +5,7 @@ namespace CivicObserver
 {
     internal static class LiquidityChecks
     {
-        private static string Pick(FirmRequest q, bool pay)
+        internal static string Pick(FirmRequest q, bool pay)
         {
             switch (q.Stage)
             {

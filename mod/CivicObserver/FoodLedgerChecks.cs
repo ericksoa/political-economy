@@ -12,7 +12,8 @@ namespace CivicObserver
                 f.Pantry(1), f.Journal.Count, f.Treasury, f.Taxed(0), f.Taxed(1), f.Aid(0), f.Aid(1),
                 f.Bank, f.Owed(0), f.Owed(1), f.Borrowed(0), f.Borrowed(1), f.Repaid(0), f.Repaid(1),
                 f.Wages(0), f.Wages(1), f.WrittenOff(0), f.WrittenOff(1), f.Till(0),
-                f.Inputs, f.Dividend(0), f.Dividend(1) };
+                f.Inputs, f.Dividend(0), f.Dividend(1), f.BridgePrincipal, f.BridgeDue,
+                f.BridgeRepaid, f.BridgeLoss };
         }
 
         private static void Reject(Action<bool, string> check, FoodLedger f, Func<bool> attempt, string reason)
@@ -460,6 +461,69 @@ namespace CivicObserver
             check(!f.Audit(copy) && f.Audit(), "shift between installments despite unchanged closing balances");
         }
 
+        private static void Bridge(Action<bool, string> check)
+        {
+            var tills = new[] { 4, 1, 0, 0, 6 };
+            var goods = new[] { 2, 2, 2, 0, 0 };
+            var f = new FoodLedger(tills, goods, new[] { 8, 6 }, 0, 16, new[] { 0, 0 });
+            check(f.BridgePrincipal == 0 && f.BridgeDue == 0 && f.BridgeRepaid == 0 &&
+                f.BridgeLoss == 0 && Balanced(f, 0), "opening books contain no bridge claim");
+            Reject(check, f, () => f.ResolveBridge("due", 0), "collect before funding");
+            Reject(check, f, () => f.FundBridge(null, 0, 2, 8), "missing bridge event");
+            Reject(check, f, () => f.FundBridge("loan", 4, 2, 8), "borrow against the reserve");
+            Reject(check, f, () => f.FundBridge("loan", 0, 0, 8), "bridge paid to the borrower");
+            Reject(check, f, () => f.FundBridge("loan", 0, 3, 8), "divert bridge to the supplier");
+            Reject(check, f, () => f.FundBridge("loan", 0, 2, 0), "empty bridge principal");
+            Reject(check, f, () => f.FundBridge("loan", 0, 2, 17), "partial bank funding");
+            check(f.FundBridge("loan", 0, 2, 8) && f.BridgePrincipal == 8 && f.BridgeDue == 9 &&
+                f.Bank == 8 && f.SellerCash == 19 && f.Till(0) == 4 && f.Till(2) == 8 &&
+                f.Stock(0) == 2 && f.Stock(2) == 2 && f.OrderCount == 0 && Balanced(f, 1),
+                "only principal goes directly from bank to warehouse, without a shipment");
+            Reject(check, f, () => f.FundBridge("second", 1, 2, 8), "second borrower in the same term");
+            Reject(check, f, () => f.ResolveBridge("loan", 0), "reuse disbursement event for collection");
+            Reject(check, f, () => f.ResolveBridge("due", 1), "collect from the wrong retailer");
+            check(f.Borrow("home", 1) && f.Bank == 0 && f.SponsoredSale("sale", "a", 0, 7, 0, 0) &&
+                f.ResolveBridge("due", 0) && f.Bank == 9 && f.SellerCash == 17 && f.Till(0) == 2 &&
+                f.Till(2) == 8 && f.BridgeRepaid == 9 && f.BridgeLoss == 0 && f.BridgeDue == 0 &&
+                f.Owed(1) == 9 && f.Owed(0) == 0 && Balanced(f, 4),
+                "a sale funds full collection without canceling a household's debt to the same bank");
+            Reject(check, f, () => f.ResolveBridge("again", 0), "double collection");
+            Reject(check, f, () => f.FundBridge("new", 0, 2, 8), "renew a settled bridge");
+
+            f = new FoodLedger(tills, goods, new[] { 8, 6 }, 0, 16, new[] { 0, 0 });
+            check(f.FundBridge("fund", 0, 2, 16) && f.ResolveBridge("end", 0) && f.Bank == 4 &&
+                f.Till(0) == 0 && f.Till(2) == 16 && f.Till(4) == 6 && f.BridgeRepaid == 4 &&
+                f.BridgeLoss == 13 && f.BridgeDue == 0 && Balanced(f, 2),
+                "write off the shortfall without touching restricted cash or warehouse receipts");
+            Reject(check, f, () => f.Borrow("home", 0), "lend a written-off bridge claim");
+            var copy = f.Journal.ToArray();
+            check(copy[0].Kind == "BridgeFund" && copy[0].Buyer == 0 && copy[0].Seller == 2 &&
+                copy[0].Credits == 16 && copy[1].Kind == "BridgeResolve" && copy[1].Credits == 4 &&
+                copy[1].Shortfall == 13 && copy.All(r => r.HouseholdPaid == 0 && r.Units == 0) && f.Audit(copy),
+                "separate receipts distinguish cash collection and claim cancellation");
+            copy[0] = new FoodLedger.Receipt("fund", null, "BridgeFund", -1, 0, 16, 0, 0, 2, 1);
+            check(!f.Audit(copy), "different borrower on otherwise identical disbursement");
+            copy[0] = f.Journal[0];
+            copy[1] = new FoodLedger.Receipt("end", null, "BridgeResolve", -1, 0, 4, 0, 12, 2, 0);
+            check(!f.Audit(copy) && f.Audit(), "altered loss with unchanged cash");
+
+            f = new FoodLedger(new[] { 0, 0, 0 }, new[] { 0, 0, 0 }, new[] { 0, 0 }, 0, 49, new[] { 0, 0 });
+            Reject(check, f, () => f.FundBridge("fund", 1, 2, 49), "exceed bridge cap despite bank cash");
+            check(f.FundBridge("fund", 1, 2, 48) && f.ResolveBridge("due", 1) && f.Bank == 1 &&
+                f.BridgeRepaid == 0 && f.BridgeLoss == 49 && f.BridgeDue == 0 && f.Audit(),
+                "zero recovery closes the maximum bridge without creating bank funds");
+            Reject(check, f, () => f.ResolveBridge("late", 1), "collect again after a total write-off");
+
+            f = new FoodLedger(new[] { int.MaxValue-1, 0, 0 }, new[] { 0, 0, 0 }, new[] { 0, 0 },
+                0, int.MaxValue, new[] { 0, 0 });
+            Reject(check, f, () => f.FundBridge("fund", 0, 2, 2), "aggregate merchant cash overflow");
+            check(f.FundBridge("fund", 0, 2, 1) && f.SellerCash == int.MaxValue && f.Audit(),
+                "minimum bridge fits the last credit of merchant capacity");
+            Reject(check, f, () => f.ResolveBridge("due", 0), "fee overflows bank");
+            check(f.Borrow("home", 0) && f.ResolveBridge("due", 0) && f.Bank == int.MaxValue-7 &&
+                f.BridgeRepaid == 2 && f.Audit(), "collection retries after bank capacity becomes available");
+        }
+
         private static void Maturity(Action<bool, string> check)
         {
             var f = new FoodLedger(new[] { 13 }, new[] { 6 }, new[] { 12, 0 }, 0, 16, new[] { 9, 9 });
@@ -509,6 +573,7 @@ namespace CivicObserver
             Warehouse(check);
             Processing(check);
             Invoices(check);
+            Bridge(check);
             Maturity(check);
             var f = new FoodLedger(10, 6, 22, 9);
             check(Balanced(f, 0) && f.Reserve("ra", "a", 0, 4, 5) && Balanced(f, 1) &&

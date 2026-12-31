@@ -134,9 +134,9 @@ namespace CivicObserver
 
         internal static int Run(string[] args, bool binding, bool wealth = false, bool jobs = false, bool warehouse = false, bool margins = false, bool wholesale = false, bool reliability = false,
             Action<int, FirmBatch> quality = null, Action<int, FirmBatch> refill = null,
-            Action<int, FirmBatch> liquidity = null)
+            Action<int, FirmBatch> liquidity = null, Action<int, FirmBatch> credit = null)
         {
-            string name = liquidity != null ? "liquidity" : refill != null ? "refill" : quality != null ? "quality" : reliability ? "reliability" : wholesale ? "wholesale" : margins ? "margins" : warehouse ? "warehouse" : jobs ? "jobs" : wealth ? "wealth" : binding ? "election" : "policy";
+            string name = credit != null ? "credit-market" : liquidity != null ? "liquidity" : refill != null ? "refill" : quality != null ? "quality" : reliability ? "reliability" : wholesale ? "wholesale" : margins ? "margins" : warehouse ? "warehouse" : jobs ? "jobs" : wealth ? "wealth" : binding ? "election" : "policy";
             string columns = binding ? "run,term,path," : "run,arm,";
             Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
             if (args.Length != 1 || !Directory.Exists(args[0])) return 2;
@@ -188,7 +188,7 @@ namespace CivicObserver
                     "opening,receipts,outside,slots,hires,inputs,output,payroll,supplier,dividends,d0,d1,d2,d3,closing");
                 for (int run = 1; run <= 6; ++run)
                 {
-                    var batch = liquidity != null ? LiquidityStudy.Create(run) : refill != null ? RefillStudy.Create(run) : quality != null ? QualityStudy.Create(run) : reliability ? ReliabilityStudy.Create(run) : wholesale ? WholesaleStudy.Create(run) : margins ? MarginsStudy.Create(run) : warehouse ? WarehouseStudy.Create(run) : jobs ? JobsStudy.Create(run) : wealth ? WealthStudy.Create(run) : binding ? ElectionStudy.Create(run) : PolicyStudy.Create(run);
+                    var batch = credit != null ? CreditStudy.Create(run) : liquidity != null ? LiquidityStudy.Create(run) : refill != null ? RefillStudy.Create(run) : quality != null ? QualityStudy.Create(run) : reliability ? ReliabilityStudy.Create(run) : wholesale ? WholesaleStudy.Create(run) : margins ? MarginsStudy.Create(run) : warehouse ? WarehouseStudy.Create(run) : jobs ? JobsStudy.Create(run) : wealth ? WealthStudy.Create(run) : binding ? ElectionStudy.Create(run) : PolicyStudy.Create(run);
                     while (!batch.Done)
                     {
                         var q = batch.Current;
@@ -236,6 +236,7 @@ namespace CivicObserver
                     if (quality != null) quality(run, batch);
                     if (refill != null) refill(run, batch);
                     if (liquidity != null) liquidity(run, batch);
+                    if (credit != null) credit(run, batch);
                     days.Flush();
                     calls.Flush();
                     polls.Flush();

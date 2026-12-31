@@ -386,7 +386,8 @@ namespace CivicObserver
                 bool quality = panel.StartQuality;
                 bool refill = panel.StartRefill;
                 bool liquidity = panel.StartLiquidity;
-                panel.StartLearning = panel.StartPolicy = panel.StartElection = panel.StartWealth = panel.StartJobs = panel.StartWarehouse = panel.StartMargins = panel.StartWholesale = panel.StartReliability = panel.StartQuality = panel.StartRefill = panel.StartLiquidity = false;
+                bool credit = panel.StartCredit;
+                panel.StartLearning = panel.StartPolicy = panel.StartElection = panel.StartWealth = panel.StartJobs = panel.StartWarehouse = panel.StartMargins = panel.StartWholesale = panel.StartReliability = panel.StartQuality = panel.StartRefill = panel.StartLiquidity = panel.StartCredit = false;
                 if (panel.Firms == null && panel.Recovery == null && audit == null && society == null &&
                     watch.Pinned && panel.RequestFrame == frame && simulation.selectedSpeed == 0 &&
                     purchases.Lab.Manual && purchases.Lab.Buttons && !purchases.Lab.Holding &&
@@ -394,7 +395,7 @@ namespace CivicObserver
                     LabChoice.ManualLab(World))
                 {
                     Inference.Current = new SessionTiming();
-                    panel.Firms = liquidity ? LiquidityStudy.Create(1) : refill ? RefillStudy.Create(1) : quality ? QualityStudy.Create(1) : reliability ? ReliabilityStudy.Create(1) : wholesale ? WholesaleStudy.Create(1) : margins ? MarginsStudy.Create(1) : warehouse ? WarehouseStudy.Create(1) : jobs ? JobsStudy.Create(1) : wealth ? WealthStudy.Create(1) : election ? ElectionStudy.Create(1) : policy ? PolicyStudy.Create(1) :
+                    panel.Firms = credit ? CreditStudy.Create(1) : liquidity ? LiquidityStudy.Create(1) : refill ? RefillStudy.Create(1) : quality ? QualityStudy.Create(1) : reliability ? ReliabilityStudy.Create(1) : wholesale ? WholesaleStudy.Create(1) : margins ? MarginsStudy.Create(1) : warehouse ? WarehouseStudy.Create(1) : jobs ? JobsStudy.Create(1) : wealth ? WealthStudy.Create(1) : election ? ElectionStudy.Create(1) : policy ? PolicyStudy.Create(1) :
                         learning ? LearningStudy.Create(1) : new FirmBatch();
                 }
             }

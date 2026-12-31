@@ -68,6 +68,7 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
     units = 32 * periods if dock is None else dock.units
     supplier = 0 if dock is None else dock.supplier
     reserve = getattr(dock, "reserve", 0)
+    bank_change = 0
     for day in range(1, 9):
         cap = 1 if term == 2 and day in (4, 5) else 4
         if day == 1 and not carry:
@@ -146,7 +147,14 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
                 borrowed[h], debt[h] = 8, 9
                 sell(h, loan[h])
 
-        if hasattr(dock, "collect_invoice"):
+        if hasattr(dock, "settle_bridge"):
+            # The bank pays the warehouse directly, after household loans.
+            collected, advance, repaid = dock.settle_bridge(day, cash[0], bank, ask)
+            cash[0] -= collected + repaid
+            wholesale += collected + advance
+            bank += repaid - advance
+            bank_change += repaid - advance
+        elif hasattr(dock, "collect_invoice"):
             collected = dock.collect_invoice(day, cash[0])
             cash[0] -= collected
             wholesale += collected
@@ -184,7 +192,7 @@ def simulate(run, term, path, policy, ask, memory, start, *, jobs=None, dock=Non
         require(warehouse + sum(stock) + start.eaten + sum(meals) == units and
                 treasury + bank + wholesale + supplier + reserve + sum(cash) + sum(wallet) == total and
                 treasury + sum(aid) == start.treasury + sum(tax) and
-                bank + 8 * debt.count(9) == start.bank and
+                bank + 8 * debt.count(9) == start.bank + bank_change and
                 min([treasury, bank, warehouse] + stock + wallet + cash) >= 0 and
                 all(wallet[h] + paid[h] + tax[h] == start.wallet[h] + 8 * bool(debt[h]) for h in HOMES),
                 f"run {run} term {term} {path} day {day}: conservation failed")

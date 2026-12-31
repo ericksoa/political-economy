@@ -296,7 +296,12 @@ namespace CivicObserver
                     Post(Book.Eat("meal." + t + "." + h, h, 1));
                     missed[h] += 1 - buyer.Ate;
                 }
-                if (Invoices != null) Invoices.Collect(Book, t);
+                if (Bridge != null)
+                {
+                    foreach (var q in Bridge.Close(Invoices, Book, TermNumber, Election.Path, t, rotation, WholesaleRate(0)))
+                        yield return q;
+                }
+                else if (Invoices != null) Invoices.Collect(Book, t);
                 for (int i = 0; i < 2; ++i)
                 {
                     var shop = day.Shops[i];
@@ -320,7 +325,7 @@ namespace CivicObserver
                     string state = Trading(day, i) + ProgramTerms + Recall(i) +
                         (Work == null ? "" : " Intake limit " + Work.Firms[i].Capacity + " per day.") + " Your demand forecast is " + shop.Forecast +
                         " for tomorrow. Each incoming ration costs " + rate + " credits. Unsold stock carries over but has no final value. " +
-                        "Maximize profit. You compete for deliveries. Only delivered units are paid for.";
+                        "Maximize profit. You compete for deliveries. Only delivered units are paid for." + CreditNotice(i);
                     string standard = "orders " + Math.Min(2, max) + " for tomorrow";
                     var order = max > 2 ?
                         new FirmRequest(t, "order", i, rotation, Query.Restock, state, "orders nothing", standard,
