@@ -49,7 +49,8 @@ namespace CivicObserver
             Shop, Poll, Elect, Allocate, Offer, Report, Post, Join, Match, Choose,
             LongOnly, ShortOnly, Compare, OriginalChoice, Bargain, Respond, Final, Forecast, Invest,
             Recovery, FastOnly, SaverOnly, RecoveryReverse, FastReverse, SaverReverse,
-            FirmPrice, Demand, Restock, SmallRestock, BothStores, NorthOnly, SouthOnly, SwappedStores, FoodVote
+            FirmPrice, Demand, Restock, SmallRestock, BothStores, NorthOnly, SouthOnly, SwappedStores, FoodVote,
+            Headcount, OneJob, PayThree, PayTwo, WageReply, WageResponse, WageFinal
         }
 
         internal static string[] Options(Question q)
@@ -81,6 +82,13 @@ namespace CivicObserver
                 case Question.RecoveryReverse: return new[] { "wait", "saver", "fast" };
                 case Question.FastReverse: return new[] { "wait", "fast" };
                 case Question.SaverReverse: return new[] { "wait", "saver" };
+                case Question.Headcount: return new[] { "zero", "one", "two" };
+                case Question.OneJob: return new[] { "zero", "one" };
+                case Question.PayThree: return new[] { "low", "standard", "high" };
+                case Question.PayTwo: return new[] { "low", "standard" };
+                case Question.WageReply: return new[] { "accept", "counter", "leave" };
+                case Question.WageResponse: return new[] { "match", "stand" };
+                case Question.WageFinal: return new[] { "accept", "leave" };
                 case Question.FoodVote: return new[] { "none", "target", "universal" };
                 case Question.FirmPrice: return new[] { "four", "six", "eight" };
                 case Question.Demand: return new[] { "one", "two", "three" };

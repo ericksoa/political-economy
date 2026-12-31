@@ -411,6 +411,7 @@ internal static class Checks
         PolicyChecks.Run(Check);
         ElectionChecks.Run(Check);
         WealthChecks.Run(Check);
+        JobsChecks.Run(Check);
         FirmBatchChecks.Run(Check);
         TransferChecks.Run(Check);
         LaborBookChecks.Run(Check);

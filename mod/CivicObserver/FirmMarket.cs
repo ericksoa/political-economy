@@ -92,6 +92,7 @@ namespace CivicObserver
                 day.Shops[i].Opening = Book.Stock(i);
                 target[i] = last != null ? last.Shops[i].Ordered : day.Cap == 0 ? 0 :
                     Math.Min(Book.Till(i) / Cost, Math.Max(0, 2 - Book.Stock(i)));
+                if (Work != null) target[i] = Math.Min(target[i], Work.Firms[i].Capacity);
             }
             int next = day.Day % 2;
             for (int slot = 0; slot < day.Cap; ++slot)
@@ -121,6 +122,8 @@ namespace CivicObserver
                     "You ordered " + own.Ordered +
                     " and received " + day.Shops[i].Received + " today. No visibility into the rival's new price.";
             }
+            if (Work != null) state += " Daily intake limit " + Work.Firms[i].Capacity +
+                ". Wages already paid " + Work.Firms[i].Payroll + ".";
             return new FirmRequest(day.Day, "price", i, rotation, Query.FirmPrice, state + ProgramTerms + Recall(i),
                 "posts 4 credits per ration", "posts 6 credits per ration", "posts 8 credits per ration");
         }
@@ -145,7 +148,12 @@ namespace CivicObserver
                 "A ration from either store covers today's meal. Budget for later days.";
             if (Fiscal) state += " Policy " + Policy + ". Tax already paid " + Book.Taxed(home) +
                 ". Your food discount is " + Discount(home) + " per ration.";
-            if (credit)
+            if (Work != null)
+                state += " Earned " + Book.Wages(home) + " this term. No guaranteed future pay.";
+            if (credit && Work != null)
+                state += " Choosing a store borrows 8 and buys the meal. You owe 9 at the next opening. " +
+                    "If you cannot repay, the bank takes available cash, writes off the rest and blocks borrowing then.";
+            else if (credit)
                 state += " Your cash cannot cover a meal. Choosing a store borrows 8 now, buys one ration " +
                     "and obliges you to repay 9 from next term's income. Waiting avoids the loan.";
             else if (Book.Owed(home) > 0)
@@ -208,6 +216,8 @@ namespace CivicObserver
             {
                 if (Election == null)
                     foreach (var ballot in PollBefore()) yield return ballot;
+                if (Work != null)
+                    foreach (var decision in Hiring()) yield return decision;
                 if (Persistent) SettleLoans();
                 Fund();
             }
@@ -216,6 +226,7 @@ namespace CivicObserver
             {
                 var day = new FirmDay { Day = t, Cap = t == 1 ? (Persistent && TermNumber > 1 ? 4 : 0) : Shock && (t == 4 || t == 5) ? 1 : 4 };
                 Receive(day, last);
+                if (Work != null) AllocateTickets(t);
                 for (int i = 0; i < (Policy == "joint" ? 1 : 2); ++i)
                 {
                     var price = Policy == "joint" ? JointPrice(day, last) :
@@ -276,7 +287,8 @@ namespace CivicObserver
                     shop.Forecast = forecast.Pick == "one" ? 1 : forecast.Pick == "two" ? 2 : 3;
                     int max = Math.Min(4, Math.Min(shop.Cash / Cost, 6 - shop.Stock));
                     if (max == 0) continue;
-                    string state = Trading(day, i) + ProgramTerms + Recall(i) + " Your demand forecast is " + shop.Forecast +
+                    string state = Trading(day, i) + ProgramTerms + Recall(i) +
+                        (Work == null ? "" : " Intake limit " + Work.Firms[i].Capacity + " per day.") + " Your demand forecast is " + shop.Forecast +
                         " for tomorrow. Each incoming ration costs 3 credits. Unsold stock carries over but has no final value. " +
                         "Maximize profit. You compete for deliveries. Only delivered units are paid for.";
                     string standard = "orders " + Math.Min(2, max) + " for tomorrow";

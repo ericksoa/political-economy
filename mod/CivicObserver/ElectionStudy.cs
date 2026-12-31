@@ -47,7 +47,7 @@ namespace CivicObserver
         internal readonly string Path, Source;
         internal readonly string[] Votes;
         internal string Incumbent = "-";
-        internal bool Elected { get { return Path == "receipt" || Path == "info" || Path == "reset" || Path == "save" || Path == "credit"; } }
+        internal bool Elected { get { return Path == "receipt" || Path == "info" || Path == "reset" || Path == "save" || Path == "credit" || JobsStudy.Includes(Path); } }
         internal bool Tied { get { return Elected && Votes.All(v => v != null) &&
             Votes.Distinct().Count() == 2 && Votes.Count(v => v == Votes[0]) == 2; } }
 
@@ -76,6 +76,7 @@ namespace CivicObserver
         {
             Wealth = wealth;
             Election = election;
+            if (JobsStudy.Includes(election.Path)) Work = new JobsBook();
             previousTerm = previous;
         }
 

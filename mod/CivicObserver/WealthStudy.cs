@@ -36,7 +36,7 @@ namespace CivicObserver
         private int Carried { get { return Persistent ? TermNumber - 1 : 0; } }
         private int PriorMeals { get { return Carried > 0 ? previousTerm.PriorMeals + previousTerm.Book.Eaten : 0; } }
         private int ExpectedStock { get { return 32 + 32 * Carried - PriorMeals; } }
-        private int ExpectedCash { get { return 200 + (Wealth ? 32 : 0) + 176 * Carried; } }
+        private int ExpectedCash { get { return Work != null ? 376 : 200 + (Wealth ? 32 : 0) + 176 * Carried; } }
 
         // Money and claims are different. Net financial wealth deducts the
         // full contractual payoff, including the fee on a newly drawn loan.
@@ -48,7 +48,8 @@ namespace CivicObserver
             if (History.Count != 0 || Book.Journal.Count != 0)
                 throw new InvalidOperationException("Term already opened");
             int[] tills = { 12, 12, 0 }, goods = { 2, 2, 28 };
-            var wallets = (int[])endowments.Clone();
+            var wallets = (int[])(Work == null ? endowments : savings).Clone();
+            if (Work != null) tills[0] = tills[1] = 144;
             var due = new int[4];
             int treasury = 0, bank = 32;
             if (Carried > 0)
@@ -62,7 +63,7 @@ namespace CivicObserver
                 bank = old.Bank;
                 for (int home = 0; home < 4; home++)
                 {
-                    wallets[home] += old.Cash(home);
+                    wallets[home] = old.Cash(home) + (Work == null ? endowments[home] : 0);
                     due[home] = old.Owed(home);
                 }
                 for (int shop = 0; shop <= Dock; shop++)
@@ -81,7 +82,8 @@ namespace CivicObserver
         private void SettleLoans()
         {
             for (int h = 0; h < 4; h++)
-                if (Book.Owed(h) != 0) Post(Book.Repay("repay." + h, h));
+                if (Book.Owed(h) != 0) Post(Work == null ? Book.Repay("repay." + h, h) :
+                    Book.ResolveDebt("repay." + h, h));
         }
 
         // Ordinary cash purchases have priority. Offer a single loan only
@@ -93,7 +95,7 @@ namespace CivicObserver
                 int h = (day.Day - 1 + priorityOffset + k) % 4;
                 var home = day.Homes[h];
                 if ((home.First != "budget" && home.Retry != "budget") || home.Seller != "none" ||
-                    Book.Owed(h) != 0 || Book.Bank < FoodLedger.LoanPrincipal) continue;
+                    Book.Owed(h) != 0 || Book.WrittenOff(h) > 0 || Book.Bank < FoodLedger.LoanPrincipal) continue;
                 var ask = Shop(day, h, false, true);
                 if (ask == null) continue;
                 yield return ask;

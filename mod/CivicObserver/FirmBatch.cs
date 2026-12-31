@@ -54,7 +54,8 @@ namespace CivicObserver
                         // Fixed controls may share an elected term's exact market
                         // decisions. A new term always starts a fresh decision cache.
                         if (Markets[Arm].Cycle != Markets[Arm - 1].Cycle ||
-                            Markets[Arm].TermNumber != Markets[Arm - 1].TermNumber) known.Clear();
+                            Markets[Arm].TermNumber != Markets[Arm - 1].TermNumber ||
+                            (Markets[Arm].Work != null && Markets[Arm].TermNumber > 1)) known.Clear();
                         cursor = Markets[Arm].Run().GetEnumerator();
                     }
                     continue;

@@ -38,12 +38,14 @@ def opening(term, path, last):
                    warehouse=last.warehouse + 32)
 
 
-def simulate(run, term, path, policy, ask, memory, start):
+def simulate(run, term, path, policy, ask, memory, start, *, jobs=None):
     """Reconstruct one eight-day market. No CSV balances enter this calculation."""
     carry = term > 1 and path != "reset"
-    credit = path in ("credit",) + BALLOT
+    credit = jobs is not None or path in ("credit",) + BALLOT
     tax = LEVY if policy in ("target", "universal") else ZERO
-    discount = {"target": (4, 0, 0, 0), "universal": (1,) * 4}.get(policy, ZERO)
+    if jobs is not None:
+        tax = jobs.tax
+    rate = {"target": (4, 0, 0, 0), "universal": (1,) * 4}.get(policy, ZERO)
     wallet = [start.wallet[h] - tax[h] for h in HOMES]
     stock, cash, debt = list(start.stock), list(start.cash), list(start.debt)
     warehouse, wholesale = start.warehouse, start.wholesale
@@ -55,14 +57,15 @@ def simulate(run, term, path, policy, ask, memory, start):
     # order, forecast or experience from the last term enters management.
     order = [min(max(0, 2 - stock[s]), cash[s] // 3) if carry else 0 for s in range(2)]
     periods = term if carry else 1
-    total = (232 if term else 200) + 176 * (periods - 1)
+    total = 376 if jobs is not None else (232 if term else 200) + 176 * (periods - 1)
     for day in range(1, 9):
         cap = 1 if term == 2 and day in (4, 5) else 4
         if day == 1 and not carry:
             cap = 0
         before = stock.copy()
         priority = (day % 2, 1 - day % 2)
-        queue = [s for i in range(max(order)) for s in priority if order[s] > i]
+        queue = [s for i in range(max(order)) for s in priority if order[s] > i
+                 and (jobs is None or i < jobs.capacity[s])]
         delivered = queue[:min(cap, warehouse)]
         arrived = [delivered.count(s) for s in range(2)]
         warehouse -= len(delivered)
@@ -96,11 +99,19 @@ def simulate(run, term, path, policy, ask, memory, start):
 
         # First choices see the same shelf. Rationed buyers get the next
         # chance in checkout order, before any offer of credit.
+        offset = day - 1 + (2 if run == 4 else 0)
+        buyers = [(offset + i) % 4 for i in HOMES]
+        discount = rate
+        if jobs is not None:
+            # Reserve before anyone shops. Only sell() debits public cash.
+            remaining, discount = treasury, [0] * 4
+            for h in buyers:
+                if remaining >= rate[h]:
+                    remaining -= rate[h]
+                    discount[h] = rate[h]
         first = [shop(h, "shop") for h in HOMES]
         retry, seller = ["-"] * 4, ["none"] * 4
         loan, borrowed = ["-"] * 4, [0] * 4
-        offset = day - 1 + (2 if run == 4 else 0)
-        buyers = [(offset + i) % 4 for i in HOMES]
         losers = []
         for h in buyers:
             if first[h] in SHOPS:
@@ -113,7 +124,8 @@ def simulate(run, term, path, policy, ask, memory, start):
             if retry[h] in SHOPS:
                 sell(h, retry[h])
         for h in buyers:
-            if not credit or debt[h] or bank < 8 or not any(stock) or "budget" not in (first[h], retry[h]):
+            if (not credit or debt[h] or bank < 8 or not any(stock) or
+                    "budget" not in (first[h], retry[h]) or (jobs is not None and jobs.loss[h])):
                 continue
             # Every admissible price is at most the advance. A refusal
             # creates neither cash nor debt. Accepting must settle a sale.

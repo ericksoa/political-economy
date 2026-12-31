@@ -10,7 +10,8 @@ namespace CivicObserver
             return new[] { f.SellerCash, f.Available, f.Reserved, f.Transit, f.Escrow, f.Lost,
                 f.Eaten, f.Unmet, f.Refunded, f.OrderCount, f.Cash(0), f.Pantry(0), f.Cash(1),
                 f.Pantry(1), f.Journal.Count, f.Treasury, f.Taxed(0), f.Taxed(1), f.Aid(0), f.Aid(1),
-                f.Bank, f.Owed(0), f.Owed(1), f.Borrowed(0), f.Borrowed(1), f.Repaid(0), f.Repaid(1) };
+                f.Bank, f.Owed(0), f.Owed(1), f.Borrowed(0), f.Borrowed(1), f.Repaid(0), f.Repaid(1),
+                f.Wages(0), f.Wages(1), f.WrittenOff(0), f.WrittenOff(1), f.Till(0) };
         }
 
         private static void Reject(Action<bool, string> check, FoodLedger f, Func<bool> attempt, string reason)
@@ -287,12 +288,101 @@ namespace CivicObserver
             Reject(check, f, () => f.Levy("extra", 0, 1), "cumulative tax overflow after borrowing");
         }
 
+        private static void PayrollAndInvestment(Action<bool, string> check)
+        {
+            var f = new FoodLedger(new[] { 10, 0 }, new[] { 6, 0 }, 22, 9);
+            Reject(check, f, () => f.PayWage(null, 0, 1, 3), "missing wage event");
+            Reject(check, f, () => f.PayWage("w", -1, 1, 3), "unknown employer");
+            Reject(check, f, () => f.PayWage("w", 0, 2, 3), "unknown worker household");
+            Reject(check, f, () => f.PayWage("w", 0, 1, 0), "zero wage");
+            Reject(check, f, () => f.PayWage("w", 1, 1, 3), "wage from another employer's till");
+            check(f.PayWage("w", 0, 1, 3) && f.Till(0) == 7 && f.Cash(1) == 12 && f.Wages(1) == 3 &&
+                f.Wages(0) == 0 && Balanced(f, 1), "wage transfers cash to one household");
+            var wage = f.Journal[0];
+            check(wage.Kind == "Wage" && wage.Home == 1 && wage.Seller == 0 && wage.Buyer == -1 &&
+                wage.Credits == 3 && wage.HouseholdPaid == 0 && wage.Units == 0, "wage identifies payer and recipient");
+            Reject(check, f, () => f.PayWage("w", 0, 1, 3), "replay wage");
+            Reject(check, f, () => f.BuyMachine("w", 0, 1, 3), "reuse wage event for investment");
+            Reject(check, f, () => f.BuyMachine("m", 0, 0, 3), "buy from self");
+            Reject(check, f, () => f.BuyMachine("m", 0, 2, 3), "missing vendor");
+            Reject(check, f, () => f.BuyMachine("m", 0, 1, -1), "negative purchase price");
+            Reject(check, f, () => f.BuyMachine("m", 0, 1, 8), "reuse payroll funds");
+            check(f.BuyMachine("m", 0, 1, 3) && f.Till(0) == 4 && f.Till(1) == 3 && f.SellerCash == 7 &&
+                f.OrderCount == 0 && f.Stock(0) == 6 && f.Stock(1) == 0 && Balanced(f, 2),
+                "investment transfers credits between tills without moving food");
+            var machine = f.Journal[1];
+            check(machine.Kind == "Machine" && machine.Home == -1 && machine.Seller == 1 && machine.Buyer == 0 &&
+                machine.Credits == 3 && machine.HouseholdPaid == 0 && machine.Units == 0, "vendor receives machine payment");
+            Reject(check, f, () => f.BuyMachine("m", 0, 1, 3), "replay purchase");
+            Reject(check, f, () => f.PayWage("v", 0, 1, 5), "reuse investment funds for payroll");
+            check(f.PayWage("v", 1, 1, 3) && f.Wages(1) == 6 && f.Cash(1) == 15 && Balanced(f, 3),
+                "vendor can pay wages from investment proceeds");
+            Reject(check, f, () => f.BuyMachine("next", 0, 1, 5), "spend future sale proceeds");
+            check(f.SponsoredSale("sale", "a", 1, 5, 0, 0) && f.BuyMachine("next", 0, 1, 5) &&
+                f.Till(0) == 4 && f.Till(1) == 5 && f.Cash(1) == 10 && Balanced(f, 5),
+                "sale funded by wages permits a new purchase");
+
+            f = new FoodLedger(new[] { int.MaxValue, 0 }, new[] { 1, 0 }, 0, int.MaxValue);
+            Reject(check, f, () => f.PayWage("w", 0, 1, 1), "wage overflows wallet");
+            check(f.BuyMachine("m", 0, 1, int.MaxValue) && f.PayWage("w", 1, 0, int.MaxValue) &&
+                f.SponsoredSale("sale", "a", 0, 1, 0, 0) && f.Wages(0) == int.MaxValue && f.Audit(),
+                "full till can fund investment and payroll up to the integer limit");
+            Reject(check, f, () => f.PayWage("again", 0, 0, 1), "cumulative wage overflow with wallet room");
+
+            f = new FoodLedger(new[] { 0 }, new[] { 2 }, new[] { 0, 0 }, int.MaxValue, 0, new[] { 0, 0 });
+            check(f.SponsoredSale("sale", "a", 0, int.MaxValue, 0, int.MaxValue) &&
+                f.PayWage("w", 0, 1, 1) && f.Levy("tax", 1, 1) && f.Audit(),
+                "payroll frees till capacity and funds a new subsidy");
+            Reject(check, f, () => f.SponsoredSale("more", "b", 0, 1, 0, 1), "cumulative aid overflow after payroll");
+        }
+
+        private static void Maturity(Action<bool, string> check)
+        {
+            var f = new FoodLedger(new[] { 13 }, new[] { 6 }, new[] { 12, 0 }, 0, 16, new[] { 9, 9 });
+            check(f.Reserve("hold", "a", 0, 1, 8) && Balanced(f, 1), "escrow leaves only four credits collectible");
+            Reject(check, f, () => f.ResolveDebt("hold", 0), "reuse reservation for recovery");
+            Reject(check, f, () => f.Repay("partial", 0), "voluntary repayment still requires full cash");
+            check(f.ResolveDebt("partial", 0) && f.Cash(0) == 0 && f.Repaid(0) == 4 && f.WrittenOff(0) == 5 &&
+                f.Bank == 20 && f.Owed(0) == 0 && f.Escrow == 8 && Balanced(f, 2), "recover free cash and cancel the residual claim");
+            var partial = f.Journal[1];
+            check(partial.Kind == "Default" && partial.Home == 0 && partial.Seller == -1 && partial.Buyer == -1 &&
+                partial.Credits == 4 && partial.HouseholdPaid == 4 && partial.Shortfall == 5 &&
+                partial.Loss == 0 && f.Unmet == 0, "write-off is separate from cash recovery and food loss");
+            Reject(check, f, () => f.ResolveDebt("partial", 1), "reuse recovery for another home");
+            Reject(check, f, () => f.ResolveDebt("again", 0), "recover the residual twice");
+            Reject(check, f, () => f.Borrow("loan", 0), "renew after partial default");
+            check(f.ResolveDebt("zero", 1) && f.Bank == 20 && f.Repaid(1) == 0 && f.WrittenOff(1) == 9 &&
+                f.Owed(1) == 0 && f.Journal[2].Kind == "Default" && f.Journal[2].Credits == 0 &&
+                f.Journal[2].Shortfall == 9 && Balanced(f, 3), "zero recovery closes the claim without creating cash");
+            check(f.Fail("fail", "a", 0) && f.Refund("refund", "a") && f.PayWage("late", 0, 1, 9) &&
+                f.Cash(0) == 8 && f.Cash(1) == 9 && Balanced(f, 6), "later refunds and wages stay with households");
+            Reject(check, f, () => f.ResolveDebt("again", 1), "collect zero recovery again after wages");
+            Reject(check, f, () => f.Repay("pay", 1), "repay a canceled claim");
+            Reject(check, f, () => f.Borrow("loan", 1), "renew after total default");
+
+            f = new FoodLedger(new[] { 13 }, new[] { 6 }, new[] { 12, 0 }, 0, 16, new[] { 9, 0 });
+            Reject(check, f, () => f.ResolveDebt("full", 1), "no inherited claim");
+            check(f.ResolveDebt("full", 0) && f.Repaid(0) == 9 && f.WrittenOff(0) == 0 && f.Owed(0) == 0 &&
+                f.Cash(0) == 3 && f.Bank == 25 && f.Journal[0].Kind == "Repay" && Balanced(f, 1),
+                "full recovery leaves surplus cash and records an ordinary repayment");
+            check(f.Borrow("renew", 0) && f.Borrow("new", 1) && Balanced(f, 3), "only full recovery permits renewal");
+            Reject(check, f, () => f.ResolveDebt("early", 0), "resolve renewed loan this term");
+            Reject(check, f, () => f.ResolveDebt("early", 1), "resolve first loan this term");
+
+            f = new FoodLedger(new[] { 0 }, new[] { 0 }, new[] { 5, 0 }, 0, int.MaxValue - 1, new[] { 9, 0 });
+            Reject(check, f, () => f.ResolveDebt("due", 0), "bank cannot accept the entire recovery");
+            check(f.Borrow("loan", 1) && f.ResolveDebt("due", 0) && f.Bank == int.MaxValue - 4 &&
+                f.Repaid(0) == 5 && f.WrittenOff(0) == 4 && f.Audit(), "retry after bank capacity is available");
+        }
+
         internal static void Run(Action<bool, string> check)
         {
             Competition(check);
             Wholesale(check);
             PublicPayments(check);
             Credit(check);
+            PayrollAndInvestment(check);
+            Maturity(check);
             var f = new FoodLedger(10, 6, 22, 9);
             check(Balanced(f, 0) && f.Reserve("ra", "a", 0, 4, 5) && Balanced(f, 1) &&
                 f.Available == 2 && f.Reserved == 4 && f.Cash(0) == 2 && f.Cash(1) == 9 &&

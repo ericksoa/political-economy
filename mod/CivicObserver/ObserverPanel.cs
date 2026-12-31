@@ -675,16 +675,18 @@ namespace CivicObserver
             Section(540, "ACCESS EXPERIMENT   /   DISPOSABLE LAB ONLY");
             GUI.Label(new Rect(16, 575, 398, 35), "Shopping experiments", title);
             GUI.Label(new Rect(16, 615, 398, 146),
-                "Local AI uses fictional accounts. Wealth carries balances across elections. Food aid polls are advisory.\n\n" +
+                "Local AI uses fictional accounts. Jobs replaces fixed income with shop wages. Food aid polls are advisory.\n\n" +
                 "Unchanged watches a trip. Route control may refresh it. Deny once blocks one search.\n\n" +
                 "Supplies and Food ledger can block one trip. Keep autosave off and exit without saving.", prose);
-            bool election = Click(16, 190, "Elections", 766);
-            bool wealth = Click(216, 198, "Wealth and debt", 766);
+            bool election = Click(16, 119, "Elections", 766);
+            bool wealth = Click(142, 136, "Wealth and debt", 766);
+            bool jobs = Click(286, 128, "Jobs", 766);
             bool learning = Click(218, 94, "Learning", 807);
             bool policy = Click(319, 95, "Food aid", 807);
-            if (Click(117, 94, "Firms", 807) || learning || policy || election || wealth)
+            if (Click(117, 94, "Firms", 807) || learning || policy || election || wealth || jobs)
             {
                 ClearRequest();
+                StartJobs = jobs;
                 StartWealth = wealth;
                 StartElection = election;
                 StartPolicy = policy;

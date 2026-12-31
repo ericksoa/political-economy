@@ -41,6 +41,11 @@ namespace CivicObserver
         // offers can be honored regardless of checkout order.
         private int Discount(int home)
         {
+            return Work == null ? Rate(home) : Work.Tickets[home];
+        }
+
+        private int Rate(int home)
+        {
             if (Policy == "target" && home == 0) return 4;
             return Policy == "universal" ? 1 : 0;
         }
@@ -50,6 +55,8 @@ namespace CivicObserver
             get
             {
                 if (!Fiscal) return "";
+                if (Work != null)
+                    return " Food policy " + Policy + ". Shops receive the posted price.";
                 string terms = Policy == "none" ? "No tax or aid." : Policy == "reserve" ?
                     "32 credits taxed and held. No aid." : Policy == "target" ?
                     "32 credits taxed. The lowest-budget home gets 4 off each meal." :
@@ -62,9 +69,14 @@ namespace CivicObserver
         {
             if (Policy == "none") return;
             int before = Book.Treasury;
+            int collected = 0;
             for (int i = 0; i < levy.Length; ++i)
-                if (levy[i] != 0) Post(Book.Levy("tax." + i, i, levy[i]));
-            if (Book.Treasury - before != 32) throw new InvalidOperationException("Public budget mismatch");
+            {
+                int due = Work == null ? levy[i] : System.Math.Min(levy[i], Book.Cash(i));
+                if (due > 0) Post(Book.Levy("tax." + i, i, due));
+                collected += due;
+            }
+            if (Book.Treasury - before != (Work == null ? 32 : collected)) throw new InvalidOperationException("Public budget mismatch");
         }
 
         internal int Served(int home)
@@ -83,6 +95,11 @@ namespace CivicObserver
 
         private FirmRequest Ballot(int home, string stage)
         {
+            if (Work != null)
+                return new FirmRequest(stage == "prior" ? 0 : Days, stage, home, rotation, Query.FoodVote,
+                    JobsBallot(home, stage), "means no tax and no food aid",
+                    "gives only home 1 up to 4 credits off each meal",
+                    "gives every home up to 1 credit off each meal");
             string state = "Vote for the next eight-day market. You represent home " + (home + 1) +
                 ". " + (Persistent && stage == "after" ? "Its income is " : "It starts with ") + endowments[home] + " credits and needs one meal per day. " +
                 "Either aid plan collects 32 credits across four homes. Your tax would be " + levy[home] +
