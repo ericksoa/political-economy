@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Did knowing the next paycheck change the decision?
+
+In the [repayment experiment](docs/studies/2027-01-01-capacity-results.md), Nemotron accepted **all 16 loans when every purchase left a shortfall and all 16 when every purchase was covered**. With the arithmetic shown, higher pay raised the mean score for borrowing from 0.8785 to 0.9548. We still need to distinguish misunderstanding a debt from choosing to eat despite it.
+
+When future pay was uncertain, changing the labels from “take” and “wait” to “a” and “b” delayed one household’s meal by two days. It later earned 16 and repaid nine in both versions. Only three of five simulated market settings offered a funded choice between two shops.
+
+[Open Capacity in the paused lab](mod/CivicObserver/README.md#repayment-capacity) for the baseline. Run `python3 -B research/capacity_probes.py --detail` for the guaranteed-wage questions and `python3 -B research/capacity_results.py --detail` for jobs, purchases and loan collections.
+
 ### Should a buyer decide whether to borrow first?
 
 In the [linked decision experiment](docs/studies/2026-12-31-sequence-results.md), a buyer could answer one question about a meal or decide whether to borrow before choosing a shop. Using the Short wording, both versions chose the cheaper seller on **all 190 purchases they had in common**. The second format turned two waits into purchases. Median service time per opportunity doubled from 27 to 54 milliseconds.

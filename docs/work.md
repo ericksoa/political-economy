@@ -86,7 +86,9 @@ The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a tar
 
 [Linked decisions](studies/2026-12-31-sequence-results.md) gave the buyer a chance to decline before choosing a store. In Short, splitting the decision did not improve prices on any of 190 common purchases. The model accepted all 2,304 controlled first-stage offers. Across the five markets each household bought the same total number of meals under the two Short formats. The default remains unchanged.
 
-**Next test.** For #9–11, investigate why the model never refused the first question. Use fresh matched cases and vary the words for accepting and declining separately from how the consequences are presented. Cross fees with repayment ability. Test exact repeats, reversed order and swapped labels. Compare refusal rates and economic sensitivity before considering any new market policy. Measure repayments, missed meals and service cost when the same households make repeated decisions.
+[Repayment capacity](studies/2027-01-01-capacity-results.md) tested whether a guaranteed paycheck changed borrowing when the model saw the exact balances. All 16 profiles accepted at both zero and 16 in next pay. In the fictional markets, labels changed when one family ate. Each path recovered 149 of the 198 credits due on mature loans. The joint decision remains the default.
+
+**Next test.** For #9–11, separate recognizing a shortfall from choosing to borrow. On fresh cases, ask which shops permit full repayment and compare the answers to the ledger. Independently ask whether to buy, keeping the classification out of the choice and settlement. Include cases where only one purchase allows full repayment, different costs of skipping a meal, and reversed labels and order. Trace any loan through collection and keep unresolved claims visible.
 
 The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 

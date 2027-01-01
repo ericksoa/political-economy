@@ -64,6 +64,17 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Repayment capacity
+
+Start **Cities II + Decision 8B**. Follow the [lab precautions](#access-lab), turn off autosave, pause the disposable city and pin a resident. Choose **Access lab → Capacity** to run setting A with four fictional households. The pinned resident’s accounts stay separate.
+
+1. Wait for **Four terms complete**. Select a term and a home. Compare **Joint** (choose either shop or wait) with **Base** (decide whether to borrow first). Only funded offers with both shops stocked change, beginning on day 2 of term 2.
+2. **Words** describes a meal with debt and a missed meal without debt in parallel. **Math** shows estimated balances after repayment with wages of zero or 16, assuming no further spending. **Both** combines the two. **Codes** replaces take and wait with a and b. Future wages are unknown in every market.
+3. **Two-store gates** counts the separate borrowing questions. Joint always shows zero gates. **New loans** includes all loans this term. **Prior loans** shows collections and losses at this term’s opening. Compare a household’s amount due with its wage and repayment in the following term. Term 4 ends before the next collection.
+4. Click the header for model timing. Exit without saving, restore autosave and close the game to stop the service.
+
+[Tests/Capacity.cmd](Tests/Capacity.cmd) builds the standalone runner. With local inference running, give it an existing empty directory for the six series and 4,992 separate questions with guaranteed pay. See the [study plan](../../docs/studies/2027-01-01-capacity.md) and [results and replay](../../docs/studies/2027-01-01-capacity-results.md).
+
 ## Linked borrowing and store decisions
 
 Start **Cities II + Decision 8B**. Use the [lab precautions](#access-lab), turn off autosave, pause the disposable city, pin a resident and open **Access lab → Steps**. The panel runs setting A. The four families have fictional accounts separate from the pinned resident.
