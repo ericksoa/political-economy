@@ -20,7 +20,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Second chance completed · 1 January 2027 UTC.** In the [new negotiation test](studies/2027-01-01-reoffer-results.md), advance notice that the original quote might return led to 144 supplier refusals and 45 completed retries. Every one of those families ate under the previous rule too. Another 119 lost dinner. In the unannounced condition no supplier rejected a counter, so the option never became available. A separate replay of earlier refusals required additional customer waiting time. The imposed market clock remains separate from client service.
 
-The [next comparison](studies/2027-01-01-reoffer-results.md#next-experiment) asks whether refusals track the seller’s financial opportunity or the way the rule is presented. The broader five-city question remains open. The original proposal follows.
+**Outside option completed · 1 January 2027 UTC.** The [supplier test](studies/2027-01-01-outside-results.md) found the same refusal response to a higher backup price even when the backup had expired. Stating the collectible cash amounts produced optimal choices in 560 of 560 questions on this grid. Independent advance notice to the two shops had distinct effects on meals. A further test showed that saying rejection ends talks and saying nothing produced different choices.
+
+The [next study](studies/2027-01-01-outside-results.md#next-experiment) will separate a supplier’s response to the chance of a second sale from its response to an expected cash calculation. The broader five-city question remains open. The original proposal follows.
 
 ## Why ask now?
 

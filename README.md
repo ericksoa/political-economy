@@ -6,6 +6,14 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Was the supplier holding out for a better offer?
+
+Fern can take three credits now or refuse and collect five if a backup order arrives by its deadline. In the [supplier experiment](docs/studies/2027-01-01-outside-results.md), the AI refused three in **all 28 presentations**, even when the five-credit order expired a minute before delivery. Rephrasing the same expired deal cut refusals to four. Across the wider test, that rewrite led to more mistakes.
+
+In [separate negotiations](docs/studies/2027-01-01-outside-results.md#second-test--which-shop-received-the-notice), the family’s chances depended on which shop heard about a second chance. Across 288 markets the shops served 264 meals with neither told, 152 with only the supplier told, 246 with only the buyer told and 145 with both told. But “neither” included a sentence saying rejection ended the talks. [Removing that sentence](docs/studies/2027-01-01-outside-results.md#what-if-the-prompt-says-nothing) changed 136 of 192 named supplier answers in an isolated test. The evidence leaves the supplier’s motive open.
+
+Run `python3 -B research/outside_trace.py offer` to inspect the cash flows or `python3 -B research/outside_trace.py notice` to follow the four negotiations. The decisions ran locally and the accounts were simulated outside the game. [Next](docs/studies/2027-01-01-outside-results.md#next-experiment) we’ll test when an uncertain five-credit offer should beat a guaranteed three.
+
 ## Can a second chance cost a family dinner?
 
 Fern offered a spare meal for four credits. Copper countered at one. Fern accepted and the family ate. When both shops knew Fern could restore the original price after a refusal, Fern rejected the same counter. Copper walked away.
@@ -14,7 +22,7 @@ In the [second-chance experiment](docs/studies/2027-01-01-reoffer-results.md), a
 
 With no advance notice, suppliers accepted every counter, so the unexpected retry never came up. In a [separate test](docs/studies/2027-01-01-reoffer-results.md#could-a-longer-wait-recover-an-earlier-refusal) we reopened 74 earlier refusals and assumed customers could wait longer. Adding two minutes recovered 47 dinners. A two-minute road delay erased all 47. The model made the shop and courier choices. The clock, customer wait and payments were simulated outside the game.
 
-Run `python3 -B research/reoffer_results.py --case 1` to follow Fern and Copper, or try `--case 7` to see a retry that succeeds. [Next](docs/studies/2027-01-01-reoffer-results.md#next-experiment) we’ll separate the financial value of a second chance from the wording used to announce it.
+Run `python3 -B research/reoffer_results.py --case 1` to follow Fern and Copper, or try `--case 7` to see a retry that succeeds. The [supplier study](docs/studies/2027-01-01-outside-results.md) tests how the terms and the wording each influence refusals.
 
 ## Did a second opinion help the shop?
 
