@@ -48,6 +48,12 @@ In [“The Use of Knowledge in Society” (1945), sections III–VI](https://www
 
 Vary the delay in publishing updated quotes while keeping the physical shortage fixed. Independently vary direct notices to customers. Measure substitution, unfilled orders and days to recovery. If immediate quotes help only firms with access to alternative suppliers, the availability of substitutes limits the effect. If quote timing never matters but direct notices consistently help, the price signal alone explains little here. A resident who already knows every warehouse's stock cannot test this proposition.
 
+### Herbert Simon · How much calculation is enough?
+
+In [“A Behavioral Model of Rational Choice” (1955)](https://doi.org/10.2307/1884852), Simon describes choices under limits on information and computation. Imagine that a shopper can take the first affordable meal or compare both offers. Extra search could protect a household from a financing trap. It could also let another buyer take the last ration. Price changes, information and the time available for a decision need separate tests.
+
+The [five-city proposal](deliberation.md) compares quick decisions, habits, more deliberation, selective review and a mixture of strategies. Measure what the same household does with better information, then with more computation on the same information. Repeat with and without a binding deadline. If extra thought helps with the clock stopped and hurts only under congestion, examine the service queue before attributing the effect to the way a resident decides.
+
 ## How do people change the rules?
 
 ### Ray Fair · Performance, incumbency and turnout

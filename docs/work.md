@@ -92,7 +92,7 @@ The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a tar
 
 [Financing and the fee comparison](studies/2027-01-01-financing-results.md) reversed the relationship between sticker price and the fully financed cost. The original 36 switches were also consistent with choosing the lowest fee first. When the lowest fee led to the higher total in the separate check, there were 32 avoidable defaults in 36 matched decisions. Showing the price plus fee and cash before collection together removed those losses.
 
-**Next test.** For #9–11, separate price-plus-fee and cash previews on fresh budgets using all four display combinations. Vary the advance separately so the smallest fee need not produce the smallest claim. Compare factual classifications, waits, seller choices and losses through collection. Keep native spending and worker outcomes as separate open questions.
+**Next test.** For #9–11, [separate financial information from inference effort](deliberation.md). Verify that one model can change the amount of work it performs while seeing identical offers. Cross that change with four displays of price plus fee and cash at collection. Count missed deadlines, waits and unpaid loans. Run the [arithmetic rehearsal](deliberation.md#reproduce-the-design) before freezing the model comparison. Vary the loan advance separately in a later test.
 
 The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 
@@ -120,6 +120,8 @@ Trace a shock from a worker to a firm, neighborhood, ballot and funded policy. D
 ## [05 · Measure five-million-person feasibility](https://github.com/ericksoa/political-economy/milestone/5)
 
 Measure distinct population, visible movement, decisions, memory, elapsed time and fidelity separately. Exit with a defensible capacity range and explicit limits under measured hardware configurations. A negative feasibility result counts.
+
+The [five-city experiment](deliberation.md#five-cities-from-one-starting-point) connects #10 and #13 to #14, #15 and #18. Test how often each household needs a fresh choice and which decisions deserve extra computation. Follow an identical supply shock with the simulation clock waiting for answers, then with a common deadline. Measure missed meals, service by district and the effects of watching a resident before expanding the population.
 
 The [decision model and post-training program](decision-scaling.md) connects the behavioral comparison (#10) and held-out validation (#13) to the workload tests (#14), capacity estimates (#15) and observer checks (#18). Start with labor choices. Measure the effects of plan reuse, adaptation, distillation, lower precision and batching separately before combining them.
 

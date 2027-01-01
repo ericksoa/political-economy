@@ -27,6 +27,12 @@ Test four ways of spending computation on this sequence.
 
 An actor’s history, opportunities and access to inference must be the same whether a viewer follows them or someone else. Compare the same shocks with different camera selections. Track changes in invitations, inference allocation, missed deadlines and outcomes against the variation in repeated unchanged runs.
 
+## Which decisions deserve more computation?
+
+The [deliberation study](deliberation.md) varies the information a resident sees separately from the work a model spends on a fresh answer. It also tests plan reuse and a population with different habits. A fast scorer can be a useful reference even if the runtime has no verifiable effort control. Comparing two different models cannot isolate the cost or benefit of thinking longer.
+
+Measure the fraction of opportunities that need a fresh answer, the work per answer and the cost of deciding when to reconsider. Compare selective reasoning with randomly spending the same extra compute. Keep the same residents in the denominator through shortages, moves and timeouts. A lower average cost can conceal an entire district’s missed deadlines.
+
 ## Post-training program
 
 The [Mini audit](studies/2026-12-30-results.md) found that reversing two clauses reversed all 12 job rankings. A smaller model that copies this behavior perfectly would be a poor economic model. Keep the [matched Decision comparison](studies/2026-12-30-decision.md) intact. Once its results are inspected, retire those cases from confirmatory use.

@@ -6,6 +6,14 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Can a city think too much?
+
+A buyer who double-checks a loan might avoid a debt. If a thousand shoppers all pause to reconsider, the last family in line might miss dinner. **When does giving each person more time to think make the city better off?**
+
+Our [new research program](docs/deliberation.md) proposes five versions of the same city. Residents choose quickly, follow a still-valid habit, deliberate every time, reserve extra thought for unfamiliar decisions, or live among neighbors who use different strategies. Start them with the same resources. Cut four of six deliveries to one district and count missed meals over eight days. Repeat with the clock waiting for answers to separate changes in behavior from delays.
+
+The first test is smaller. Give **one model** the same budget at two levels of effort, independently varying whether it sees the total price, the cash available at collection, both or neither. The [design checker](research/deliberation_design.py) rehearses 240 requests and the accounts without calling a model. Whether extra thought helps or hurts remains an open question.
+
 ## What works today
 
 The Windows mod runs alongside the game with local inference. The largest live neighborhood reported here began with **20 households and 30 residents** in an 8,200-person city. Five million is a research target. A native citizen, an active AI decision-maker and a person visible on screen are different counts.
