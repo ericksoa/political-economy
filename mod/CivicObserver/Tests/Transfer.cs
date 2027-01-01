@@ -12,6 +12,7 @@ namespace CivicObserver
     {
         private const string Plan = "a887a94323689cecc97786fa09f51f2fb97c6660874f65be35aa28faf0a04235";
         private const string Clock = "65fa7994b1f96ffaf6736d89d02f4df769b4196ec63347e254ab85ca418f3991";
+        private const string Subsidy = "fcf34824e980831cd7ded641e8862f42793b9ddaae978627579937d2761f1cf7";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -48,15 +49,31 @@ namespace CivicObserver
             var bytes = File.ReadAllBytes(args[0]);
             string digest = Digest(bytes);
             bool clockStudy = digest == Clock;
-            if (!clockStudy && digest != Plan) return 3;
+            bool subsidyStudy = digest == Subsidy;
+            if (!clockStudy && !subsidyStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            if (lines.Length != (clockStudy ? 432 : 3126)) return 4;
+            if (lines.Length != (subsidyStudy ? 3504 : clockStudy ? 432 : 3126)) return 4;
             if (args[1] == "--check") return 0;
             using (var log = new StreamWriter(new FileStream(args[1], FileMode.CreateNew), Encoding.ASCII))
             {
                 log.AutoFlush = true;
                 log.WriteLine("index,slot,labels,text_sha256,status,pick,scores,ms,input,output");
                 var run = Stopwatch.StartNew();
+                if (subsidyStudy)
+                {
+                    // One preassigned quote or no offer. Never send an unreached snapshot.
+                    for (int j = 0; j < lines.Length; j += 4)
+                    {
+                        if (Ask(lines, j, log) != 0) continue;
+                        int reply = Ask(lines, j + 1, log);
+                        if (reply < 0 || reply == 2) continue;
+                        if (reply == 1 && Ask(lines, j + 2, log) != 0) continue;
+                        // Even the largest prepaid bill (3 + 2) fits the receiving till of 14.
+                        Ask(lines, j + 3, log);
+                    }
+                    Console.WriteLine("Funding {0} requests in {1} ms", count, run.ElapsedMilliseconds);
+                    return 0;
+                }
                 if (clockStudy)
                 {
                     for (int j = 0; j < lines.Length; ++j) Ask(lines, j, log);
