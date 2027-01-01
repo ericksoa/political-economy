@@ -16,6 +16,7 @@ namespace CivicObserver
         private const string Identity = "e2fc363fb7989a747876a5b6f4995523db42baefaf5d3ccc4584b58666dfff84";
         private const string Roles = "c349e5128c9085f5346a0024f169a884bdda4238d59080c1a8b71d42026a6416";
         private const string Pairing = "68e71c8997a412a59b5e2eb58cd4efdd6832b9977522e5cd3a4ee1ae167a0bd8";
+        private const string Bargain = "2ceb4a3b1738551a06db400dae7d5e634b19b4da71e7da6704198279a683c343";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -56,9 +57,11 @@ namespace CivicObserver
             bool identityStudy = digest == Identity;
             bool rolesStudy = digest == Roles;
             bool pairingStudy = digest == Pairing;
-            if (!clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy && digest != Plan) return 3;
+            bool bargainStudy = digest == Bargain;
+            if (!clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
+                !bargainStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            int expected = pairingStudy ? 6144 : identityStudy ? 4576 : rolesStudy ? 5256 :
+            int expected = bargainStudy ? 2304 : pairingStudy ? 6144 : identityStudy ? 4576 : rolesStudy ? 5256 :
                 subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
             if (lines.Length != expected) return 4;
             if (args[1] == "--check") return 0;
@@ -67,7 +70,7 @@ namespace CivicObserver
                 log.AutoFlush = true;
                 log.WriteLine("index,slot,labels,text_sha256,status,pick,scores,ms,input,output");
                 var run = Stopwatch.StartNew();
-                if (subsidyStudy || rolesStudy)
+                if (subsidyStudy || rolesStudy || bargainStudy)
                 {
                     // One preassigned quote or no offer. Never send an unreached snapshot.
                     for (int j = 0; j < lines.Length; j += 4)
@@ -76,10 +79,10 @@ namespace CivicObserver
                         int reply = Ask(lines, j + 1, log);
                         if (reply < 0 || reply == 2) continue;
                         if (reply == 1 && Ask(lines, j + 2, log) != 0) continue;
-                        // Even the largest prepaid bill (3 + 2) fits the receiving till of 14.
+                        // Each plan limits prices and wages so all bills fit the receiving till.
                         Ask(lines, j + 3, log);
                     }
-                    Console.WriteLine("Funding {0} requests in {1} ms", count, run.ElapsedMilliseconds);
+                    Console.WriteLine("{0} {1} requests in {2} ms", bargainStudy ? "Bargain" : "Funding", count, run.ElapsedMilliseconds);
                     return 0;
                 }
                 if (clockStudy || identityStudy || pairingStudy)
