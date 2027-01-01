@@ -25,6 +25,7 @@ namespace CivicObserver
         private const string Trust = "5ba2c31fe166126104919477df885a738dbe4e3eaeb20d84b96e6baf9e2b6e7f";
         private const string History = "e17356736448bcca7b9d34fc5788b7f4184b2f4ecccac25233dd31e2acdb12e1";
         private const string Refresh = "a9fd7a1eacebc16714cbcf1015b15b70773f2f5a694553dd0db058eabfd44178";
+        private const string Reputation = "ebd38c33211911dac68a815b83714668fd7532710358d05d732b171eab5efe79";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -75,12 +76,12 @@ namespace CivicObserver
             bool reofferStudy = digest == Reoffer || digest == Notice;
             bool outsideStudy = digest == Outside || digest == Wording;
             bool graceStudy = digest == Grace;
-            bool historyStudy = digest == History || digest == Refresh;
+            bool historyStudy = digest == History || digest == Refresh || digest == Reputation;
             bool trustStudy = digest == Trust || historyStudy;
             if (!trustStudy && !outsideStudy && !graceStudy && !reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
                 !bargainStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            int expected = digest == Refresh ? 1280 : digest == Trust ? 2800 : digest == History ? 3200 :
+            int expected = digest == Reputation ? 9216 : digest == Refresh ? 1280 : digest == Trust ? 2800 : digest == History ? 3200 :
                 digest == Wording ? 1120 : outsideStudy ? 1820 : graceStudy ? 444 : reofferStudy ? 13824 :
                 bargainStudy ? 2304 : pairingStudy ? 6144 :
                 identityStudy ? 4576 : rolesStudy ? 5256 : subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
@@ -103,16 +104,23 @@ namespace CivicObserver
                             {
                                 string key = row[2];
                                 if (row[3] != "-") seen.Add(key, row[3]);
+                                if (digest == Reputation)
+                                {
+                                    // A prior reference receipt arrives before the choice.
+                                    if (row[7] != "-") seen[key] += row[7];
+                                    if (row[8] == "5" && seen[key].Length > 5)
+                                        seen[key] = seen[key].Substring(seen[key].Length - 5);
+                                }
                                 int choice = Ask(lines, i, log, seen[key]);
-                                // The resolved draw stays outside the model. Only a backup
-                                // choice reveals the result to the next turn of this stream.
-                                if (choice == 1) seen[key] += row[6];
+                                // Only a backup attempt can reveal the private result. Public
+                                // histories use independent trades and omit the private outcome.
+                                if (choice == 1 && row[6] != "-") seen[key] += row[6];
                                 continue;
                             }
                         }
                         Ask(lines, i, log);
                     }
-                    Console.WriteLine("{0} {1} requests in {2} ms", digest == Trust ? "Risk" : digest == Refresh ? "Refresh" : "History", count, run.ElapsedMilliseconds);
+                    Console.WriteLine("{0} {1} requests in {2} ms", digest == Reputation ? "Reputation" : digest == Trust ? "Risk" : digest == Refresh ? "Refresh" : "History", count, run.ElapsedMilliseconds);
                     return 0;
                 }
                 if (graceStudy)
