@@ -6,6 +6,16 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Did a second opinion help the shop?
+
+The buyer had three options for getting dinner to a family. With Willow supplying Jasper, the model wanted to bargain. With the signs exchanged, it wanted to pass. **Averaging the two sets of scores led to a third choice.** The shop bought directly, dinner arrived on time and the shop earned one credit.
+
+Across [768 fresh decisions per method](docs/studies/2027-01-01-pairing-results.md), averaging two calls cut forgone profit from 262 credits to 208. One call with just the roles *Supplier* and *Receiver* did better at 184. Both methods stopped the same pair of signs from changing a profitable sale. Pairing nearly doubled median service time to 51 milliseconds.
+
+Then we [let the other parties refuse](docs/studies/2027-01-01-pairing-results.md#second-test--would-the-other-parties-agree). Changing only the buyer's view to role labels raised total buyer profit from 18 to 28 credits in 288 matched negotiations. Families ate **24 fewer meals** and couriers earned 92 fewer credits. These were local model decisions with simulated payments, outside the game.
+
+Run `python3 -B research/pairing_receipt.py --case 1 --pair Willow --mapping cba` for the scores and `python3 -B research/bargain_trace.py` for the negotiation. [Next](docs/studies/2027-01-01-pairing-results.md#next-experiment) we’ll ask whether a rejected counteroffer should leave the original price available until the delivery deadline.
+
 ## Would the shop still buy if we changed its name?
 
 Lemon offers a meal to Coral. Buying it and paying the courier earns Coral one credit. The AI buys. Exchange the signs, keep the deal identical, and the AI passes. Both decisions repeated exactly.
@@ -14,7 +24,7 @@ In the [shop identity experiment](docs/studies/2027-01-01-identity-results.md), 
 
 We also [reran the city fund](docs/studies/2027-01-01-identity-results.md#did-hiding-the-names-stabilize-the-funding-result). With arrival times shown, twenty credits bought six extra dinners under the original shop names, sixteen with the names exchanged and one using roles alone. This sensitivity limits what we can infer about actual policy.
 
-Run `python3 -B research/identity_receipt.py --pair Lemon --prompts` to [inspect the three answers](research/identity_receipt.py) with no model or game running. [Next](docs/studies/2027-01-01-identity-results.md#next-experiment) we’ll test how to reduce name sensitivity while preserving real responses to costs.
+Run `python3 -B research/identity_receipt.py --pair Lemon --prompts` to [inspect the three answers](research/identity_receipt.py) with no model or game running. The [paired-choice study](docs/studies/2027-01-01-pairing-results.md) tests two ways of reducing that sensitivity.
 
 ## How many dinners did twenty public credits buy?
 

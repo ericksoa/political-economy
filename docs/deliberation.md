@@ -16,7 +16,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Shop identity completed · 1 January 2027 UTC.** The [incentive test](studies/2027-01-01-identity-results.md) found 36 sale reversals in 192 profitable name swaps across fresh labels. Adding cash calculations removed these reversals but did not eliminate loss-making purchases. Role labels alone did not resolve the problem. Across 192 role-only choices the calculated display increased forgone cash from 45 to 76 credits.
 
-The [next experiment](studies/2027-01-01-identity-results.md#next-experiment) asks whether spending a second call on the same contract with exchanged names improves decisions on unseen terms. Require both greater consistency and better economic outcomes. The broader five-city question remains open. The original proposal follows.
+**Paired choices completed · 1 January 2027 UTC.** In the [second-opinion study](studies/2027-01-01-pairing-results.md), exchanging names and averaging the scores reduced forgone profit from 262 to 208 credits across 768 decisions. A single role-only call cut it to 184. In the cash-display sensitivity check the ranking reversed. At a hypothetical 50 ms cutoff, 575 of 768 primary paired decisions would have arrived too late. No such cutoff was imposed in the actual experiment.
+
+When other parties could refuse, the role-only buyer earned more while families ate less. The [next test](studies/2027-01-01-pairing-results.md#next-experiment) asks whether a failed negotiation should leave the buyer an option to take the original price. The broader five-city question remains open. The original proposal follows.
 
 ## Why ask now?
 
