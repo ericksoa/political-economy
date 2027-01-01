@@ -22,6 +22,8 @@ namespace CivicObserver
         private const string Outside = "f54aa00120ec5ce89a7bb48f366c3207f105fe980d64a703365927f71e912777";
         private const string Notice = "61bf2fc80577f7aacfa5cee9c0bff036350f38cdbe522e9690153f7b2dccfca4";
         private const string Wording = "68f55553d579f00d004dfc96f62800574e85fd167f814a893700d0ef66958579";
+        private const string Trust = "5ba2c31fe166126104919477df885a738dbe4e3eaeb20d84b96e6baf9e2b6e7f";
+        private const string History = "e17356736448bcca7b9d34fc5788b7f4184b2f4ecccac25233dd31e2acdb12e1";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -29,7 +31,7 @@ namespace CivicObserver
                 return BitConverter.ToString(h.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
         }
 
-        private static int Ask(string[] lines, int offset, StreamWriter log)
+        private static int Ask(string[] lines, int offset, StreamWriter log, string history = null)
         {
             var row = lines[offset].Split('\t');
             string letters = row[4];
@@ -37,6 +39,12 @@ namespace CivicObserver
             var menu = LocalModel.Menu(q, 0);
             var data = Convert.FromBase64String(row[5]);
             var prompt = Encoding.ASCII.GetString(data);
+            if (history != null)
+            {
+                if (!prompt.Contains("__HISTORY__")) throw new InvalidDataException("Missing prior record");
+                prompt = prompt.Replace("__HISTORY__", history);
+                data = Encoding.ASCII.GetBytes(prompt);
+            }
             var clock = Stopwatch.StartNew();
             var a = DecisionClient.Ask(prompt, q);
             clock.Stop();
@@ -66,10 +74,12 @@ namespace CivicObserver
             bool reofferStudy = digest == Reoffer || digest == Notice;
             bool outsideStudy = digest == Outside || digest == Wording;
             bool graceStudy = digest == Grace;
-            if (!outsideStudy && !graceStudy && !reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
+            bool trustStudy = digest == Trust || digest == History;
+            if (!trustStudy && !outsideStudy && !graceStudy && !reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
                 !bargainStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            int expected = digest == Wording ? 1120 : outsideStudy ? 1820 : graceStudy ? 444 : reofferStudy ? 13824 :
+            int expected = digest == Trust ? 2800 : digest == History ? 3200 :
+                digest == Wording ? 1120 : outsideStudy ? 1820 : graceStudy ? 444 : reofferStudy ? 13824 :
                 bargainStudy ? 2304 : pairingStudy ? 6144 :
                 identityStudy ? 4576 : rolesStudy ? 5256 : subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
             if (lines.Length != expected) return 4;
@@ -79,6 +89,30 @@ namespace CivicObserver
                 log.AutoFlush = true;
                 log.WriteLine("index,slot,labels,text_sha256,status,pick,scores,ms,input,output");
                 var run = Stopwatch.StartNew();
+                if (trustStudy)
+                {
+                    var seen = new System.Collections.Generic.Dictionary<string,string>();
+                    for (int i = 0; i < lines.Length; ++i)
+                    {
+                        if (digest == History)
+                        {
+                            var row = lines[i].Split('\t');
+                            if (row[1] == "own")
+                            {
+                                string key = row[2];
+                                if (row[3] != "-") seen.Add(key, row[3]);
+                                int choice = Ask(lines, i, log, seen[key]);
+                                // The resolved draw stays outside the model. Only a backup
+                                // choice reveals the result to the next turn of this stream.
+                                if (choice == 1) seen[key] += row[6];
+                                continue;
+                            }
+                        }
+                        Ask(lines, i, log);
+                    }
+                    Console.WriteLine("{0} {1} requests in {2} ms", digest == Trust ? "Risk" : "History", count, run.ElapsedMilliseconds);
+                    return 0;
+                }
                 if (graceStudy)
                 {
                     // Historical counter refusals only. Both shops and the rider can decline.
