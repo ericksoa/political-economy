@@ -7,7 +7,7 @@ using Query = CivicObserver.LocalModel.Question;
 namespace CivicObserver
 {
     // One isolated payday. A factual call never enters the purchase ledger.
-    internal sealed class JudgmentTrial
+    internal sealed partial class JudgmentTrial
     {
         internal const int Profiles = 36, Slots = 180;
         internal const int FinanceProfiles = 72, FinanceSlots = 104;

@@ -7,7 +7,7 @@ namespace CivicObserver
 {
     internal static class JudgmentRunner
     {
-        private const string Header = "profile,wallet,n_price,s_price,fee,pay,stage,missed,cost,preview,labels,rotation,variant,menu,pick,scores,ms,input,output,shop,advance,spent,meal,wage,due,repaid,loss,cash,bank,n_stock,s_stock,points";
+        internal const string Header = "profile,wallet,n_price,s_price,fee,pay,stage,missed,cost,preview,labels,rotation,variant,menu,pick,scores,ms,input,output,shop,advance,spent,meal,wage,due,repaid,loss,cash,bank,n_stock,s_stock,points";
 
         private static int Main(string[] args)
         {
@@ -54,7 +54,7 @@ namespace CivicObserver
             return 0;
         }
 
-        private static void Write(TextWriter output, JudgmentTrial q, ModelAnswer a)
+        internal static void Write(TextWriter output, JudgmentTrial q, ModelAnswer a)
         {
             bool buy = q.Stage == "buy";
             string scores = string.Join("/", Array.ConvertAll(q.Menu, label =>
@@ -79,7 +79,7 @@ namespace CivicObserver
         }
 
         // An explicit fixture, never a recovery path for model failure.
-        private static ModelAnswer Oracle(JudgmentTrial q)
+        internal static ModelAnswer Oracle(JudgmentTrial q)
         {
             if (q.Stage != "buy") return Pick(q, q.CanRepay(q.Stage == "north" ? 0 : 1) ? 0 : 1);
             int n = q.North + q.NorthFee, s = q.South + q.SouthFee;
