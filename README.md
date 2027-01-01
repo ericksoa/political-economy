@@ -12,11 +12,13 @@ A buyer who double-checks a loan might avoid a debt. If a thousand shoppers all 
 
 Our [new research program](docs/deliberation.md) proposes five versions of the same city. Residents choose quickly, follow a still-valid habit, deliberate every time, reserve extra thought for unfamiliar decisions, or live among neighbors who use different strategies. Start them with the same resources. Cut four of six deliveries to one district and count missed meals over eight days. Repeat with the clock waiting for answers to separate changes in behavior from delays.
 
-The first [240-call experiment](docs/studies/2027-01-01-effort-results.md) held the model and financial inputs fixed. On the original terms, Qwen3 1.7B bought a meal and repaid the loan in **13 of 24 opportunities at a 32-token reasoning limit and 7 of 24 at 256**. The higher limit took 3.38 times as long. Reversing the menu changed 11 of 12 choices at the lower limit, so we need stronger order controls before drawing a conclusion about deliberation.
+In the [first experiment](docs/studies/2027-01-01-effort-results.md), giving Qwen3 1.7B a larger reasoning budget reduced fully repaid meals from 13 to 7 in 24 opportunities. But reversing the menu changed 11 of 12 choices at the shorter limit. What would happen if we tested **every possible order**?
 
-In a separate [Nemotron Decision 8B comparison](docs/studies/2027-01-01-effort-results.md#what-about-the-fast-scorer), displaying price plus fee raised fully repaid purchases from 16 to 24 out of 24. That comparison changes the information shown to a different model. It cannot tell us whether longer reasoning helps. The five-city test remains open.
+The [follow-up on four new budgets](docs/studies/2027-01-01-order-results.md) repeated the decline overall. Qwen bought a meal and repaid in full **27 times out of 48 with a 32-token reasoning limit and 18 times at 256**. Five menu orders got worse and one improved. Defaults fell, too. In 14 matched cases the buyer switched from buying to waiting.
 
-Run `python3 -B research/effort_results.py --test` and `python3 -B research/effort_reference.py --test` to replay the two studies offline.
+In a separate test, **Nemotron Decision 8B** saw either a stock code or the price plus fee in the same space. Showing the total raised fully repaid meals from **1,281 to 1,723 of 1,728**. Those are repeated presentations of the same eight profiles. Even a change in the order of the legal answer keys could [turn a purchase into a wait](docs/studies/2027-01-01-order-results.md#a-loan-that-changes-when-the-response-format-changes).
+
+Run `python3 -B research/verify_order.py --test` and `python3 -B research/order_results.py --test --detail` to replay the records offline. [Next up](docs/studies/2027-01-01-order-results.md#next-experiment) are two shops competing for six meals in a shared warehouse. Can one family go hungry while a meal sits unsold across town?
 
 ## What works today
 

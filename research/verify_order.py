@@ -94,17 +94,17 @@ def verify(model, rows):
         require(hashes.setdefault(context(t), digest) == digest, f"{tag}: visible message drift")
         status, ms = row["status"], int(row["ms"])
         expect(row, tag, ms=ms)
-        require(status in STATUSES and ms >= 0 and (status != "ok" or ms < 20000)
-                and (status != "late" or ms >= 20000), f"{tag}: status or deadline")
+        require(status in STATUSES and ms >= 0 and (status == "late") == (ms >= 20000)
+                and (status != "truncated" or model == "qwen"), f"{tag}: status or deadline")
         if all(row[k] == "-" for k in ("input", "output", "cached")):
-            require(status != "ok", f"{tag}: missing usage")
+            require(status not in ("ok", "truncated"), f"{tag}: missing usage")
             inp = out = cached = None
         else:
             inp, out = int(row["input"]), int(row["output"])
             cached = 0 if model == "qwen" else None
             expect(row, tag, input=inp, output=out, cached=0 if model == "qwen" else "-")
             require(0 < inp < 2**31 and 0 <= out < 2**31 and
-                    (model != "qwen" or out <= 3072) and (status != "ok" or model != "qwen" or out > 0),
+                    (model != "qwen" or 0 < out <= 3072),
                     f"{tag}: token counts")
         if status == "ok":
             pick = row["pick"]
@@ -180,8 +180,10 @@ def tests():
         panel = verify(model, rows)
         require(all(d.choice == design.decode(t, d.pick) for t, d in panel.items()), "wrong mapping")
         fixtures = rows.copy()
-        for i, status in enumerate(("late", "invalid", "error", "truncated")):
+        for i, status in enumerate(("late", "invalid", "error")):
             fixtures[i] = failure(rows[i], status)
+        fixtures[3] = (dict(failure(rows[3], "truncated"), input="100", output="3072", cached="0")
+                       if model == "qwen" else failure(rows[3], "error"))
         wait = list(panel)[4]
         choice = wait.mapping[2]
         scores = "/".join("0" if k == wait.mapping[0] else "0.5" for k in wait.schema)
@@ -205,6 +207,10 @@ def tests():
             changes += [dict(output="3073"), dict(scores="1/0/0")]
         bad.extend([dict(rows[0], **change)]+rows[1:] for change in changes)
         bad.append([dict(fixtures[0], ms="19999")]+rows[1:])
+        bad.append([dict(failure(rows[0], "error"), ms="20000")]+rows[1:])
+        bad.append([failure(rows[0], "truncated")]+rows[1:])
+        if model == "qwen":
+            bad.append([dict(failure(rows[0], "truncated"), input="100", output="0", cached="0")]+rows[1:])
         bad.append(rows[:-1]+[dict(rows[-1], text_sha256="f"*64)])
         for altered in bad:
             try:

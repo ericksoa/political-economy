@@ -142,6 +142,14 @@ def plan(model):
             yield f"{i}\t{ROTATIONS.index(t.schema)}\t{data}\n"
 
 
+def usage(model, r):
+    if r["input"] == "-1" or r["output"] == "-1":
+        require(model == "decision" and r["status"] != "ok" and
+                r["input"] == r["output"] == "-1", "inconsistent missing usage")
+        return "-", "-"
+    return r["input"], r["output"]
+
+
 def convert(model, path):
     from run_effort import REPLY
     from effort_reference import HEADER as REFERENCE
@@ -162,14 +170,45 @@ def convert(model, path):
             pick, scores, cached = r["pick"], r["scores"], "-"
         book = (receipt(t, decode(t, pick)) if r["status"] == "ok" else
                 dict.fromkeys(HEADER.split(",")[17:], "-"))
-        inp, out = (r['input'],r['output']) if r['input'] != "-1" else ("-","-")
+        inp, out = usage(model, r)
         entry = dict(index=i, **t._asdict(), limit=LIMITS[t.effort], text_sha256=digest(t),
                      status=r["status"], pick=pick, scores=scores, ms=r["ms"], input=inp,
                      output=out, cached=cached, **book)
         yield {k:str(v) for k,v in entry.items()}
 
 
+def check_warmup(path):
+    from run_effort import REPLY
+    with path.open(encoding="ascii", newline="") as f:
+        reader = csv.DictReader(f)
+        require(reader.fieldnames == REPLY.split(","), "wrong warm-up header")
+        rows = list(reader)
+    require(len(rows) == 8, "incomplete clock controls")
+    for line, row in zip(plan("probe"), rows):
+        i, limit, digest, _ = line.split("\t")
+        require(None not in row and row["index"] == i and row["prompt_sha256"] == digest and
+                row["limit"] == limit and row["status"] == "ok" and 0 <= int(row["ms"]) < 20000 and
+                row["choice"] in ("a", "b", "c") and int(row["input"]) > 0 and
+                0 < int(row["output"]) <= OUTPUT and row["cached"] == "0", "invalid probe")
+    gaps = []
+    for a, b in zip(rows[::2], rows[1::2]):
+        require(a["input"] == b["input"], "input drift")
+        lo, hi = sorted((a,b), key=lambda x: int(x["limit"]))
+        gaps.append(int(hi["output"])-int(lo["output"]))
+    require(sum(x >= 64 for x in gaps) >= 3, "insufficient separation")
+    print("Clock controls passed, completion count differences", gaps)
+
+
 def tests():
+    for model, status, inp, out in (("decision", "error", "-1", "1"), ("decision", "error", "1", "-1"),
+                                   ("qwen", "error", "-1", "-1"), ("decision", "ok", "-1", "-1")):
+        try:
+            usage(model, dict(status=status, input=inp, output=out))
+        except ValueError:
+            continue
+        raise AssertionError("accepted inconsistent missing token counts")
+    require(usage("decision", dict(status="error", input="-1", output="-1")) == ("-", "-"),
+            "lost a missing count")
     for model in ("decision", "qwen"):
         trials = schedule(model)
         require(trials == schedule(model), "schedule drift")
@@ -196,11 +235,14 @@ def tests():
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--prepare", type=Path)
+    p.add_argument("--warmup", type=Path)
     p.add_argument("--ingest", type=Path)
     p.add_argument("--model", choices=["qwen","decision"])
     p.add_argument("--output", type=Path)
     args = p.parse_args()
     tests()
+    if args.warmup:
+        check_warmup(args.warmup)
     if args.prepare:
         args.prepare.mkdir(exist_ok=True)
         for key in ("probe", "qwen", "decision"):
