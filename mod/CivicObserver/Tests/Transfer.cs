@@ -1,0 +1,76 @@
+// Standalone study client. Only realized stages run in the first 71 markets.
+using System;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace CivicObserver
+{
+    internal static class Transfer
+    {
+        private const string Plan = "a887a94323689cecc97786fa09f51f2fb97c6660874f65be35aa28faf0a04235";
+        private static int count;
+        private static string Digest(byte[] bytes)
+        {
+            using (var h = SHA256.Create())
+                return BitConverter.ToString(h.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
+        }
+
+        private static int Ask(string[] lines, int offset, StreamWriter log)
+        {
+            var row = lines[offset].Split('\t');
+            string letters = row[4];
+            var q = letters.Length == 3 ? LocalModel.Question.MealABC : LocalModel.Question.LoanAB;
+            var menu = LocalModel.Menu(q, 0);
+            var data = Convert.FromBase64String(row[5]);
+            var prompt = Encoding.ASCII.GetString(data);
+            var clock = Stopwatch.StartNew();
+            var a = DecisionClient.Ask(prompt, q);
+            clock.Stop();
+            string status = clock.ElapsedMilliseconds >= LocalModel.DeadlineMs ? "late" :
+                a == null || a.Failure != null ? "error" :
+                !a.Scored || a.Scores == null || !LocalModel.Permitted(q, a.Selection) ? "invalid" : "ok";
+            string scores = status == "ok" ?
+                string.Join("/", Array.ConvertAll(menu, x => a.Scores[x].ToString("R", CultureInfo.InvariantCulture))) : "-";
+            log.WriteLine(string.Join(",", new object[] { ++count, offset + 1, string.Join("/", menu),
+                Digest(data), status, status == "ok" ? a.Selection : "-", scores, clock.ElapsedMilliseconds,
+                a == null ? -1 : a.Input, a == null ? -1 : a.Output }));
+            return status == "ok" ? letters.IndexOf(a.Selection, StringComparison.Ordinal) : -1;
+        }
+
+        private static int Main(string[] args)
+        {
+            if (args.Length != 2) return 2;
+            System.Threading.Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
+            var bytes = File.ReadAllBytes(args[0]);
+            if (Digest(bytes) != Plan) return 3;
+            var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
+            if (lines.Length != 3126) return 4;
+            if (args[1] == "--check") return 0;
+            using (var log = new StreamWriter(new FileStream(args[1], FileMode.CreateNew), Encoding.ASCII))
+            {
+                log.AutoFlush = true;
+                log.WriteLine("index,slot,labels,text_sha256,status,pick,scores,ms,input,output");
+                var run = Stopwatch.StartNew();
+                for (int i = 0; i < 426; i += 6)
+                {
+                    // Each block has ask, two responses, two counter replies, then job.
+                    int ask = Ask(lines, i, log);
+                    if (ask < 0 || ask == 2) continue;
+                    int answer = Ask(lines, i + 1 + ask, log);
+                    if (answer < 0 || answer == 2) continue;
+                    if (answer == 1 && Ask(lines, i + 3 + ask, log) != 0) continue;
+                    // Even the maximum agreed bill of five fits the fourteen-credit till.
+                    Ask(lines, i + 5, log);
+                }
+                Console.WriteLine("Linked {0} requests in {1} ms", count, run.ElapsedMilliseconds);
+                run.Restart();
+                for (int i = 426; i < lines.Length; ++i) Ask(lines, i, log);
+                Console.WriteLine("Conditional 2700 requests in {0} ms", run.ElapsedMilliseconds);
+            }
+            return 0;
+        }
+    }
+}
