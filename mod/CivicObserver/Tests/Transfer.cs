@@ -28,6 +28,7 @@ namespace CivicObserver
         private const string Reputation = "ebd38c33211911dac68a815b83714668fd7532710358d05d732b171eab5efe79";
         private const string Adaptive = "165c2d70f11023ae5adcf41f13e123f608d0d15bd762ea8368b69d7f0f710754";
         private const string Curiosity = "576981e56d45ab7f9079b0db487f85d8e1d0103170ae7dd2f2198a2739d50237";
+        private const string Recency = "208c5d46867aff37d76aef33d57e9165dcccc2fca6acc833699c5d1b2082c9a1";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -158,6 +159,61 @@ namespace CivicObserver
             }
         }
 
+        private sealed class DatedRecord
+        {
+            private readonly System.Collections.Generic.Queue<string> past =
+                new System.Collections.Generic.Queue<string>();
+            internal int Remaining = 4;
+
+            internal void Append(int date, string part, string outcome)
+            {
+                if (outcome != "P" && outcome != "F") throw new InvalidDataException("Missing outcome");
+                if (past.Count == 5) past.Dequeue();
+                past.Enqueue(date.ToString("00", CultureInfo.InvariantCulture) + part + "=" + outcome);
+            }
+
+            internal string Display(string order)
+            {
+                // Reorder a copy. The oldest observation always leaves the queue first.
+                string[] available = past.ToArray();
+                return string.Join(" ", Array.ConvertAll(order.ToCharArray(), k => available[k - '1']));
+            }
+        }
+
+        private static void RecencyRun(string[] lines, StreamWriter log)
+        {
+            var records = new System.Collections.Generic.Dictionary<string,DatedRecord>();
+            for (int i = 0; i < lines.Length; ++i)
+            {
+                var row = lines[i].Split('\t');
+                if (row[1] == "probe")
+                {
+                    Ask(lines, i, log);
+                    continue;
+                }
+                string key = row[2];
+                int day = int.Parse(row[6], CultureInfo.InvariantCulture);
+                if (day == 1)
+                {
+                    var initial = new DatedRecord();
+                    for (int j = 0; j < 5; j++) initial.Append(j + 8, "B", row[3][j].ToString());
+                    records.Add(key, initial);
+                }
+                var state = records[key];
+                bool buy = day > 1 && state.Remaining > 0 &&
+                    Ask(lines, i, log, state.Display(row[9]), state.Remaining) == 1;
+                var sale = lines[++i].Split('\t');
+                if (sale[1] != "sale" || sale[2] != key) throw new InvalidDataException("Unpaired trade");
+                if (buy)
+                {
+                    state.Remaining--;
+                    state.Append(day + 11, "B", sale[6]);
+                }
+                int choice = Ask(lines, i, log, state.Display(sale[8]));
+                if (choice == 1) state.Append(day + 12, "A", sale[7]);
+            }
+        }
+
         private static int Main(string[] args)
         {
             if (args.Length != 2) return 2;
@@ -174,11 +230,11 @@ namespace CivicObserver
             bool outsideStudy = digest == Outside || digest == Wording;
             bool graceStudy = digest == Grace;
             bool historyStudy = digest == History || digest == Refresh || digest == Reputation;
-            bool trustStudy = digest == Trust || historyStudy || digest == Adaptive || digest == Curiosity;
+            bool trustStudy = digest == Trust || historyStudy || digest == Adaptive || digest == Curiosity || digest == Recency;
             if (!trustStudy && !outsideStudy && !graceStudy && !reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
                 !bargainStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            int expected = digest == Curiosity ? 23424 : digest == Adaptive ? 11520 : digest == Reputation ? 9216 : digest == Refresh ? 1280 : digest == Trust ? 2800 : digest == History ? 3200 :
+            int expected = digest == Recency ? 19360 : digest == Curiosity ? 23424 : digest == Adaptive ? 11520 : digest == Reputation ? 9216 : digest == Refresh ? 1280 : digest == Trust ? 2800 : digest == History ? 3200 :
                 digest == Wording ? 1120 : outsideStudy ? 1820 : graceStudy ? 444 : reofferStudy ? 13824 :
                 bargainStudy ? 2304 : pairingStudy ? 6144 :
                 identityStudy ? 4576 : rolesStudy ? 5256 : subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
@@ -189,6 +245,12 @@ namespace CivicObserver
                 log.AutoFlush = true;
                 log.WriteLine("index,slot,labels,text_sha256,status,pick,scores,ms,input,output");
                 var run = Stopwatch.StartNew();
+                if (digest == Recency)
+                {
+                    RecencyRun(lines, log);
+                    Console.WriteLine("Recency {0} requests in {1} ms", count, run.ElapsedMilliseconds);
+                    return 0;
+                }
                 if (digest == Curiosity)
                 {
                     CuriosityRun(lines, log);
