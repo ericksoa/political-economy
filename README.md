@@ -6,6 +6,16 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Would the shop still buy if we changed its name?
+
+Lemon offers a meal to Coral. Buying it and paying the courier earns Coral one credit. The AI buys. Exchange the signs, keep the deal identical, and the AI passes. Both decisions repeated exactly.
+
+In the [shop identity experiment](docs/studies/2027-01-01-identity-results.md), changing only the names changed **10 of 16 purchases** on the starting deal. When higher prices, wages or travel times turned the same profit into a loss, the shop correctly switched from buying to passing in **49 of 96 comparisons**. Across all profitable offers the names changed 36 of 192 sales. Showing the cash calculation removed those 36 reversals, but the buyer still took losing deals.
+
+We also [reran the city fund](docs/studies/2027-01-01-identity-results.md#did-hiding-the-names-stabilize-the-funding-result). With arrival times shown, twenty credits bought six extra dinners under the original shop names, sixteen with the names exchanged and one using roles alone. This sensitivity limits what we can infer about actual policy.
+
+Run `python3 -B research/identity_receipt.py --pair Lemon --prompts` to [inspect the three answers](research/identity_receipt.py) with no model or game running. [Next](docs/studies/2027-01-01-identity-results.md#next-experiment) we’ll test how to reduce name sensitivity while preserving real responses to costs.
+
 ## How many dinners did twenty public credits buy?
 
 The city paid a shop one credit each time it got food to a waiting family before closing. Twenty receipts passed the checks. **How many families would have eaten anyway?**
@@ -14,7 +24,7 @@ In the [funding experiment](docs/studies/2027-01-01-subsidy-results.md), 13 paid
 
 The model’s choices depended heavily on the wording. Swapping only the two shop names changed the sale outcome in 65 of 71 discount negotiations. Showing the receiving shop its cash gain changed which policy served the most meals. These local AI choices and simulated transactions leave the real policy question open.
 
-Run `python3 -B research/subsidy_results.py --market 98` to follow a dinner the city payment helped secure. Try `--market 125` to see a sale that went through only without the city offer. [Next](docs/studies/2027-01-01-subsidy-results.md#next-experiment) we’ll test whether the shops respond more to their names or to the economics of a deal.
+Run `python3 -B research/subsidy_results.py --market 98` to follow a dinner the city payment helped secure. Try `--market 125` to see a sale that went through only without the city offer. The [follow-up](docs/studies/2027-01-01-identity-results.md) separates the shop names from the deal.
 
 ## Can the courier make it in time?
 

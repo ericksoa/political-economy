@@ -14,7 +14,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Delivery funding completed · 1 January 2027 UTC.** The [municipal fund study](studies/2027-01-01-subsidy-results.md) compared three ways to pay for the last meal. With original shop names and arrival times, the city funded 20 sales for a gain of six meals over private terms. A seller discount added two. Showing the cash consequences reversed the ranking of the two interventions. The first 20 credits reached different markets when the application order was reversed.
 
-The [next comparison](studies/2027-01-01-subsidy-results.md#next-experiment) will measure the effect of naming the shops against the effect of changing their margins. The broader five-city question remains open. The original proposal follows.
+**Shop identity completed · 1 January 2027 UTC.** The [incentive test](studies/2027-01-01-identity-results.md) found 36 sale reversals in 192 profitable name swaps across fresh labels. Adding cash calculations removed these reversals but did not eliminate loss-making purchases. Role labels alone did not resolve the problem. Across 192 role-only choices the calculated display increased forgone cash from 45 to 76 credits.
+
+The [next experiment](studies/2027-01-01-identity-results.md#next-experiment) asks whether spending a second call on the same contract with exchanged names improves decisions on unseen terms. Require both greater consistency and better economic outcomes. The broader five-city question remains open. The original proposal follows.
 
 ## Why ask now?
 
