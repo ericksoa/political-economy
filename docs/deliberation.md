@@ -26,7 +26,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Reputation recovery completed · 1 January 2027 UTC.** The [recovery study](studies/2027-01-01-reputation-results.md) held model and task constant. Five recent public observations yielded 307 correct choices after large switches and 354 in stable controls. A simple counting rule scored 293 and 368, respectively. Each scored 661 of 768 when the groups were weighted equally. This makes the information supplied to each decision an important part of the comparison.
 
-The [next study](studies/2027-01-01-reputation-results.md#next-experiment) asks whether suppliers can recognize when to shorten their memory or pay for new evidence without being told when reliability changed. The broader five-city question remains open. The original proposal follows.
+**Adaptive memory completed · 1 January 2027 UTC.** In the [adaptive study](studies/2027-01-01-adaptive-results.md), a fixed rule decided which earlier outcomes to show. The model chose contracts. In the wide comparison the rule shortened the record on 184 of 960 decisions, improving 112 choices and worsening 37 compared with full history. Adaptive memory narrowly led the five-observation window on expected receipts. The counting benchmark ranked the five-observation window first. The evidence policy and the decision-maker both matter.
+
+The [next study](studies/2027-01-01-adaptive-results.md#next-experiment) asks whether the model can decide when a fresh observation justifies the price and an extra decision. The broader five-city question remains open. The original proposal follows.
 
 ## Why ask now?
 

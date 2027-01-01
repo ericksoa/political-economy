@@ -6,6 +6,14 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## When should a supplier forget?
+
+Alderwick became a reliable buyer on day seven. Its supplier finally trusted it on day eleven. In one future the recovery lasted. In another it had ended that morning. [Both buyers looked identical to the supplier](docs/studies/2027-01-01-adaptive-results.md#follow-alderwick-through-three-futures), and both paid. Seeing a successful sale told us little about whether the choice was sound.
+
+We tested a rule that shows the latest five outcomes when they contradict the older record. A local AI chose each contract in a fictional market outside Cities II. Across 960 decisions with large differences in reliability, adaptive memory earned **112.50 more expected credits than full history and just three more than always showing five**. That small lead depended on which buyers we included. In actual payments, always showing five earned five more credits and delivered nine more meals.
+
+[Read the findings](docs/studies/2027-01-01-adaptive-results.md) or replay Alderwick with `python3 -B research/adaptive_results.py --block 1 --path boost --arm adaptive --prompts`. Change `boost` to `up` to see a lasting recovery. [Next we’ll let the model decide whether to pay for information.](docs/studies/2027-01-01-adaptive-results.md#next-experiment)
+
 ## Can a buyer recover from a bad reputation?
 
 Estuary paid for one of its first twelve orders. Then it paid for fifteen straight. With the full public record, its supplier still took three guaranteed credits every day. With only the latest five outcomes, the supplier risked the sale for five credits on day four and kept doing so.
@@ -14,7 +22,7 @@ In the [reputation experiment](docs/studies/2027-01-01-reputation-results.md), s
 
 The shorter public record also delivered 40 extra meals after large switches. [Who ate?](docs/studies/2027-01-01-reputation-results.md#whose-dinner-changed) Families served by deteriorating buyers received 53 more meals, while families served by improving buyers received 13 fewer. These were local AI choices on fictional accounts outside Cities II.
 
-Run `python3 -B research/reputation_results.py --block 4 --path up --arm recent` to follow Estuary. Try `python3 -B research/reputation_mix.py --share 0.10` to see what happens if only one buyer in ten changes. [Next we’ll test whether a supplier can tell when its records have gone stale.](docs/studies/2027-01-01-reputation-results.md#next-experiment)
+Run `python3 -B research/reputation_results.py --block 4 --path up --arm recent` to follow Estuary. Try `python3 -B research/reputation_mix.py --share 0.10` to see what happens if only one buyer in ten changes. The [adaptive memory experiment](docs/studies/2027-01-01-adaptive-results.md) tests when older records become misleading.
 
 ## Can a supplier learn who will pay?
 
