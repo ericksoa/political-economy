@@ -17,6 +17,7 @@ namespace CivicObserver
         private const string Roles = "c349e5128c9085f5346a0024f169a884bdda4238d59080c1a8b71d42026a6416";
         private const string Pairing = "68e71c8997a412a59b5e2eb58cd4efdd6832b9977522e5cd3a4ee1ae167a0bd8";
         private const string Bargain = "2ceb4a3b1738551a06db400dae7d5e634b19b4da71e7da6704198279a683c343";
+        private const string Reoffer = "500d307ed6d000d863d85490275fff30c2a08bf2b5a93b0e0c5a6d7e590b3117";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -58,11 +59,12 @@ namespace CivicObserver
             bool rolesStudy = digest == Roles;
             bool pairingStudy = digest == Pairing;
             bool bargainStudy = digest == Bargain;
-            if (!clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
+            bool reofferStudy = digest == Reoffer;
+            if (!reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
                 !bargainStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            int expected = bargainStudy ? 2304 : pairingStudy ? 6144 : identityStudy ? 4576 : rolesStudy ? 5256 :
-                subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
+            int expected = reofferStudy ? 13824 : bargainStudy ? 2304 : pairingStudy ? 6144 :
+                identityStudy ? 4576 : rolesStudy ? 5256 : subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
             if (lines.Length != expected) return 4;
             if (args[1] == "--check") return 0;
             using (var log = new StreamWriter(new FileStream(args[1], FileMode.CreateNew), Encoding.ASCII))
@@ -70,6 +72,32 @@ namespace CivicObserver
                 log.AutoFlush = true;
                 log.WriteLine("index,slot,labels,text_sha256,status,pick,scores,ms,input,output");
                 var run = Stopwatch.StartNew();
+                if (reofferStudy)
+                {
+                    // Two fresh negotiations per market. The unannounced path also supplies
+                    // the stop baseline, up to and including any refusal.
+                    for (int j = 0; j < lines.Length; j += 6)
+                    {
+                        if (Ask(lines, j, log) != 0) continue;
+                        int reply = Ask(lines, j + 1, log);
+                        if (reply < 0 || reply == 2) continue;
+                        if (reply == 1)
+                        {
+                            int answer = Ask(lines, j + 2, log);
+                            if (answer < 0) continue;
+                            if (answer == 1)
+                            {
+                                // The pinned plan compares forecast arrival with closing time.
+                                if (lines[j].Split('\t')[1] != "open") continue;
+                                if (Ask(lines, j + 3, log) != 0) continue;
+                                if (Ask(lines, j + 4, log) != 0) continue;
+                            }
+                        }
+                        Ask(lines, j + 5, log);
+                    }
+                    Console.WriteLine("Reoffer {0} requests in {1} ms", count, run.ElapsedMilliseconds);
+                    return 0;
+                }
                 if (subsidyStudy || rolesStudy || bargainStudy)
                 {
                     // One preassigned quote or no offer. Never send an unreached snapshot.
