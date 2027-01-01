@@ -28,7 +28,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Adaptive memory completed · 1 January 2027 UTC.** In the [adaptive study](studies/2027-01-01-adaptive-results.md), a fixed rule decided which earlier outcomes to show. The model chose contracts. In the wide comparison the rule shortened the record on 184 of 960 decisions, improving 112 choices and worsening 37 compared with full history. Adaptive memory narrowly led the five-observation window on expected receipts. The counting benchmark ranked the five-observation window first. The evidence policy and the decision-maker both matter.
 
-The [next study](studies/2027-01-01-adaptive-results.md#next-experiment) asks whether the model can decide when a fresh observation justifies the price and an extra decision. The broader five-city question remains open. The original proposal follows.
+**Information purchases completed · 1 January 2027 UTC.** In [The price of curiosity](studies/2027-01-01-curiosity-results.md), giving suppliers a separate decision to buy evidence reduced expected net receipts by 101 credits across 960 orders in the primary comparison. The extra 778 calls took 21.260 seconds of service. In a separate test, 255 of 256 choices to buy fell on histories where an update could change the contract. In the main simulation only four of 62 purchases changed the immediate choice. The value of asking another question depended on the evidence the answer actually supplied.
+
+The [next study](studies/2027-01-01-curiosity-results.md#next-experiment) will vary dates and display order independently to test the effect of one recent failure. The broader five-city question remains open. The original proposal follows.
 
 ## Why ask now?
 

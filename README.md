@@ -6,13 +6,21 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Would you pay for one more piece of evidence?
+
+Russet saw five straight payments from Windfall, then spent one credit to check a separate order. That order had failed. For the next eighteen days Russet chose a guaranteed three credits. Each safe sale left it with the same evidence, even though Windfall’s chance of paying stayed at 90%.
+
+In [The price of curiosity](docs/studies/2027-01-01-curiosity-results.md), we gave AI suppliers a budget and asked them to buy or skip a receipt before selecting a contract. Across 960 orders in the main comparison, suppliers bought 62 checks. Only four changed that day’s choice. **Expected net receipts fell by 101 credits** compared with no checks. Fees cost 62 and the resulting contract choices cost another 39 over twenty days. Families received one additional meal.
+
+In isolated questions, 255 of 256 decisions to buy came when a receipt could change the contract. Why did so few purchases help in the simulation? [Follow Windfall and Poplar](docs/studies/2027-01-01-curiosity-results.md#follow-the-money) or run `python3 -B research/curiosity_results.py --block 3 --path high --arm agent --prompts`. All transactions used fictional accounts outside Cities II. [Next we’ll test why a failure carries so much weight when it comes last.](docs/studies/2027-01-01-curiosity-results.md#next-experiment)
+
 ## When should a supplier forget?
 
 Alderwick became a reliable buyer on day seven. Its supplier finally trusted it on day eleven. In one future the recovery lasted. In another it had ended that morning. [Both buyers looked identical to the supplier](docs/studies/2027-01-01-adaptive-results.md#follow-alderwick-through-three-futures), and both paid. Seeing a successful sale told us little about whether the choice was sound.
 
 We tested a rule that shows the latest five outcomes when they contradict the older record. A local AI chose each contract in a fictional market outside Cities II. Across 960 decisions with large differences in reliability, adaptive memory earned **112.50 more expected credits than full history and just three more than always showing five**. That small lead depended on which buyers we included. In actual payments, always showing five earned five more credits and delivered nine more meals.
 
-[Read the findings](docs/studies/2027-01-01-adaptive-results.md) or replay Alderwick with `python3 -B research/adaptive_results.py --block 1 --path boost --arm adaptive --prompts`. Change `boost` to `up` to see a lasting recovery. [Next we’ll let the model decide whether to pay for information.](docs/studies/2027-01-01-adaptive-results.md#next-experiment)
+[Read the findings](docs/studies/2027-01-01-adaptive-results.md) or replay Alderwick with `python3 -B research/adaptive_results.py --block 1 --path boost --arm adaptive --prompts`. Change `boost` to `up` to see a lasting recovery. In the [next experiment](docs/studies/2027-01-01-curiosity-results.md) the model chose whether to buy evidence.
 
 ## Can a buyer recover from a bad reputation?
 
