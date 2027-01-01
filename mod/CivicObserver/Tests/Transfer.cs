@@ -27,6 +27,7 @@ namespace CivicObserver
         private const string Refresh = "a9fd7a1eacebc16714cbcf1015b15b70773f2f5a694553dd0db058eabfd44178";
         private const string Reputation = "ebd38c33211911dac68a815b83714668fd7532710358d05d732b171eab5efe79";
         private const string Adaptive = "165c2d70f11023ae5adcf41f13e123f608d0d15bd762ea8368b69d7f0f710754";
+        private const string Curiosity = "576981e56d45ab7f9079b0db487f85d8e1d0103170ae7dd2f2198a2739d50237";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -34,7 +35,7 @@ namespace CivicObserver
                 return BitConverter.ToString(h.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
         }
 
-        private static int Ask(string[] lines, int offset, StreamWriter log, string history = null)
+        private static int Ask(string[] lines, int offset, StreamWriter log, string history = null, int balance = -1)
         {
             var row = lines[offset].Split('\t');
             string letters = row[4];
@@ -46,6 +47,11 @@ namespace CivicObserver
             {
                 if (!prompt.Contains("__HISTORY__")) throw new InvalidDataException("Missing prior record");
                 prompt = prompt.Replace("__HISTORY__", history);
+                if (balance >= 0)
+                {
+                    if (!prompt.Contains("__BALANCE__")) throw new InvalidDataException("Missing balance");
+                    prompt = prompt.Replace("__BALANCE__", balance.ToString(CultureInfo.InvariantCulture));
+                }
                 data = Encoding.ASCII.GetBytes(prompt);
             }
             var clock = Stopwatch.StartNew();
@@ -108,6 +114,50 @@ namespace CivicObserver
             }
         }
 
+        private static void CuriosityRun(string[] lines, StreamWriter log)
+        {
+            var records = new System.Collections.Generic.Dictionary<string,Record>();
+            for (int i = 0; i < lines.Length; ++i)
+            {
+                var row = lines[i].Split('\t');
+                string arm = row[1], key = row[2];
+                if (arm == "probe")
+                {
+                    Ask(lines, i, log);
+                    continue;
+                }
+                int day = int.Parse(row[6], CultureInfo.InvariantCulture);
+                int price = int.Parse(row[7], CultureInfo.InvariantCulture);
+                int budget = int.Parse(row[8], CultureInfo.InvariantCulture);
+                if (day == 1) records.Add(key, new Record { Past = row[3] });
+                var state = records[key];
+                int remaining = budget - state.Spent;
+                bool pay = false;
+                if (day > 1 && remaining >= price)
+                {
+                    if (arm == "scheduled" || arm == "selective")
+                        pay = state.Buy(arm, day);
+                    else if (arm != "own")
+                        pay = Ask(lines, i, log, state.Past, remaining) == 1;
+                }
+                // The offer slot contains neither receipt nor private result. Open
+                // yesterday's reference only after committing to the registry fee.
+                var sale = lines[++i].Split('\t');
+                if (sale[1] != "sale" || sale[2] != key) throw new InvalidDataException("Unpaired trade");
+                if (pay)
+                {
+                    state.Spent += price;
+                    state.Last = day;
+                    if (sale[6] != "P" && sale[6] != "F") throw new InvalidDataException("Missing receipt");
+                    state.Past = state.Past.Substring(1) + sale[6];
+                }
+                int choice = Ask(lines, i, log, state.Past);
+                state.Quiet = choice == 0 ? state.Quiet + 1 : 0;
+                state.Failed = choice == 1 && sale[7] == "F";
+                if (choice == 1) state.Past = state.Past.Substring(1) + sale[7];
+            }
+        }
+
         private static int Main(string[] args)
         {
             if (args.Length != 2) return 2;
@@ -124,11 +174,11 @@ namespace CivicObserver
             bool outsideStudy = digest == Outside || digest == Wording;
             bool graceStudy = digest == Grace;
             bool historyStudy = digest == History || digest == Refresh || digest == Reputation;
-            bool trustStudy = digest == Trust || historyStudy || digest == Adaptive;
+            bool trustStudy = digest == Trust || historyStudy || digest == Adaptive || digest == Curiosity;
             if (!trustStudy && !outsideStudy && !graceStudy && !reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
                 !bargainStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            int expected = digest == Adaptive ? 11520 : digest == Reputation ? 9216 : digest == Refresh ? 1280 : digest == Trust ? 2800 : digest == History ? 3200 :
+            int expected = digest == Curiosity ? 23424 : digest == Adaptive ? 11520 : digest == Reputation ? 9216 : digest == Refresh ? 1280 : digest == Trust ? 2800 : digest == History ? 3200 :
                 digest == Wording ? 1120 : outsideStudy ? 1820 : graceStudy ? 444 : reofferStudy ? 13824 :
                 bargainStudy ? 2304 : pairingStudy ? 6144 :
                 identityStudy ? 4576 : rolesStudy ? 5256 : subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
@@ -139,6 +189,12 @@ namespace CivicObserver
                 log.AutoFlush = true;
                 log.WriteLine("index,slot,labels,text_sha256,status,pick,scores,ms,input,output");
                 var run = Stopwatch.StartNew();
+                if (digest == Curiosity)
+                {
+                    CuriosityRun(lines, log);
+                    Console.WriteLine("Curiosity {0} requests in {1} ms", count, run.ElapsedMilliseconds);
+                    return 0;
+                }
                 if (digest == Adaptive)
                 {
                     AdaptiveRun(lines, log);
