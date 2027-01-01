@@ -31,7 +31,7 @@ def queue():
 
 
 @lru_cache(None)
-def schedule():
+def schedule(roles=False):
     rng = Random(SEED+1)
     cohort = [m for m in queue() if markets()[m]["leftover"]]
     decks = {stage: [] for stage in STAGES}
@@ -44,7 +44,8 @@ def schedule():
                 decks[stage] = list(formats("job" if stage == "ask" else stage))
                 rng.shuffle(decks[stage])
             styles[stage] = decks[stage].pop()
-        for policy, names, display in product(POLICIES, NAMES, DISPLAYS):
+        identifiers = NAMES + ("roles",) if roles else NAMES
+        for policy, names, display in product(POLICIES, identifiers, DISPLAYS):
             block = [Slot(episode, m, policy, names, display, 0, seller, stage, *styles[stage])
                      for stage in STAGES]
             blocks.append(block)
@@ -54,7 +55,7 @@ def schedule():
     rng.shuffle(blocks)
     rng.shuffle(repeats)
     slots = tuple(t for block in blocks+repeats for t in block)
-    require(len(slots) == Count*4 == len(set(slots)), "incorrect negotiation schedule")
+    require(len(slots) == (5256 if roles else Count*4) == len(set(slots)), "incorrect negotiation schedule")
     return slots
 
 
@@ -65,6 +66,11 @@ def options(t):
 
 
 def prompt(t):
+    if t.names == "roles":
+        # Remove the address everywhere, including the worker's route. Keep physical books unchanged.
+        text = prompt(t._replace(names="original"))
+        src, dst = ("North", "South") if t.seller == "N" else ("South", "North")
+        return text.replace(src, "Supplier").replace(dst, "Receiver")
     shown = t.seller if t.names == "original" else ("S" if t.seller == "N" else "N")
     if t.stage == "job":
         return courier_prompt(Trial(shown, 2, 8, "job", "1", t.menu, t.mapping))
@@ -97,8 +103,8 @@ def prompt(t):
     return "\n".join(lines+[f"{t.mapping[int(j)]}: {actions[int(j)]}" for j in t.menu])
 
 
-def plan():
-    for i, t in enumerate(schedule(), 1):
+def plan(roles=False):
+    for i, t in enumerate(schedule(roles), 1):
         encoded = base64.b64encode(prompt(t).encode("ascii")).decode()
         yield f"{i}\t{t.episode}\t{t.stage}\t{t.policy}\t{t.mapping}\t{encoded}\n"
 
@@ -107,8 +113,8 @@ def key(t):
     return "abc"[:len(options(t))]
 
 
-def reached():
-    for i in range(1, len(schedule())+1, 4):
+def reached(roles=False):
+    for i in range(1, len(schedule(roles))+1, 4):
         if (yield i) not in ("two", "three"):
             continue
         action = yield i+1
@@ -120,14 +126,14 @@ def reached():
         yield i+3
 
 
-def process(records, raw=False):
-    path = reached()
+def process(records, raw=False, roles=False):
+    path = reached(roles)
     slot = next(path)
     rows = []
     fields = set((RAW if raw else FIELDS).split(","))
     stream = iter(records)
     while True:
-        t = schedule()[slot-1]
+        t = schedule(roles)[slot-1]
         r = next(stream, None)
         i = len(rows)+1
         tag = f"call {i}"
@@ -163,13 +169,14 @@ def recorded():
     return process(read("subsidy-calls.csv", FIELDS))
 
 
-def index(rows, repeat=0):
+def index(rows, repeat=0, roles=False):
     groups = {}
     for r in rows:
         if int(r["repeat"]) == repeat:
             k = (int(r["market"]), r["policy"], r["names"], r["display"])
             groups.setdefault(k, []).append(r)
-    require(len(groups) == (24 if repeat else 852), "missing negotiation block")
+    expected = (36 if repeat else 1278) if roles else (24 if repeat else 852)
+    require(len(groups) == expected, "missing negotiation block")
     return groups
 
 
@@ -194,13 +201,13 @@ def viewer(rows):
     return dict(markets=out)
 
 
-def synthetic(mode="varied"):
-    path = reached()
+def synthetic(mode="varied", roles=False):
+    path = reached(roles)
     slot = next(path)
     n = 0
     while True:
         n += 1
-        t = schedule()[slot-1]
+        t = schedule(roles)[slot-1]
         if mode == "counter":
             j = int(t.stage == "response")
         elif mode == "direct":

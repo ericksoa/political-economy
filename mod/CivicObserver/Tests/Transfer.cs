@@ -13,6 +13,8 @@ namespace CivicObserver
         private const string Plan = "a887a94323689cecc97786fa09f51f2fb97c6660874f65be35aa28faf0a04235";
         private const string Clock = "65fa7994b1f96ffaf6736d89d02f4df769b4196ec63347e254ab85ca418f3991";
         private const string Subsidy = "fcf34824e980831cd7ded641e8862f42793b9ddaae978627579937d2761f1cf7";
+        private const string Identity = "e2fc363fb7989a747876a5b6f4995523db42baefaf5d3ccc4584b58666dfff84";
+        private const string Roles = "c349e5128c9085f5346a0024f169a884bdda4238d59080c1a8b71d42026a6416";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -50,16 +52,20 @@ namespace CivicObserver
             string digest = Digest(bytes);
             bool clockStudy = digest == Clock;
             bool subsidyStudy = digest == Subsidy;
-            if (!clockStudy && !subsidyStudy && digest != Plan) return 3;
+            bool identityStudy = digest == Identity;
+            bool rolesStudy = digest == Roles;
+            if (!clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            if (lines.Length != (subsidyStudy ? 3504 : clockStudy ? 432 : 3126)) return 4;
+            int expected = identityStudy ? 4576 : rolesStudy ? 5256 :
+                subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
+            if (lines.Length != expected) return 4;
             if (args[1] == "--check") return 0;
             using (var log = new StreamWriter(new FileStream(args[1], FileMode.CreateNew), Encoding.ASCII))
             {
                 log.AutoFlush = true;
                 log.WriteLine("index,slot,labels,text_sha256,status,pick,scores,ms,input,output");
                 var run = Stopwatch.StartNew();
-                if (subsidyStudy)
+                if (subsidyStudy || rolesStudy)
                 {
                     // One preassigned quote or no offer. Never send an unreached snapshot.
                     for (int j = 0; j < lines.Length; j += 4)
@@ -74,10 +80,10 @@ namespace CivicObserver
                     Console.WriteLine("Funding {0} requests in {1} ms", count, run.ElapsedMilliseconds);
                     return 0;
                 }
-                if (clockStudy)
+                if (clockStudy || identityStudy)
                 {
                     for (int j = 0; j < lines.Length; ++j) Ask(lines, j, log);
-                    Console.WriteLine("Clock {0} requests in {1} ms", count, run.ElapsedMilliseconds);
+                    Console.WriteLine("{0} {1} requests in {2} ms", identityStudy ? "Identity" : "Clock", count, run.ElapsedMilliseconds);
                     return 0;
                 }
                 for (int i = 0; i < 426; i += 6)
