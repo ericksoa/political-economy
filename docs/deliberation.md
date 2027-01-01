@@ -10,7 +10,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Shared warehouse completed · 1 January 2027 UTC.** The [paired market study](studies/2027-01-01-allocation-results.md) ran 1,176 local requests. Giving Qwen shops more inference added 14 meals under first-come allocation across 288 comparisons. It helped in four menu orders and hurt in two. With Decision 8B orders, alternating deliveries added 71 meals when both districts needed three. With four families near North and two near South, it cost 41 meals. These market replays waited for replies. The effect of deadlines remains open.
 
-The [next test](studies/2027-01-01-allocation-results.md#next-experiment) follows a single paid delivery from an overstocked shop to one with an empty shelf. Match the orders and costs before introducing a deadline. The original research proposal follows.
+**Paid delivery completed · 1 January 2027 UTC.** The [courier study](studies/2027-01-01-transfer-results.md) asked both shops to negotiate and a courier to choose whether to work. All 71 eligible deals reached the family exactly at minute ten. The model took a median of 102 milliseconds of service across the four decisions per deal. Bargaining time was an imposed rule. When a longer trip made bargaining too slow, showing arrival times reduced counteroffers from 72 to three in a separate test. Giving the shop cash consequences too led to 72 passes at a break-even price.
+
+The next comparison asks [who should fund the last credit](studies/2027-01-01-transfer-results.md#next-experiment). The wider five-city question remains open. The original research proposal follows.
 
 ## Why ask now?
 

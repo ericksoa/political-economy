@@ -6,13 +6,23 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Can the courier make it in time?
+
+S2 is still waiting at the empty shop. Across town North has a meal to spare. Its manager asks three credits. South offers one. North agrees. A courier takes the job for two. The bargaining takes four minutes and the ride takes six. **Dinner arrives at minute ten, the last moment S2 can buy it.**
+
+In [71 negotiations](docs/studies/2027-01-01-transfer-results.md), Nemotron Decision 8B made the choices for both shops and the courier. The deals recovered all 71 meals stranded at shops. Another 94 meals stayed in the warehouse. The decisions ran locally, with fictional payments and travel times outside the game.
+
+When the ride took eight minutes, bargaining could no longer work. In a [separate test](docs/studies/2027-01-01-transfer-results.md#would-showing-arrival-times-change-the-offer), showing arrival times cut counteroffers from 72 to three. Adding a line showing that buying directly and walking away both broke even led the shop to pass all 72 times. Only buying could feed the family.
+
+Run `python3 -B research/transfer_results.py --episode 63` to [follow the contract](research/transfer_results.py), including what happens when the courier arrives late. [Next](docs/studies/2027-01-01-transfer-results.md#next-experiment) we’ll test who pays to make that last delivery worth taking.
+
 ## Who gets the last meal?
 
 Two shopkeepers, six families and six meals. Both shops ordered four. The first received four and sold three. The second received two, sold both and had to turn **family S2** away. Across town, a meal sat unsold.
 
 In the [shared warehouse experiment](docs/studies/2027-01-01-allocation-results.md), both orders maximized the shop’s expected profit on the busy forecast. We replayed the same Nemotron Decision orders under two delivery rules. With three families at each shop, splitting stock evenly served **71 more meals across 288 comparisons**. With four families at North and two at South, the same rule served **41 fewer meals**. This was a standalone model experiment on fictional accounts.
 
-Run `python3 -B research/allocation_receipt.py` to [follow the payments](research/allocation_receipt.py). Try `--north 4` to see the reversal or `--reverse` to change who reaches the counter first. The [next experiment](docs/studies/2027-01-01-allocation-results.md#next-experiment) asks whether a paid delivery between shops could get that meal to S2 in time.
+Run `python3 -B research/allocation_receipt.py` to [follow the payments](research/allocation_receipt.py). Try `--north 4` to see the reversal or `--reverse` to change who reaches the counter first. The [courier study](docs/studies/2027-01-01-transfer-results.md) starts from those same orders.
 
 ## Can a city think too much?
 
