@@ -24,6 +24,7 @@ namespace CivicObserver
         private const string Wording = "68f55553d579f00d004dfc96f62800574e85fd167f814a893700d0ef66958579";
         private const string Trust = "5ba2c31fe166126104919477df885a738dbe4e3eaeb20d84b96e6baf9e2b6e7f";
         private const string History = "e17356736448bcca7b9d34fc5788b7f4184b2f4ecccac25233dd31e2acdb12e1";
+        private const string Refresh = "a9fd7a1eacebc16714cbcf1015b15b70773f2f5a694553dd0db058eabfd44178";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -74,11 +75,12 @@ namespace CivicObserver
             bool reofferStudy = digest == Reoffer || digest == Notice;
             bool outsideStudy = digest == Outside || digest == Wording;
             bool graceStudy = digest == Grace;
-            bool trustStudy = digest == Trust || digest == History;
+            bool historyStudy = digest == History || digest == Refresh;
+            bool trustStudy = digest == Trust || historyStudy;
             if (!trustStudy && !outsideStudy && !graceStudy && !reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
                 !bargainStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            int expected = digest == Trust ? 2800 : digest == History ? 3200 :
+            int expected = digest == Refresh ? 1280 : digest == Trust ? 2800 : digest == History ? 3200 :
                 digest == Wording ? 1120 : outsideStudy ? 1820 : graceStudy ? 444 : reofferStudy ? 13824 :
                 bargainStudy ? 2304 : pairingStudy ? 6144 :
                 identityStudy ? 4576 : rolesStudy ? 5256 : subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
@@ -94,7 +96,7 @@ namespace CivicObserver
                     var seen = new System.Collections.Generic.Dictionary<string,string>();
                     for (int i = 0; i < lines.Length; ++i)
                     {
-                        if (digest == History)
+                        if (historyStudy)
                         {
                             var row = lines[i].Split('\t');
                             if (row[1] == "own")
@@ -110,7 +112,7 @@ namespace CivicObserver
                         }
                         Ask(lines, i, log);
                     }
-                    Console.WriteLine("{0} {1} requests in {2} ms", digest == Trust ? "Risk" : "History", count, run.ElapsedMilliseconds);
+                    Console.WriteLine("{0} {1} requests in {2} ms", digest == Trust ? "Risk" : digest == Refresh ? "Refresh" : "History", count, run.ElapsedMilliseconds);
                     return 0;
                 }
                 if (graceStudy)
