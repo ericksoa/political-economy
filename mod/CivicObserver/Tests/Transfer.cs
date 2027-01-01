@@ -11,6 +11,7 @@ namespace CivicObserver
     internal static class Transfer
     {
         private const string Plan = "a887a94323689cecc97786fa09f51f2fb97c6660874f65be35aa28faf0a04235";
+        private const string Clock = "65fa7994b1f96ffaf6736d89d02f4df769b4196ec63347e254ab85ca418f3991";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -45,15 +46,23 @@ namespace CivicObserver
             if (args.Length != 2) return 2;
             System.Threading.Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
             var bytes = File.ReadAllBytes(args[0]);
-            if (Digest(bytes) != Plan) return 3;
+            string digest = Digest(bytes);
+            bool clockStudy = digest == Clock;
+            if (!clockStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            if (lines.Length != 3126) return 4;
+            if (lines.Length != (clockStudy ? 432 : 3126)) return 4;
             if (args[1] == "--check") return 0;
             using (var log = new StreamWriter(new FileStream(args[1], FileMode.CreateNew), Encoding.ASCII))
             {
                 log.AutoFlush = true;
                 log.WriteLine("index,slot,labels,text_sha256,status,pick,scores,ms,input,output");
                 var run = Stopwatch.StartNew();
+                if (clockStudy)
+                {
+                    for (int j = 0; j < lines.Length; ++j) Ask(lines, j, log);
+                    Console.WriteLine("Clock {0} requests in {1} ms", count, run.ElapsedMilliseconds);
+                    return 0;
+                }
                 for (int i = 0; i < 426; i += 6)
                 {
                     // Each block has ask, two responses, two counter replies, then job.
