@@ -26,6 +26,7 @@ namespace CivicObserver
         private const string History = "e17356736448bcca7b9d34fc5788b7f4184b2f4ecccac25233dd31e2acdb12e1";
         private const string Refresh = "a9fd7a1eacebc16714cbcf1015b15b70773f2f5a694553dd0db058eabfd44178";
         private const string Reputation = "ebd38c33211911dac68a815b83714668fd7532710358d05d732b171eab5efe79";
+        private const string Adaptive = "165c2d70f11023ae5adcf41f13e123f608d0d15bd762ea8368b69d7f0f710754";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -61,6 +62,52 @@ namespace CivicObserver
             return status == "ok" ? letters.IndexOf(a.Selection, StringComparison.Ordinal) : -1;
         }
 
+        // Public windows are fixed before scoring. Private checks depend on earlier choices.
+        private sealed class Record
+        {
+            internal string Past;
+            internal int Quiet, Spent;
+            internal int Last = -4;
+            internal bool Failed;
+
+            internal bool Buy(string arm, int day)
+            {
+                if (Spent >= 4) return false;
+                if (arm == "scheduled") return day == 3 || day == 8 || day == 13 || day == 18;
+                return arm == "selective" && day - Last >= 4 && (Failed || Quiet >= 2);
+            }
+        }
+
+        private static void AdaptiveRun(string[] lines, StreamWriter log)
+        {
+            var records = new System.Collections.Generic.Dictionary<string,Record>();
+            for (int i = 0; i < lines.Length; ++i)
+            {
+                var row = lines[i].Split('\t');
+                string arm = row[1], key = row[2];
+                if (arm == "full" || arm == "recent" || arm == "adaptive")
+                {
+                    Ask(lines, i, log);
+                    continue;
+                }
+                int day = int.Parse(row[8], CultureInfo.InvariantCulture);
+                if (day == 1) records.Add(key, new Record { Past = row[3] });
+                var state = records[key];
+                if (state.Buy(arm, day))
+                {
+                    if (row[7] != "P" && row[7] != "F") throw new InvalidDataException("Missing receipt");
+                    state.Past += row[7];
+                    state.Spent++;
+                    state.Last = day;
+                }
+                int choice = Ask(lines, i, log, state.Past.Substring(state.Past.Length - 5));
+                // After inference only. A safe sale or an invalid reply reveals no outcome.
+                state.Quiet = choice == 0 ? state.Quiet + 1 : 0;
+                state.Failed = choice == 1 && row[6] == "F";
+                if (choice == 1) state.Past += row[6];
+            }
+        }
+
         private static int Main(string[] args)
         {
             if (args.Length != 2) return 2;
@@ -77,11 +124,11 @@ namespace CivicObserver
             bool outsideStudy = digest == Outside || digest == Wording;
             bool graceStudy = digest == Grace;
             bool historyStudy = digest == History || digest == Refresh || digest == Reputation;
-            bool trustStudy = digest == Trust || historyStudy;
+            bool trustStudy = digest == Trust || historyStudy || digest == Adaptive;
             if (!trustStudy && !outsideStudy && !graceStudy && !reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
                 !bargainStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            int expected = digest == Reputation ? 9216 : digest == Refresh ? 1280 : digest == Trust ? 2800 : digest == History ? 3200 :
+            int expected = digest == Adaptive ? 11520 : digest == Reputation ? 9216 : digest == Refresh ? 1280 : digest == Trust ? 2800 : digest == History ? 3200 :
                 digest == Wording ? 1120 : outsideStudy ? 1820 : graceStudy ? 444 : reofferStudy ? 13824 :
                 bargainStudy ? 2304 : pairingStudy ? 6144 :
                 identityStudy ? 4576 : rolesStudy ? 5256 : subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
@@ -92,6 +139,12 @@ namespace CivicObserver
                 log.AutoFlush = true;
                 log.WriteLine("index,slot,labels,text_sha256,status,pick,scores,ms,input,output");
                 var run = Stopwatch.StartNew();
+                if (digest == Adaptive)
+                {
+                    AdaptiveRun(lines, log);
+                    Console.WriteLine("Adaptive {0} requests in {1} ms", count, run.ElapsedMilliseconds);
+                    return 0;
+                }
                 if (trustStudy)
                 {
                     var seen = new System.Collections.Generic.Dictionary<string,string>();
