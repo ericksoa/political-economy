@@ -6,13 +6,23 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Was the failure recent, or just last on the list?
+
+A supplier saw four successful payments and one failure. The failure happened yesterday. Put it first and the supplier chose the guaranteed sale **20 times out of 192**. Put the same entry last and it chose the guarantee **190 times out of 192**.
+
+[We varied dates and list positions independently](docs/studies/2027-01-01-recency-results.md). Across 960 matched comparisons each, making the failure newer raised the guarantee rate by 62.29 percentage points. Moving a fixed failure to the end raised it by 34.06 points. The date mattered more. The order of the list still changed who ate.
+
+![How the date and position of one failed payment affect contract choices and purchases of evidence](docs/studies/recency.svg)
+
+In a separate twenty-day market with local AI decisions and fictional accounts outside the game, reversing both lists changed 83 of 960 contracts. Families gained seventeen meals and lost eleven on other days. [Follow one missed dinner](docs/studies/2027-01-01-recency-results.md#who-got-dinner) or run `python3 -B research/recency_results.py --block 4 --path down --arm contract_reverse`. [Next we’ll test when a recent failure should change a forecast.](docs/studies/2027-01-01-recency-results.md#next-experiment)
+
 ## Would you pay for one more piece of evidence?
 
 Russet saw five straight payments from Windfall, then spent one credit to check a separate order. That order had failed. For the next eighteen days Russet chose a guaranteed three credits. Each safe sale left it with the same evidence, even though Windfall’s chance of paying stayed at 90%.
 
 In [The price of curiosity](docs/studies/2027-01-01-curiosity-results.md), we gave AI suppliers a budget and asked them to buy or skip a receipt before selecting a contract. Across 960 orders in the main comparison, suppliers bought 62 checks. Only four changed that day’s choice. **Expected net receipts fell by 101 credits** compared with no checks. Fees cost 62 and the resulting contract choices cost another 39 over twenty days. Families received one additional meal.
 
-In isolated questions, 255 of 256 decisions to buy came when a receipt could change the contract. Why did so few purchases help in the simulation? [Follow Windfall and Poplar](docs/studies/2027-01-01-curiosity-results.md#follow-the-money) or run `python3 -B research/curiosity_results.py --block 3 --path high --arm agent --prompts`. All transactions used fictional accounts outside Cities II. [Next we’ll test why a failure carries so much weight when it comes last.](docs/studies/2027-01-01-curiosity-results.md#next-experiment)
+In isolated questions, 255 of 256 decisions to buy came when a receipt could change the contract. Why did so few purchases help in the simulation? [Follow Windfall and Poplar](docs/studies/2027-01-01-curiosity-results.md#follow-the-money) or run `python3 -B research/curiosity_results.py --block 3 --path high --arm agent --prompts`. All transactions used fictional accounts outside Cities II. The [dated evidence study](docs/studies/2027-01-01-recency-results.md) separates when the failure happened from where it appeared in the list.
 
 ## When should a supplier forget?
 

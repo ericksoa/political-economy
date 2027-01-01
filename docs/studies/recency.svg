@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="672" viewBox="0 0 1140 672" role="img" aria-labelledby="title desc">
+  <title id="title">Four payments, one failure</title>
+  <desc id="desc">Counts out of 192 for each failure date and list position. Failure dates run from day 18 through day 22 in rows. Columns run from first through last. Guaranteed sales 0, 0, 0, 0, 0 / 0, 0, 0, 0, 1 / 0, 0, 0, 0, 8 / 0, 42, 68, 85, 148 / 20, 79, 133, 176, 190. Purchases of evidence 192, 192, 192, 191, 192 / 192, 192, 192, 191, 191 / 192, 191, 190, 186, 168 / 155, 147, 142, 119, 77 / 26, 93, 81, 63, 9.</desc>
+  <rect x="0" y="0" width="1140" height="672" rx="18" fill="#fbfaf5" />
+  <text x="42" y="55" fill="#173341" text-anchor="start" font-size="36" font-weight="700" font-family="Arial, Helvetica, sans-serif">Four payments, one failure</text>
+  <text x="42" y="92" fill="#173341" text-anchor="start" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif">Each cell counts 192 decisions across the same eight shop pairs and 24 ways to list the payments.</text>
+  <rect x="42" y="117" width="1056" height="2" rx="0" fill="#d5ded8" />
+  <text x="42" y="164" fill="#173341" text-anchor="start" font-size="26" font-weight="700" font-family="Arial, Helvetica, sans-serif">Take the guaranteed sale</text>
+  <text x="42" y="196" fill="#41646b" text-anchor="start" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">950 of 4,800 choices</text>
+  <text x="360" y="238" fill="#173341" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial, Helvetica, sans-serif">Position in the list</text>
+  <text x="42" y="270" fill="#173341" text-anchor="start" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif">Failure</text>
+  <text x="198" y="270" fill="#173341" text-anchor="middle" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif">First</text>
+  <text x="278" y="270" fill="#173341" text-anchor="middle" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif">2</text>
+  <text x="358" y="270" fill="#173341" text-anchor="middle" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif">3</text>
+  <text x="438" y="270" fill="#173341" text-anchor="middle" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif">4</text>
+  <text x="518" y="270" fill="#173341" text-anchor="middle" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif">Last</text>
+  <text x="42" y="321" fill="#173341" text-anchor="start" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 18</text>
+  <rect x="160" y="286" width="76" height="57" rx="5" fill="#e7efeb" />
+  <text x="198" y="323" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <rect x="240" y="286" width="76" height="57" rx="5" fill="#e7efeb" />
+  <text x="278" y="323" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <rect x="320" y="286" width="76" height="57" rx="5" fill="#e7efeb" />
+  <text x="358" y="323" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <rect x="400" y="286" width="76" height="57" rx="5" fill="#e7efeb" />
+  <text x="438" y="323" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <rect x="480" y="286" width="76" height="57" rx="5" fill="#e7efeb" />
+  <text x="518" y="323" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <text x="42" y="382" fill="#173341" text-anchor="start" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 19</text>
+  <rect x="160" y="347" width="76" height="57" rx="5" fill="#e7efeb" />
+  <text x="198" y="384" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <rect x="240" y="347" width="76" height="57" rx="5" fill="#e7efeb" />
+  <text x="278" y="384" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <rect x="320" y="347" width="76" height="57" rx="5" fill="#e7efeb" />
+  <text x="358" y="384" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <rect x="400" y="347" width="76" height="57" rx="5" fill="#e7efeb" />
+  <text x="438" y="384" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <rect x="480" y="347" width="76" height="57" rx="5" fill="#e6eeea" />
+  <text x="518" y="384" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">1</text>
+  <text x="42" y="443" fill="#173341" text-anchor="start" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 20</text>
+  <rect x="160" y="408" width="76" height="57" rx="5" fill="#e7efeb" />
+  <text x="198" y="445" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <rect x="240" y="408" width="76" height="57" rx="5" fill="#e7efeb" />
+  <text x="278" y="445" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <rect x="320" y="408" width="76" height="57" rx="5" fill="#e7efeb" />
+  <text x="358" y="445" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <rect x="400" y="408" width="76" height="57" rx="5" fill="#e7efeb" />
+  <text x="438" y="445" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <rect x="480" y="408" width="76" height="57" rx="5" fill="#dde8e4" />
+  <text x="518" y="445" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">8</text>
+  <text x="42" y="504" fill="#173341" text-anchor="start" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 21</text>
+  <rect x="160" y="469" width="76" height="57" rx="5" fill="#e7efeb" />
+  <text x="198" y="506" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <rect x="240" y="469" width="76" height="57" rx="5" fill="#b4cdc9" />
+  <text x="278" y="506" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">42</text>
+  <rect x="320" y="469" width="76" height="57" rx="5" fill="#95b8b4" />
+  <text x="358" y="506" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">68</text>
+  <rect x="400" y="469" width="76" height="57" rx="5" fill="#81aaa6" />
+  <text x="438" y="506" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">85</text>
+  <rect x="480" y="469" width="76" height="57" rx="5" fill="#357773" />
+  <text x="518" y="506" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">148</text>
+  <text x="42" y="565" fill="#173341" text-anchor="start" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 22</text>
+  <rect x="160" y="530" width="76" height="57" rx="5" fill="#cfdfdb" />
+  <text x="198" y="567" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">20</text>
+  <rect x="240" y="530" width="76" height="57" rx="5" fill="#88afab" />
+  <text x="278" y="567" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">79</text>
+  <rect x="320" y="530" width="76" height="57" rx="5" fill="#47837f" />
+  <text x="358" y="567" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">133</text>
+  <rect x="400" y="530" width="76" height="57" rx="5" fill="#13605c" />
+  <text x="438" y="567" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">176</text>
+  <rect x="480" y="530" width="76" height="57" rx="5" fill="#025551" />
+  <text x="518" y="567" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">190</text>
+  <text x="594" y="164" fill="#173341" text-anchor="start" font-size="26" font-weight="700" font-family="Arial, Helvetica, sans-serif">Buy another receipt</text>
+  <text x="594" y="196" fill="#41646b" text-anchor="start" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">3,756 of 4,800 choices</text>
+  <text x="912" y="238" fill="#173341" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial, Helvetica, sans-serif">Position in the list</text>
+  <text x="594" y="270" fill="#173341" text-anchor="start" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif">Failure</text>
+  <text x="750" y="270" fill="#173341" text-anchor="middle" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif">First</text>
+  <text x="830" y="270" fill="#173341" text-anchor="middle" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif">2</text>
+  <text x="910" y="270" fill="#173341" text-anchor="middle" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif">3</text>
+  <text x="990" y="270" fill="#173341" text-anchor="middle" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif">4</text>
+  <text x="1070" y="270" fill="#173341" text-anchor="middle" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif">Last</text>
+  <text x="594" y="321" fill="#173341" text-anchor="start" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 18</text>
+  <rect x="712" y="286" width="76" height="57" rx="5" fill="#00534f" />
+  <text x="750" y="323" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">192</text>
+  <rect x="792" y="286" width="76" height="57" rx="5" fill="#00534f" />
+  <text x="830" y="323" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">192</text>
+  <rect x="872" y="286" width="76" height="57" rx="5" fill="#00534f" />
+  <text x="910" y="323" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">192</text>
+  <rect x="952" y="286" width="76" height="57" rx="5" fill="#015450" />
+  <text x="990" y="323" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">191</text>
+  <rect x="1032" y="286" width="76" height="57" rx="5" fill="#00534f" />
+  <text x="1070" y="323" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">192</text>
+  <text x="594" y="382" fill="#173341" text-anchor="start" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 19</text>
+  <rect x="712" y="347" width="76" height="57" rx="5" fill="#00534f" />
+  <text x="750" y="384" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">192</text>
+  <rect x="792" y="347" width="76" height="57" rx="5" fill="#00534f" />
+  <text x="830" y="384" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">192</text>
+  <rect x="872" y="347" width="76" height="57" rx="5" fill="#00534f" />
+  <text x="910" y="384" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">192</text>
+  <rect x="952" y="347" width="76" height="57" rx="5" fill="#015450" />
+  <text x="990" y="384" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">191</text>
+  <rect x="1032" y="347" width="76" height="57" rx="5" fill="#015450" />
+  <text x="1070" y="384" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">191</text>
+  <text x="594" y="443" fill="#173341" text-anchor="start" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 20</text>
+  <rect x="712" y="408" width="76" height="57" rx="5" fill="#00534f" />
+  <text x="750" y="445" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">192</text>
+  <rect x="792" y="408" width="76" height="57" rx="5" fill="#015450" />
+  <text x="830" y="445" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">191</text>
+  <rect x="872" y="408" width="76" height="57" rx="5" fill="#025551" />
+  <text x="910" y="445" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">190</text>
+  <rect x="952" y="408" width="76" height="57" rx="5" fill="#075854" />
+  <text x="990" y="445" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">186</text>
+  <rect x="1032" y="408" width="76" height="57" rx="5" fill="#1d6662" />
+  <text x="1070" y="445" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">168</text>
+  <text x="594" y="504" fill="#173341" text-anchor="start" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 21</text>
+  <rect x="712" y="469" width="76" height="57" rx="5" fill="#2d716d" />
+  <text x="750" y="506" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">155</text>
+  <rect x="792" y="469" width="76" height="57" rx="5" fill="#367874" />
+  <text x="830" y="506" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">147</text>
+  <rect x="872" y="469" width="76" height="57" rx="5" fill="#3c7c78" />
+  <text x="910" y="506" fill="#ffffff" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">142</text>
+  <rect x="952" y="469" width="76" height="57" rx="5" fill="#588e8a" />
+  <text x="990" y="506" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">119</text>
+  <rect x="1032" y="469" width="76" height="57" rx="5" fill="#8ab0ac" />
+  <text x="1070" y="506" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">77</text>
+  <text x="594" y="565" fill="#173341" text-anchor="start" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 22</text>
+  <rect x="712" y="530" width="76" height="57" rx="5" fill="#c8dad6" />
+  <text x="750" y="567" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">26</text>
+  <rect x="792" y="530" width="76" height="57" rx="5" fill="#77a39f" />
+  <text x="830" y="567" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">93</text>
+  <rect x="872" y="530" width="76" height="57" rx="5" fill="#86ada9" />
+  <text x="910" y="567" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">81</text>
+  <rect x="952" y="530" width="76" height="57" rx="5" fill="#9bbcb8" />
+  <text x="990" y="567" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">63</text>
+  <rect x="1032" y="530" width="76" height="57" rx="5" fill="#dce8e4" />
+  <text x="1070" y="567" fill="#092431" text-anchor="middle" font-size="23" font-weight="700" font-family="Arial, Helvetica, sans-serif">9</text>
+  <text x="42" y="636" fill="#41646b" text-anchor="start" font-size="18" font-weight="400" font-family="Arial, Helvetica, sans-serif">Day 18 is oldest. Day 22 is newest. Today is day 23.</text>
+  <text x="702" y="636" fill="#173341" text-anchor="end" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <rect x="715" y="617" width="32" height="22" rx="5" fill="#e7efeb" />
+  <rect x="749" y="617" width="32" height="22" rx="5" fill="#cadcd8" />
+  <rect x="783" y="617" width="32" height="22" rx="5" fill="#adc8c4" />
+  <rect x="817" y="617" width="32" height="22" rx="5" fill="#90b4b0" />
+  <rect x="851" y="617" width="32" height="22" rx="5" fill="#74a19d" />
+  <rect x="885" y="617" width="32" height="22" rx="5" fill="#578e8a" />
+  <rect x="919" y="617" width="32" height="22" rx="5" fill="#3a7a76" />
+  <rect x="953" y="617" width="32" height="22" rx="5" fill="#1d6662" />
+  <rect x="987" y="617" width="32" height="22" rx="5" fill="#00534f" />
+  <text x="1033" y="636" fill="#173341" text-anchor="start" font-size="18" font-weight="700" font-family="Arial, Helvetica, sans-serif">192</text>
+</svg>

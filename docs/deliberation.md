@@ -30,7 +30,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Information purchases completed · 1 January 2027 UTC.** In [The price of curiosity](studies/2027-01-01-curiosity-results.md), giving suppliers a separate decision to buy evidence reduced expected net receipts by 101 credits across 960 orders in the primary comparison. The extra 778 calls took 21.260 seconds of service. In a separate test, 255 of 256 choices to buy fell on histories where an update could change the contract. In the main simulation only four of 62 purchases changed the immediate choice. The value of asking another question depended on the evidence the answer actually supplied.
 
-The [next study](studies/2027-01-01-curiosity-results.md#next-experiment) will vary dates and display order independently to test the effect of one recent failure. The broader five-city question remains open. The original proposal follows.
+**Recency and position completed · 1 January 2027 UTC.** The [dated evidence experiment](studies/2027-01-01-recency-results.md) found a larger response to the date than to the position of a failure. Both mattered. All eighty exact repeats matched, yet simply exchanging two successful observations changed 1,520 of 14,400 paired contract decisions. The same evidence can lead to different decisions about buying more information before any further computation occurs.
+
+The [next study](studies/2027-01-01-recency-results.md#next-experiment) asks whether the model gives recency more weight when the payment process actually changes. The broader five-city question remains open. The original proposal follows.
 
 ## Why ask now?
 
