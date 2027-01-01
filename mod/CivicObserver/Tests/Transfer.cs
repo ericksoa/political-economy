@@ -15,6 +15,7 @@ namespace CivicObserver
         private const string Subsidy = "fcf34824e980831cd7ded641e8862f42793b9ddaae978627579937d2761f1cf7";
         private const string Identity = "e2fc363fb7989a747876a5b6f4995523db42baefaf5d3ccc4584b58666dfff84";
         private const string Roles = "c349e5128c9085f5346a0024f169a884bdda4238d59080c1a8b71d42026a6416";
+        private const string Pairing = "68e71c8997a412a59b5e2eb58cd4efdd6832b9977522e5cd3a4ee1ae167a0bd8";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -54,9 +55,10 @@ namespace CivicObserver
             bool subsidyStudy = digest == Subsidy;
             bool identityStudy = digest == Identity;
             bool rolesStudy = digest == Roles;
-            if (!clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && digest != Plan) return 3;
+            bool pairingStudy = digest == Pairing;
+            if (!clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            int expected = identityStudy ? 4576 : rolesStudy ? 5256 :
+            int expected = pairingStudy ? 6144 : identityStudy ? 4576 : rolesStudy ? 5256 :
                 subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
             if (lines.Length != expected) return 4;
             if (args[1] == "--check") return 0;
@@ -80,10 +82,10 @@ namespace CivicObserver
                     Console.WriteLine("Funding {0} requests in {1} ms", count, run.ElapsedMilliseconds);
                     return 0;
                 }
-                if (clockStudy || identityStudy)
+                if (clockStudy || identityStudy || pairingStudy)
                 {
                     for (int j = 0; j < lines.Length; ++j) Ask(lines, j, log);
-                    Console.WriteLine("{0} {1} requests in {2} ms", identityStudy ? "Identity" : "Clock", count, run.ElapsedMilliseconds);
+                    Console.WriteLine("{0} {1} requests in {2} ms", pairingStudy ? "Pairing" : identityStudy ? "Identity" : "Clock", count, run.ElapsedMilliseconds);
                     return 0;
                 }
                 for (int i = 0; i < 426; i += 6)
