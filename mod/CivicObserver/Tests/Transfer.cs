@@ -29,6 +29,7 @@ namespace CivicObserver
         private const string Adaptive = "165c2d70f11023ae5adcf41f13e123f608d0d15bd762ea8368b69d7f0f710754";
         private const string Curiosity = "576981e56d45ab7f9079b0db487f85d8e1d0103170ae7dd2f2198a2739d50237";
         private const string Recency = "208c5d46867aff37d76aef33d57e9165dcccc2fca6acc833699c5d1b2082c9a1";
+        private const string Forecast = "62f53c80839c1f58ca1391c0cc86b3aace0d97bd0516dd9b0a61d09d1836ca47";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -230,11 +231,11 @@ namespace CivicObserver
             bool outsideStudy = digest == Outside || digest == Wording;
             bool graceStudy = digest == Grace;
             bool historyStudy = digest == History || digest == Refresh || digest == Reputation;
-            bool trustStudy = digest == Trust || historyStudy || digest == Adaptive || digest == Curiosity || digest == Recency;
+            bool trustStudy = digest == Trust || historyStudy || digest == Adaptive || digest == Curiosity || digest == Recency || digest == Forecast;
             if (!trustStudy && !outsideStudy && !graceStudy && !reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
                 !bargainStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            int expected = digest == Recency ? 19360 : digest == Curiosity ? 23424 : digest == Adaptive ? 11520 : digest == Reputation ? 9216 : digest == Refresh ? 1280 : digest == Trust ? 2800 : digest == History ? 3200 :
+            int expected = digest == Forecast ? 15440 : digest == Recency ? 19360 : digest == Curiosity ? 23424 : digest == Adaptive ? 11520 : digest == Reputation ? 9216 : digest == Refresh ? 1280 : digest == Trust ? 2800 : digest == History ? 3200 :
                 digest == Wording ? 1120 : outsideStudy ? 1820 : graceStudy ? 444 : reofferStudy ? 13824 :
                 bargainStudy ? 2304 : pairingStudy ? 6144 :
                 identityStudy ? 4576 : rolesStudy ? 5256 : subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
@@ -245,6 +246,14 @@ namespace CivicObserver
                 log.AutoFlush = true;
                 log.WriteLine("index,slot,labels,text_sha256,status,pick,scores,ms,input,output");
                 var run = Stopwatch.StartNew();
+                if (digest == Forecast)
+                {
+                    // Score every contingent choice separately. The offline ledger
+                    // follows only the branch selected by the purchase decision.
+                    for (int i = 0; i < lines.Length; ++i) Ask(lines, i, log);
+                    Console.WriteLine("Forecast {0} requests in {1} ms", count, run.ElapsedMilliseconds);
+                    return 0;
+                }
                 if (digest == Recency)
                 {
                     RecencyRun(lines, log);
