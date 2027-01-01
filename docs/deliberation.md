@@ -22,7 +22,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Outside option completed · 1 January 2027 UTC.** The [supplier test](studies/2027-01-01-outside-results.md) found the same refusal response to a higher backup price even when the backup had expired. Stating the collectible cash amounts produced optimal choices in 560 of 560 questions on this grid. Independent advance notice to the two shops had distinct effects on meals. A further test showed that saying rejection ends talks and saying nothing produced different choices.
 
-The [next study](studies/2027-01-01-outside-results.md#next-experiment) will separate a supplier’s response to the chance of a second sale from its response to an expected cash calculation. The broader five-city question remains open. The original proposal follows.
+**Risk and learning completed · 1 January 2027 UTC.** In the [risk study](studies/2027-01-01-trust-results.md), moving confirmation from 59% to 61% produced zero switches in 28 presentations with plain percentages and 28 with expected payments shown. With hidden odds, the supplier made 319 of 320 later choices correctly by expected cash using public histories, 320 with public counts alone and 240 with its own records. A safe sale revealed nothing about the risky offer. Changing the evidence available in the question required no further training.
+
+The [next study](studies/2027-01-01-trust-results.md#next-experiment) asks how quickly suppliers can respond to a change in reliability and whether paying for fresh evidence is worthwhile. The broader five-city question remains open. The original proposal follows.
 
 ## Why ask now?
 

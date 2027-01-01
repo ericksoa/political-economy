@@ -25,6 +25,27 @@ def offer(args):
     print("Afterward: matched draw",risk.draw_for(t),"/ 100. This number was withheld.")
 
 
+def exposure():
+    """Count information stalls only where a following day was observed."""
+    panel = learning.recorded()
+    by_type = {}
+    for t,r in panel.items():
+        if t.arm == "own":
+            by_type.setdefault((t.block,t.receiver,t.prob),{})[t.day] = r
+    after = [(stream[d],stream[d+1]) for stream in by_type.values()
+             for d in range(1,20) if stream[d]["action"]=="sure"]
+    print("After a guaranteed choice",len(after),"unchanged questions",
+          sum(a["text_sha256"]==b["text_sha256"] for a,b in after),
+          "guaranteed again",sum(b["action"]=="sure" for a,b in after))
+    for p in (30,90):
+        subset = [(k,v) for k,v in by_type.items() if k[2]==p]
+        confirmed = sum(tape[13]=="P" for (b,name),tape in learning.references()[1].items()
+                        if (b,name,p) in by_type)
+        print("Hidden rate",p,"day-ten reference payments",confirmed,"of",len(subset))
+        for (_,name,_),stream in sorted(subset):
+            print(name,stream[1]["history"]," ".join(stream[d]["observed"] for d in range(1,21)))
+
+
 def receipts(args):
     panel = learning.recorded()
     group = [(t,r) for t,r in panel.items() if t.block==args.block and t.arm==args.arm]
@@ -51,8 +72,11 @@ if __name__ == "__main__":
     p.add_argument("--arm", choices=learning.ARMS, default="public")
     p.add_argument("--day", type=int, choices=range(1,21))
     p.add_argument("--prompts", action="store_true")
+    p.add_argument("--exposure", action="store_true")
     args = p.parse_args()
-    if args.block:
+    if args.exposure:
+        exposure()
+    elif args.block:
         receipts(args)
     else:
         offer(args)

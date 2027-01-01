@@ -6,13 +6,23 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Can a supplier learn who will pay?
+
+Laurel paid three times in four tries. Atlasia could take three guaranteed credits or risk the sale for five from Laurel. It took the guarantee for twenty days straight. Each time, it learned nothing about Laurel. In a replay with access to an independent record of Laurel’s other trades, Atlasia took the risk on day twenty and collected five.
+
+In our [study of trust and risk](docs/studies/2027-01-01-trust-results.md), suppliers with public records chose the higher expected payment **319 times in 320 decisions** over the last ten days. With their own records alone, they did so 240 times. Across all twenty days, public records earned suppliers 452 more credits than having no records, while families missed 32 more meals. A simple counting rule matched or beat the AI on both kinds of records.
+
+When we gave the model the odds directly, it chose the risky five at both 59% and 61% in all 28 presentations. Showing the expected payments of 2.95 and 3.05 made it switch at the right point every time. These were local model decisions on simulated accounts outside the game. The two hidden payment rates were fixed at 30% and 90%.
+
+Run `python3 -B research/trust_trace.py --block 11 --arm own --day 20 --prompts` and change `own` to `public` to see what Atlasia knew. [Next we’ll test whether a buyer can recover from a bad reputation.](docs/studies/2027-01-01-trust-results.md#next-experiment)
+
 ## Was the supplier holding out for a better offer?
 
 Fern can take three credits now or refuse and collect five if a backup order arrives by its deadline. In the [supplier experiment](docs/studies/2027-01-01-outside-results.md), the AI refused three in **all 28 presentations**, even when the five-credit order expired a minute before delivery. Rephrasing the same expired deal cut refusals to four. Across the wider test, that rewrite led to more mistakes.
 
 In [separate negotiations](docs/studies/2027-01-01-outside-results.md#second-test--which-shop-received-the-notice), the family’s chances depended on which shop heard about a second chance. Across 288 markets the shops served 264 meals with neither told, 152 with only the supplier told, 246 with only the buyer told and 145 with both told. But “neither” included a sentence saying rejection ended the talks. [Removing that sentence](docs/studies/2027-01-01-outside-results.md#what-if-the-prompt-says-nothing) changed 136 of 192 named supplier answers in an isolated test. The evidence leaves the supplier’s motive open.
 
-Run `python3 -B research/outside_trace.py offer` to inspect the cash flows or `python3 -B research/outside_trace.py notice` to follow the four negotiations. The decisions ran locally and the accounts were simulated outside the game. [Next](docs/studies/2027-01-01-outside-results.md#next-experiment) we’ll test when an uncertain five-credit offer should beat a guaranteed three.
+Run `python3 -B research/outside_trace.py offer` to inspect the cash flows or `python3 -B research/outside_trace.py notice` to follow the four negotiations. The decisions ran locally and the accounts were simulated outside the game. The [risk experiment](docs/studies/2027-01-01-trust-results.md#did-the-model-find-the-threshold) tests when an uncertain five-credit offer should beat a guaranteed three.
 
 ## Can a second chance cost a family dinner?
 
