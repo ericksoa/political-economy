@@ -55,6 +55,31 @@ def risk(markets, mask, chance):
               "open intervals", [(str(a),str(b),ok) for a,b,ok in intervals])
 
 
+def grace_risk(chance):
+    """Condition on recorded choices. Waiting is imposed, and may alter the initial trade decision."""
+    from reoffer_design import read, require
+    from reoffer_grace import FIELDS, process
+    require(0 <= chance <= 1, "probability must be in [0,1]")
+    _,rows = process(read("grace-calls.csv", FIELDS))
+    from_grace = {}
+    for grace in (2,4):
+        arm = [r for r in rows if r["grace"] == grace]
+        require(len(arm) == 74 and all(r["status"] != "error" for r in arm), "incomplete follow-up")
+        from_grace[grace] = {k:sum(r[k] for r in arm)
+                             for k in ("sold","delayed_sold","profit","delayed_profit")}
+        for k in ("sold","profit"):
+            totals = from_grace[grace]
+            value = (1-chance)*totals[k]+chance*totals["delayed_"+k]
+            print("Extra minutes", grace, "delay probability", chance, "expected", k, float(value))
+    for k in ("sold","profit"):
+        base = from_grace[2][k] - from_grace[4][k]
+        shock = from_grace[2]["delayed_"+k] - from_grace[4]["delayed_"+k]
+        if base != shock:
+            crossing = Fraction(base, base-shock)
+            if 0 <= crossing <= 1:
+                print("Equal expected", k, "at", crossing, float(crossing))
+
+
 def tests():
     a = dict(sold=4, profit=4, supplier_paid=8, sent=4, courier_paid=12)
     b = dict(a,sold=0,profit=-28)
@@ -70,8 +95,11 @@ if __name__ == "__main__":
     p.add_argument("--mask",choices=MASKS,default="buyer")
     p.add_argument("--probability",type=Fraction,default=Fraction(1,10))
     p.add_argument("--test",action="store_true")
+    p.add_argument("--grace",action="store_true",help="use the earlier refusal follow-up")
     args = p.parse_args()
     if args.test:
         tests()
+    elif args.grace:
+        grace_risk(args.probability)
     else:
         risk(recorded()[1],args.mask,args.probability)

@@ -18,7 +18,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Paired choices completed · 1 January 2027 UTC.** In the [second-opinion study](studies/2027-01-01-pairing-results.md), exchanging names and averaging the scores reduced forgone profit from 262 to 208 credits across 768 decisions. A single role-only call cut it to 184. In the cash-display sensitivity check the ranking reversed. At a hypothetical 50 ms cutoff, 575 of 768 primary paired decisions would have arrived too late. No such cutoff was imposed in the actual experiment.
 
-When other parties could refuse, the role-only buyer earned more while families ate less. The [next test](studies/2027-01-01-pairing-results.md#next-experiment) asks whether a failed negotiation should leave the buyer an option to take the original price. The broader five-city question remains open. The original proposal follows.
+**Second chance completed · 1 January 2027 UTC.** In the [new negotiation test](studies/2027-01-01-reoffer-results.md), advance notice that the original quote might return led to 144 supplier refusals and 45 completed retries. Every one of those families ate under the previous rule too. Another 119 lost dinner. In the unannounced condition no supplier rejected a counter, so the option never became available. A separate replay of earlier refusals required additional customer waiting time. The imposed market clock remains separate from client service.
+
+The [next comparison](studies/2027-01-01-reoffer-results.md#next-experiment) asks whether refusals track the seller’s financial opportunity or the way the rule is presented. The broader five-city question remains open. The original proposal follows.
 
 ## Why ask now?
 

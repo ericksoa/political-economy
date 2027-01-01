@@ -6,6 +6,16 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Can a second chance cost a family dinner?
+
+Fern offered a spare meal for four credits. Copper countered at one. Fern accepted and the family ate. When both shops knew Fern could restore the original price after a refusal, Fern rejected the same counter. Copper walked away.
+
+In the [second-chance experiment](docs/studies/2027-01-01-reoffer-results.md), announcing the option cut dinners from **264 to 145 across 288 matched markets**. The supplier earned more, the buyer earned less and couriers lost 119 jobs. All 45 sales that used the new option went to families who also ate under the old rule.
+
+With no advance notice, suppliers accepted every counter, so the unexpected retry never came up. In a [separate test](docs/studies/2027-01-01-reoffer-results.md#could-a-longer-wait-recover-an-earlier-refusal) we reopened 74 earlier refusals and assumed customers could wait longer. Adding two minutes recovered 47 dinners. A two-minute road delay erased all 47. The model made the shop and courier choices. The clock, customer wait and payments were simulated outside the game.
+
+Run `python3 -B research/reoffer_results.py --case 1` to follow Fern and Copper, or try `--case 7` to see a retry that succeeds. [Next](docs/studies/2027-01-01-reoffer-results.md#next-experiment) we’ll separate the financial value of a second chance from the wording used to announce it.
+
 ## Did a second opinion help the shop?
 
 The buyer had three options for getting dinner to a family. With Willow supplying Jasper, the model wanted to bargain. With the signs exchanged, it wanted to pass. **Averaging the two sets of scores led to a third choice.** The shop bought directly, dinner arrived on time and the shop earned one credit.
@@ -14,7 +24,7 @@ Across [768 fresh decisions per method](docs/studies/2027-01-01-pairing-results.
 
 Then we [let the other parties refuse](docs/studies/2027-01-01-pairing-results.md#second-test--would-the-other-parties-agree). Changing only the buyer's view to role labels raised total buyer profit from 18 to 28 credits in 288 matched negotiations. Families ate **24 fewer meals** and couriers earned 92 fewer credits. These were local model decisions with simulated payments, outside the game.
 
-Run `python3 -B research/pairing_receipt.py --case 1 --pair Willow --mapping cba` for the scores and `python3 -B research/bargain_trace.py` for the negotiation. [Next](docs/studies/2027-01-01-pairing-results.md#next-experiment) we’ll ask whether a rejected counteroffer should leave the original price available until the delivery deadline.
+Run `python3 -B research/pairing_receipt.py --case 1 --pair Willow --mapping cba` for the scores and `python3 -B research/bargain_trace.py` for the negotiation. The [follow-up](docs/studies/2027-01-01-reoffer-results.md) tests whether the original price should remain available.
 
 ## Would the shop still buy if we changed its name?
 
