@@ -96,12 +96,13 @@ internal static class EffortClient
     private static int Run(string[] args)
     {
         if (args.Length < 2 || args.Length > 3) return 2;
-        bool order = args.Length == 3 && args[2] == "--order";
+        bool allocation = args.Length == 3 && args[2] == "--allocation";
+        bool order = allocation || (args.Length == 3 && args[2] == "--order");
         bool probe = args[0] == "probe";
         if ((!probe && args[0] != (order ? "qwen" : "study")) || (args.Length == 3 && !order)) return 2;
         int outputLimit = order ? 3072 : 384;
         string[] lines = File.ReadAllLines(args[0] + ".tsv", Encoding.ASCII);
-        if (lines.Length != (probe ? 8 : order ? 2160 : 240)) return 3;
+        if (lines.Length != (probe ? 8 : allocation ? 672 : order ? 2160 : 240)) return 3;
         ServicePointManager.Expect100Continue = false;
         var session = Stopwatch.StartNew();
         int[] counts = new int[lines.Length];
@@ -113,7 +114,7 @@ internal static class EffortClient
             {
                 string[] fields = lines[i].Split('\t');
                 if (fields.Length != 4 || fields[0] != (i+1).ToString() ||
-                    (fields[1] != "32" && fields[1] != "256" && !(order && !probe && fields[1] == "-1")) ||
+                    (fields[1] != "32" && fields[1] != "256" && !(order && !allocation && !probe && fields[1] == "-1")) ||
                     !fields[3].Contains("\"max_tokens\":"+outputLimit+",") ||
                     !fields[3].Contains("\"reasoning_budget_tokens\":"+fields[1]+","))
                     throw new InvalidDataException("Malformed schedule");

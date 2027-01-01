@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory=$true)][string]$Model,
     [Parameter(Mandatory=$true)][string]$Folder,
     [switch]$Score,
-    [switch]$OrderStudy
+    [switch]$OrderStudy,
+    [switch]$AllocationStudy
 )
 $ErrorActionPreference='Stop'
 $Server = (Resolve-Path -LiteralPath $Server).Path
@@ -32,13 +33,19 @@ $mode = @()
 $budget = 320
 $context = 2048
 $study = 'study'
-if ($OrderStudy) {
+if ($AllocationStudy -and $OrderStudy) { throw 'Select one study' }
+if ($OrderStudy -or $AllocationStudy) {
     $mode = @('--order')
     $budget = -1  # No reasoning cap by default. Each request sets its own limit.
     $context = 4096
     $study = 'qwen'
     Confirm-Input "$Folder\probe.tsv" '467b53665dcf59ba4f7dd4e91f790408c45eb3cda25e4bd681e1d51b3f397d61'
-    if ($Score) { Confirm-Input "$Folder\qwen.tsv" '4441d957ebc6941973a89855aafd49929d6dc454fb232c980da376961596557d' }
+    $hash = '4441d957ebc6941973a89855aafd49929d6dc454fb232c980da376961596557d'
+    if ($AllocationStudy) {
+        $mode = @('--allocation')
+        $hash = '9a75cd9662a517aeebbae4c6516708d04df89e4cba73f8f08cedb2b4b58564b6'
+    }
+    if ($Score) { Confirm-Input "$Folder\qwen.tsv" $hash }
 } else {
     Confirm-Input "$Folder\probe.tsv" 'fa93ac16165bb5d0a167e78d74ca8648bb917c121120d70f310c7bca45d06fc1'
     if ($Score) { Confirm-Input "$Folder\study.tsv" '61d832e806e40c93eb9c143ef681e19e7d5fc9c208236f9b02e0067a2cfd5816' }
