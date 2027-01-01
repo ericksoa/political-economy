@@ -64,6 +64,17 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Financing a meal
+
+Start **Cities II + Decision 8B**. Follow the [lab precautions](#access-lab), disable autosave, pause the disposable city and pin a resident. Select **Access lab → Financing**. The 72 profiles use isolated fictional accounts. The pinned resident’s money stays separate.
+
+1. Wait for **576 / 576 complete**. The six matched comparisons use the raw facts and original action order with ten credits of cash plus pay and a ten-point cost of waiting. The standalone study repeats these comparisons in all six orders.
+2. Start with **Wallet 0**, **As listed**, **Cash + pay 10**. Toggle **Aligned** and **Conflict**. The posted prices stay put while the fees change. **Same total** and **Same price** test ties. **Swap shops** exchanges the offers. **Preview** gives the model total price plus fee and cash after wages.
+3. Compare **Truth** and **Model** for each shop. Then follow the independent purchases and collections at both costs of waiting. **Cash** is the balance right before collection. **Due** is eight plus the chosen fee. The controls browse existing answers only.
+4. Click the header for timing. Close the panel, exit without saving, restore autosave and close the game to stop inference.
+
+From the mod folder, `Tests\Financing.cmd` builds and checks the original runner. `Tests\FeeCross.cmd` builds the separate follow-up where the lower fee can lead to a higher total. Pass an existing empty output directory to either command to score the respective study with local Decision 8B. The follow-up runs outside the game. See [results and replay instructions](../../docs/studies/2027-01-01-financing-results.md).
+
 ## Financial judgment
 
 Start **Cities II + Decision 8B**. Follow the [lab precautions](#access-lab), turn off autosave, pause the disposable city, pin a resident and choose **Access lab → Judgment**. The pinned resident gives access to the lab. All 36 financial profiles use fictional accounts.

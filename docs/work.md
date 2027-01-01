@@ -90,7 +90,9 @@ The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a tar
 
 [Financial judgment](studies/2027-01-01-judgment-results.md) separated factual answers from paying for a meal. The model got both shops right on 14 of 36 profiles using raw facts. It bought the cheaper meal in all 1,384 purchases where only one shop allowed full repayment across the menu variations. The cheapest meal also had the lowest total cost in every profile.
 
-**Next test.** For #9–11, separate price from repayment ability. Give the shops different financing charges. Sometimes the lower price should leave less cash after collection. Include equal sticker prices, equal total costs and pairs where only the higher-priced meal permits full repayment. Keep the factual and purchasing requests separate. Compare choices with a sticker-price rule and an exact repayment rule, vary labels and order, and follow every purchase through collection.
+[Financing and the fee comparison](studies/2027-01-01-financing-results.md) reversed the relationship between sticker price and the fully financed cost. The original 36 switches were also consistent with choosing the lowest fee first. When the lowest fee led to the higher total in the separate check, there were 32 avoidable defaults in 36 matched decisions. Showing the price plus fee and cash before collection together removed those losses.
+
+**Next test.** For #9–11, separate price-plus-fee and cash previews on fresh budgets using all four display combinations. Vary the advance separately so the smallest fee need not produce the smallest claim. Compare factual classifications, waits, seller choices and losses through collection. Keep native spending and worker outcomes as separate open questions.
 
 The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 

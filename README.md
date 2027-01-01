@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Does the cheapest loan have the smallest fee?
+
+The [financing experiment](docs/studies/2027-01-01-financing-results.md) looked like a clean success. Buyers switched from the six-credit meal to the eight-credit meal **in all 36 comparisons** when financing made it cheaper overall. A shortcut could explain that result. The smallest fee also led to the lowest total whenever the totals differed and the fees were unequal.
+
+In a separate check, dinner at five plus a fee of four cost less than dinner at eight plus three. With ten credits available, the buyer chose the unaffordable meal **32 times out of 36**. Showing the total cost and cash before collection together reduced those defaults to zero. The test used six matched configurations under six menu orders. The two calculations still need to be tested separately.
+
+[Open Financing in the paused lab](mod/CivicObserver/README.md#financing-a-meal) for the first study. Run `python3 -B research/fee_cross.py --test` to inspect the follow-up without a game or model.
+
 ### Can a buyer tell which meal it can repay?
 
 In the [financial judgment experiment](docs/studies/2027-01-01-judgment-results.md), Nemotron correctly classified both shops in **14 of 36 profiles**. A constant answer gets 12 right. Showing cash before collection corrected 27 individual errors and introduced 25 new ones.
