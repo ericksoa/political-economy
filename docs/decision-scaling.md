@@ -31,6 +31,8 @@ An actor’s history, opportunities and access to inference must be the same whe
 
 The [deliberation study](deliberation.md) varies the information a resident sees separately from the work a model spends on a fresh answer. It also tests plan reuse and a population with different habits. A fast scorer can be a useful reference even if the runtime has no verifiable effort control. Comparing two different models cannot isolate the cost or benefit of thinking longer.
 
+In the [first household pilot](studies/2027-01-01-effort-results.md), the same Qwen3 checkpoint took a median 156 ms per call at the lower limit and 509 ms at the higher limit across all displays and repeats. Its longer budget delivered fewer fully repaid meals in all four display groups. The separate Decision scorer took a median 27 ms and improved when shown price plus fee. Test menu sensitivity on new cases before translating these isolated costs into an allocation rule.
+
 Measure the fraction of opportunities that need a fresh answer, the work per answer and the cost of deciding when to reconsider. Compare selective reasoning with randomly spending the same extra compute. Keep the same residents in the denominator through shortages, moves and timeouts. A lower average cost can conceal an entire district’s missed deadlines.
 
 ## Post-training program

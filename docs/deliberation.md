@@ -4,6 +4,8 @@
 
 We propose measuring **when additional computation changes a decision, what it costs, and who experiences the consequences**. Start with one buyer, then replay the same shock in five versions of a city. No model, training run or change to ordinary gameplay is selected here.
 
+**First pilot completed · 1 January 2027 UTC.** The [frozen household test](studies/2027-01-01-effort.md) ran on the public rehearsal grid. Its [results](studies/2027-01-01-effort-results.md) count against the predicted gain on that grid. The longer limit produced seven fully repaid meals versus thirteen in 24 matched opportunities. A separate Decision 8B reference improved with a total-cost display. We retired these budgets for confirmatory use. The original proposal follows, including the display-only fallback that was unnecessary for this run. The interactive markets and city comparisons are still proposals.
+
 ## Why ask now?
 
 The [Financing pilot and separate follow-up](studies/2027-01-01-financing-results.md) give us a reason to be skeptical of a perfect score. The buyer switched to the higher posted price in all 36 original comparisons when it became cheaper overall. A rule that checks the smallest fee first and breaks ties by sticker price would also pass every one. In the follow-up, the smaller fee could lead to the higher total. On one schedule the buyer fell one credit short in 32 of 36 trials. Providing both total cost and cash before collection removed all 32 losses. The display changed. We still do not know what extra inference on the original facts would do.

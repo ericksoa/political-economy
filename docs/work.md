@@ -92,7 +92,9 @@ The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a tar
 
 [Financing and the fee comparison](studies/2027-01-01-financing-results.md) reversed the relationship between sticker price and the fully financed cost. The original 36 switches were also consistent with choosing the lowest fee first. When the lowest fee led to the higher total in the separate check, there were 32 avoidable defaults in 36 matched decisions. Showing the price plus fee and cash before collection together removed those losses.
 
-**Next test.** For #9–11, [separate financial information from inference effort](deliberation.md). Verify that one model can change the amount of work it performs while seeing identical offers. Cross that change with four displays of price plus fee and cash at collection. Count missed deadlines, waits and unpaid loans. Run the [arithmetic rehearsal](deliberation.md#reproduce-the-design) before freezing the model comparison. Vary the loan advance separately in a later test.
+[Computation and financial information](studies/2027-01-01-effort-results.md) tested 240 local Qwen3 decisions and a separate 120-call Decision 8B reference. The larger budget increased total output on all 96 original pairs. Fully repaid meals fell from 13 to 7 across the 24 raw pairs. All 48 repeated actions matched. Reversing the raw menu changed 11 of 12 choices under the shorter limit. Decision scored 24 of 24 when given the total alone.
+
+**Next test.** For #9–11, use fresh financial cases and all six menu orders. Vary physical seller, neutral action label, order and output schema independently. Compare price plus fee with equally long neutral wording. Check whether imposing a reasoning limit changes the answer relative to allowing a bounded natural stop. Keep failures and waits distinct. Replicate before moving to [a market with two shops and one warehouse](deliberation.md#let-the-decisions-change-the-city).
 
 The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 

@@ -12,7 +12,11 @@ A buyer who double-checks a loan might avoid a debt. If a thousand shoppers all 
 
 Our [new research program](docs/deliberation.md) proposes five versions of the same city. Residents choose quickly, follow a still-valid habit, deliberate every time, reserve extra thought for unfamiliar decisions, or live among neighbors who use different strategies. Start them with the same resources. Cut four of six deliveries to one district and count missed meals over eight days. Repeat with the clock waiting for answers to separate changes in behavior from delays.
 
-The first test is smaller. Give **one model** the same budget at two levels of effort, independently varying whether it sees the total price, the cash available at collection, both or neither. The [design checker](research/deliberation_design.py) rehearses 240 requests and the accounts without calling a model. Whether extra thought helps or hurts remains an open question.
+The first [240-call experiment](docs/studies/2027-01-01-effort-results.md) held the model and financial inputs fixed. On the original terms, Qwen3 1.7B bought a meal and repaid the loan in **13 of 24 opportunities at a 32-token reasoning limit and 7 of 24 at 256**. The higher limit took 3.38 times as long. Reversing the menu changed 11 of 12 choices at the lower limit, so we need stronger order controls before drawing a conclusion about deliberation.
+
+In a separate [Nemotron Decision 8B comparison](docs/studies/2027-01-01-effort-results.md#what-about-the-fast-scorer), displaying price plus fee raised fully repaid purchases from 16 to 24 out of 24. That comparison changes the information shown to a different model. It cannot tell us whether longer reasoning helps. The five-city test remains open.
+
+Run `python3 -B research/effort_results.py --test` and `python3 -B research/effort_reference.py --test` to replay the two studies offline.
 
 ## What works today
 
