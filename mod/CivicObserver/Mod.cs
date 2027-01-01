@@ -385,7 +385,8 @@ namespace CivicObserver
             {
                 panel.StartFirms = false;
                 bool judgment = panel.StartJudgment;
-                panel.StartJudgment = false;
+                bool financing = panel.StartFinancing;
+                panel.StartJudgment = panel.StartFinancing = false;
                 bool learning = panel.StartLearning;
                 bool policy = panel.StartPolicy;
                 bool election = panel.StartElection;
@@ -409,7 +410,7 @@ namespace CivicObserver
                 if (panel.Judgment == null && ReadyForFirmLab(simulation, frame))
                 {
                     Inference.Current = new SessionTiming();
-                    if (judgment) panel.Judgment = new JudgmentBatch();
+                    if (judgment) panel.Judgment = new JudgmentBatch(financing);
                     else panel.Firms = capacity ? CapacityStudy.Create(1) : sequence ? SequenceStudy.Create(1) : priceStudy ? PriceStudy.Create(1) : framing ? FramingStudy.Create(1) : debt ? DebtStudy.Create(1) : banking ? BankingStudy.Create(3) : credit ? CreditStudy.Create(1) : liquidity ? LiquidityStudy.Create(1) : refill ? RefillStudy.Create(1) : quality ? QualityStudy.Create(1) : reliability ? ReliabilityStudy.Create(1) : wholesale ? WholesaleStudy.Create(1) : margins ? MarginsStudy.Create(1) : warehouse ? WarehouseStudy.Create(1) : jobs ? JobsStudy.Create(1) : wealth ? WealthStudy.Create(1) : election ? ElectionStudy.Create(1) : policy ? PolicyStudy.Create(1) :
                         learning ? LearningStudy.Create(1) : new FirmBatch();
                 }

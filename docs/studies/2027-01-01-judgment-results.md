@@ -131,3 +131,10 @@ The [single CSV](../../research/judgment.csv) stores the profile, financial term
 - All 213 checked C# and command files matched. Installed DLL SHA-256 `5E716C1CBEDC0ED01D2C490D26332B8A6E1012A1E8B5F906958C5E8D9FC2E885`. Runner SHA-256 `B84FD0AC1C13DCB5BD58ADCC839EDD13E8C60F248E87C76F0A5686D18BBD95FD`. The Windows build passed 6,776 checks and the neighborhood rehearsal. The C# synthetic run matched the independent Python fixture on every field of all 6,480 rows. The verifier rejected 66 altered datasets. Earlier study regressions passed.
 - The standalone run took 167.341 seconds after model load. The 1,008 factual calls and 5,472 purchase decisions including repeats used 2,057,364 input tokens, zero output tokens and 163.817 seconds of summed service. Median and p95 service times per call were 25 and 27 ms.
 - The standalone reference for the 432 original-order, plain-label calls used 131,244 input tokens and returned the decision check code `0727CC86`. In the paused lab we observed profile 0 and 431 completed calls before the connection was interrupted. The final in-game comparison and checks after browsing remain pending. The results above come from the complete standalone run.
+
+
+### Verification update · 1 January 2027 UTC
+
+After the connection resumed, the [paused game panel](../../mod/CivicObserver/README.md#financial-judgment) showed all 432 completed calls, the same `0727CC86` decision checksum and 131,244 input tokens. Both displays matched the standalone totals. We browsed all 36 raw profiles plus preview and missed-meal variations without generating another request. There were no invalid replies, missing usage counts or output tokens. Median and p95 service times were 45 and 48 ms excluding queue time.
+
+The native city stayed paused at frame 28,506,976 and the pinned household retained 2,684. We exited without saving, restored five-minute autosave with two slots, confirmed all six original save files matched and verified that the game and inference service had stopped. The accounts in the experiment were fictional.

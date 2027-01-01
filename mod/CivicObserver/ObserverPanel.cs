@@ -160,7 +160,8 @@ namespace CivicObserver
                 GUI.Label(new Rect(155, 6, Width - 175, 29), Status ?? "Select a citizen", small);
             else
             {
-                string mode = Judgment != null ? "Judgment" : Firms != null ? "Firms" : Recovery != null ? "Recovery" : Trace != null ? "Trace" : Group != null ? (Group.Model == DecisionClient.Model ? "Decision 8B" : "Society") :
+                string mode = Judgment != null ? (Judgment.Financing ? "Financing" : "Judgment") :
+                    Firms != null ? "Firms" : Recovery != null ? "Recovery" : Trace != null ? "Trace" : Group != null ? (Group.Model == DecisionClient.Model ? "Decision 8B" : "Society") :
                     Purchases.Lab.Session != null && !Purchases.Lab.Session.Finished ? "Nemotron" :
                     Data.Pinned ? "Pinned" : "Selected";
                 if (Data.Pinned)
@@ -210,7 +211,8 @@ namespace CivicObserver
             }
             if (Judgment != null)
             {
-                DrawJudgment();
+                if (Judgment.Financing) DrawFinancing();
+                else DrawJudgment();
                 return;
             }
             if (Firms != null)
@@ -678,10 +680,12 @@ namespace CivicObserver
         private void DrawAccessChoice()
         {
             Section(540, "ACCESS EXPERIMENT   /   DISPOSABLE LAB ONLY");
-            GUI.Label(new Rect(16, 575, 275, 35), "Market experiments", title);
-            if (Click(300, 114, "Judgment", 576))
+            GUI.Label(new Rect(16, 575, 171, 35), "Market experiments", title);
+            bool financing = Click(193, 100, "Financing", 576);
+            if (Click(300, 114, "Judgment", 576) || financing)
             {
                 ClearRequest();
+                StartFinancing = financing;
                 StartJudgment = StartFirms = true;
                 RequestFrame = SampleFrame;
                 return;
