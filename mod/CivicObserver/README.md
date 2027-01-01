@@ -64,6 +64,17 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Financial judgment
+
+Start **Cities II + Decision 8B**. Follow the [lab precautions](#access-lab), turn off autosave, pause the disposable city, pin a resident and choose **Access lab → Judgment**. The pinned resident gives access to the lab. All 36 financial profiles use fictional accounts.
+
+1. Wait for **432 / 432 complete**. The summary counts profiles where the model classified repayment at **both** shops correctly. **Raw facts** gives the wallet, prices, loan, wage and total due. **Preview** adds cash after the wage and before collection. Neither display supplies the answer.
+2. Choose starting cash and a pay band. N and S mark the cheaper shop. Low pay leaves both loans short. Mid pay covers the cheaper purchase exactly. High pay covers even the expensive shop. Compare **Truth** with **Model** for each shop.
+3. Select zero or three prior missed meals. The two columns show independent choices at different costs of missing another meal. Follow the purchase to the next wage, repayment and bank loss. A wait leaves stock in place and still earns the wage. The model never sees its separate factual answers while choosing.
+4. Browsing only selects stored results. Click the header for timing. Close the study, exit without saving, restore autosave and close the game to stop the local model.
+
+From the mod directory, `Tests\Judgment.cmd` builds and runs the checks. Pass an existing output directory with no prior `judgment.csv` to run all 6,480 questions against local Decision 8B. The standalone runner also tests alternative menus and repeats. Compare the decision check code with `python3 -B research/judgment_results.py` from the repository root. See the [study plan](../../docs/studies/2027-01-01-judgment.md) and [results](../../docs/studies/2027-01-01-judgment-results.md).
+
 ## Repayment capacity
 
 Start **Cities II + Decision 8B**. Follow the [lab precautions](#access-lab), turn off autosave, pause the disposable city and pin a resident. Choose **Access lab → Capacity** to run setting A with four fictional households. The pinned resident’s accounts stay separate.

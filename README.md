@@ -19,6 +19,14 @@ The Windows mod runs alongside the game with local inference. The largest live n
 | [Negotiate with employers](docs/labor-market.md) | Two companies paid 252 for seven reports across two terms. | Reordering equal offers reversed all six early test choices. This is a research prototype. |
 | [Own and automate a reporting firm](docs/production.md) | Smeltingmore kept output at two reports. One came from a machine. Jeremy took work elsewhere and still received his dividend. | These are added report contracts. No native production change or layoff was established. |
 
+### Can a buyer tell which meal it can repay?
+
+In the [financial judgment experiment](docs/studies/2027-01-01-judgment-results.md), Nemotron correctly classified both shops in **14 of 36 profiles**. A constant answer gets 12 right. Showing cash before collection corrected 27 individual errors and introduced 25 new ones.
+
+The household made its purchase without seeing the factual answers. When neither loan could be repaid, increasing the cost of skipping a meal from one wellbeing point to ten changed 21 of 24 decisions from waiting to buying. The cost is a fictional rule. The experiment tells us how the model responds to it, while the buyer’s reasoning and human preferences remain unknown.
+
+[Open Judgment in the paused lab](mod/CivicObserver/README.md#financial-judgment) or run `python3 -B research/judgment_results.py --detail` to follow each choice through the next paycheck.
+
 ### Did knowing the next paycheck change the decision?
 
 In the [repayment experiment](docs/studies/2027-01-01-capacity-results.md), Nemotron accepted **all 16 loans when every purchase left a shortfall and all 16 when every purchase was covered**. With the arithmetic shown, higher pay raised the mean score for borrowing from 0.8785 to 0.9548. We still need to distinguish misunderstanding a debt from choosing to eat despite it.

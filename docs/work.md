@@ -88,7 +88,9 @@ The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a tar
 
 [Repayment capacity](studies/2027-01-01-capacity-results.md) tested whether a guaranteed paycheck changed borrowing when the model saw the exact balances. All 16 profiles accepted at both zero and 16 in next pay. In the fictional markets, labels changed when one family ate. Each path recovered 149 of the 198 credits due on mature loans. The joint decision remains the default.
 
-**Next test.** For #9–11, separate recognizing a shortfall from choosing to borrow. On fresh cases, ask which shops permit full repayment and compare the answers to the ledger. Independently ask whether to buy, keeping the classification out of the choice and settlement. Include cases where only one purchase allows full repayment, different costs of skipping a meal, and reversed labels and order. Trace any loan through collection and keep unresolved claims visible.
+[Financial judgment](studies/2027-01-01-judgment-results.md) separated factual answers from paying for a meal. The model got both shops right on 14 of 36 profiles using raw facts. It bought the cheaper meal in all 1,384 purchases where only one shop allowed full repayment across the menu variations. The cheapest meal also had the lowest total cost in every profile.
+
+**Next test.** For #9–11, separate price from repayment ability. Give the shops different financing charges. Sometimes the lower price should leave less cash after collection. Include equal sticker prices, equal total costs and pairs where only the higher-priced meal permits full repayment. Keep the factual and purchasing requests separate. Compare choices with a sticker-price rule and an exact repayment rule, vary labels and order, and follow every purchase through collection.
 
 The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 
