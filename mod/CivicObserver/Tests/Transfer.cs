@@ -18,6 +18,7 @@ namespace CivicObserver
         private const string Pairing = "68e71c8997a412a59b5e2eb58cd4efdd6832b9977522e5cd3a4ee1ae167a0bd8";
         private const string Bargain = "2ceb4a3b1738551a06db400dae7d5e634b19b4da71e7da6704198279a683c343";
         private const string Reoffer = "500d307ed6d000d863d85490275fff30c2a08bf2b5a93b0e0c5a6d7e590b3117";
+        private const string Grace = "a5e24a9c0ac8d9189732485891571b69a05d29a5c93e054eb8ecdc1f3e24841c";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -60,10 +61,12 @@ namespace CivicObserver
             bool pairingStudy = digest == Pairing;
             bool bargainStudy = digest == Bargain;
             bool reofferStudy = digest == Reoffer;
-            if (!reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
+            bool graceStudy = digest == Grace;
+            if (!graceStudy && !reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
                 !bargainStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            int expected = reofferStudy ? 13824 : bargainStudy ? 2304 : pairingStudy ? 6144 :
+            int expected = graceStudy ? 444 : reofferStudy ? 13824 :
+                bargainStudy ? 2304 : pairingStudy ? 6144 :
                 identityStudy ? 4576 : rolesStudy ? 5256 : subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
             if (lines.Length != expected) return 4;
             if (args[1] == "--check") return 0;
@@ -72,6 +75,18 @@ namespace CivicObserver
                 log.AutoFlush = true;
                 log.WriteLine("index,slot,labels,text_sha256,status,pick,scores,ms,input,output");
                 var run = Stopwatch.StartNew();
+                if (graceStudy)
+                {
+                    // Historical counter refusals only. Both shops and the rider can decline.
+                    for (int j = 0; j < lines.Length; j += 3)
+                    {
+                        if (Ask(lines, j, log) != 0) continue;
+                        if (Ask(lines, j + 1, log) != 0) continue;
+                        Ask(lines, j + 2, log);
+                    }
+                    Console.WriteLine("Grace {0} requests in {1} ms", count, run.ElapsedMilliseconds);
+                    return 0;
+                }
                 if (reofferStudy)
                 {
                     // Two fresh negotiations per market. The unannounced path also supplies
