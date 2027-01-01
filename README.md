@@ -6,6 +6,16 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Can a buyer recover from a bad reputation?
+
+Estuary paid for one of its first twelve orders. Then it paid for fifteen straight. With the full public record, its supplier still took three guaranteed credits every day. With only the latest five outcomes, the supplier risked the sale for five credits on day four and kept doing so.
+
+In the [reputation experiment](docs/studies/2027-01-01-reputation-results.md), showing five recent trades helped when payment rates switched between 30% and 90%. Suppliers chose the higher expected payment **307 times in 384 decisions**, up from 111 with the full record. The shorter record cost 30 correct decisions when rates stayed put. For smaller shifts between 55% and 65%, the full record worked better.
+
+The shorter public record also delivered 40 extra meals after large switches. [Who ate?](docs/studies/2027-01-01-reputation-results.md#whose-dinner-changed) Families served by deteriorating buyers received 53 more meals, while families served by improving buyers received 13 fewer. These were local AI choices on fictional accounts outside Cities II.
+
+Run `python3 -B research/reputation_results.py --block 4 --path up --arm recent` to follow Estuary. Try `python3 -B research/reputation_mix.py --share 0.10` to see what happens if only one buyer in ten changes. [Next we’ll test whether a supplier can tell when its records have gone stale.](docs/studies/2027-01-01-reputation-results.md#next-experiment)
+
 ## Can a supplier learn who will pay?
 
 Laurel paid three times in four tries. Atlasia could take three guaranteed credits or risk the sale for five from Laurel. It took the guarantee for twenty days straight. Each time, it learned nothing about Laurel. In a replay with access to an independent record of Laurel’s other trades, Atlasia took the risk on day twenty and collected five.
@@ -14,7 +24,7 @@ In our [study of trust and risk](docs/studies/2027-01-01-trust-results.md), supp
 
 When we gave the model the odds directly, it chose the risky five at both 59% and 61% in all 28 presentations. Showing the expected payments of 2.95 and 3.05 made it switch at the right point every time. These were local model decisions on simulated accounts outside the game. The two hidden payment rates were fixed at 30% and 90%.
 
-Run `python3 -B research/trust_trace.py --block 11 --arm own --day 20 --prompts` and change `own` to `public` to see what Atlasia knew. [Next we’ll test whether a buyer can recover from a bad reputation.](docs/studies/2027-01-01-trust-results.md#next-experiment)
+Run `python3 -B research/trust_trace.py --block 11 --arm own --day 20 --prompts` and change `own` to `public` to see what Atlasia knew. The [follow-up study](docs/studies/2027-01-01-reputation-results.md) tests recovery and the price of fresh evidence.
 
 ## Was the supplier holding out for a better offer?
 

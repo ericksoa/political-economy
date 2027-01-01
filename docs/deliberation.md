@@ -24,7 +24,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Risk and learning completed · 1 January 2027 UTC.** In the [risk study](studies/2027-01-01-trust-results.md), moving confirmation from 59% to 61% produced zero switches in 28 presentations with plain percentages and 28 with expected payments shown. With hidden odds, the supplier made 319 of 320 later choices correctly by expected cash using public histories, 320 with public counts alone and 240 with its own records. A safe sale revealed nothing about the risky offer. Changing the evidence available in the question required no further training.
 
-The [next study](studies/2027-01-01-trust-results.md#next-experiment) asks how quickly suppliers can respond to a change in reliability and whether paying for fresh evidence is worthwhile. The broader five-city question remains open. The original proposal follows.
+**Reputation recovery completed · 1 January 2027 UTC.** The [recovery study](studies/2027-01-01-reputation-results.md) held model and task constant. Five recent public observations yielded 307 correct choices after large switches and 354 in stable controls. A simple counting rule scored 293 and 368, respectively. Each scored 661 of 768 when the groups were weighted equally. This makes the information supplied to each decision an important part of the comparison.
+
+The [next study](studies/2027-01-01-reputation-results.md#next-experiment) asks whether suppliers can recognize when to shorten their memory or pay for new evidence without being told when reliability changed. The broader five-city question remains open. The original proposal follows.
 
 ## Why ask now?
 
