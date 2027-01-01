@@ -6,6 +6,16 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## How many dinners did twenty public credits buy?
+
+The city paid a shop one credit each time it got food to a waiting family before closing. Twenty receipts passed the checks. **How many families would have eaten anyway?**
+
+In the [funding experiment](docs/studies/2027-01-01-subsidy-results.md), 13 paid sales also went through privately. Seven families gained dinner and one lost it, for **six extra meals on balance** across 288 fictional markets. Having the seller cut its price by one added two meals without spending public money.
+
+The model’s choices depended heavily on the wording. Swapping only the two shop names changed the sale outcome in 65 of 71 discount negotiations. Showing the receiving shop its cash gain changed which policy served the most meals. These local AI choices and simulated transactions leave the real policy question open.
+
+Run `python3 -B research/subsidy_results.py --market 98` to follow a dinner the city payment helped secure. Try `--market 125` to see a sale that went through only without the city offer. [Next](docs/studies/2027-01-01-subsidy-results.md#next-experiment) we’ll test whether the shops respond more to their names or to the economics of a deal.
+
 ## Can the courier make it in time?
 
 S2 is still waiting at the empty shop. Across town North has a meal to spare. Its manager asks three credits. South offers one. North agrees. A courier takes the job for two. The bargaining takes four minutes and the ride takes six. **Dinner arrives at minute ten, the last moment S2 can buy it.**
@@ -14,7 +24,7 @@ In [71 negotiations](docs/studies/2027-01-01-transfer-results.md), Nemotron Deci
 
 When the ride took eight minutes, bargaining could no longer work. In a [separate test](docs/studies/2027-01-01-transfer-results.md#would-showing-arrival-times-change-the-offer), showing arrival times cut counteroffers from 72 to three. Adding a line showing that buying directly and walking away both broke even led the shop to pass all 72 times. Only buying could feed the family.
 
-Run `python3 -B research/transfer_results.py --episode 63` to [follow the contract](research/transfer_results.py), including what happens when the courier arrives late. [Next](docs/studies/2027-01-01-transfer-results.md#next-experiment) we’ll test who pays to make that last delivery worth taking.
+Run `python3 -B research/transfer_results.py --episode 63` to [follow the contract](research/transfer_results.py), including what happens when the courier arrives late. The [funding study](docs/studies/2027-01-01-subsidy-results.md) follows the deal through the city’s accounts.
 
 ## Who gets the last meal?
 
