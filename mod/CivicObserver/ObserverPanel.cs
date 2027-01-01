@@ -160,7 +160,7 @@ namespace CivicObserver
                 GUI.Label(new Rect(155, 6, Width - 175, 29), Status ?? "Select a citizen", small);
             else
             {
-                string mode = Firms != null ? "Firms" : Recovery != null ? "Recovery" : Trace != null ? "Trace" : Group != null ? (Group.Model == DecisionClient.Model ? "Decision 8B" : "Society") :
+                string mode = Judgment != null ? "Judgment" : Firms != null ? "Firms" : Recovery != null ? "Recovery" : Trace != null ? "Trace" : Group != null ? (Group.Model == DecisionClient.Model ? "Decision 8B" : "Society") :
                     Purchases.Lab.Session != null && !Purchases.Lab.Session.Finished ? "Nemotron" :
                     Data.Pinned ? "Pinned" : "Selected";
                 if (Data.Pinned)
@@ -206,6 +206,11 @@ namespace CivicObserver
                     "Percentiles use up to 4,096 recent Unity frame samples and 512 calls. " +
                     "Speed changes reset frame statistics. Call times exclude the queue. " +
                     "These counts include plans that may never be used. Check the action and payment separately.", prose);
+                return;
+            }
+            if (Judgment != null)
+            {
+                DrawJudgment();
                 return;
             }
             if (Firms != null)
@@ -673,7 +678,14 @@ namespace CivicObserver
         private void DrawAccessChoice()
         {
             Section(540, "ACCESS EXPERIMENT   /   DISPOSABLE LAB ONLY");
-            GUI.Label(new Rect(16, 575, 398, 35), "Market experiments", title);
+            GUI.Label(new Rect(16, 575, 275, 35), "Market experiments", title);
+            if (Click(300, 114, "Judgment", 576))
+            {
+                ClearRequest();
+                StartJudgment = StartFirms = true;
+                RequestFrame = SampleFrame;
+                return;
+            }
             GUI.Label(new Rect(16, 605, 398, 78),
                 "AI markets use fictional accounts. Route control, Deny once, Supplies and Food ledger can affect trips. Keep autosave off and exit without saving.", prose);
             bool reliability = Click(16, 90, "Reliability", 685);

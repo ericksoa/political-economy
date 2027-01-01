@@ -173,7 +173,8 @@ namespace CivicObserver
                     system.purchases.Clear("Resident unavailable");
                     return;
                 }
-                if (system.panel != null && (system.panel.Recovery != null || system.panel.Firms != null)) return;
+                if (system.panel != null && (system.panel.Recovery != null || system.panel.Firms != null ||
+                    system.panel.Judgment != null)) return;
                 if (system.audit != null)
                 {
                     if (!system.watch.Pinned || system.audit.Stopping) system.EndTrace();
@@ -323,6 +324,15 @@ namespace CivicObserver
             }
         }
 
+        private bool ReadyForFirmLab(SimulationSystem simulation, uint frame)
+        {
+            return panel.Firms == null && panel.Recovery == null && audit == null && society == null &&
+                watch.Pinned && panel.RequestFrame == frame && simulation.selectedSpeed == 0 &&
+                purchases.Lab.Manual && purchases.Lab.Buttons && !purchases.Lab.Holding &&
+                purchases.Lab.Trial.Mode == Choice.Unchanged && !purchases.Lab.Trial.Started &&
+                LabChoice.ManualLab(World);
+        }
+
         private void Sample(float now)
         {
             var selection = World.GetExistingSystemManaged<SelectedInfoUISystem>();
@@ -374,6 +384,8 @@ namespace CivicObserver
             if (panel.StartFirms)
             {
                 panel.StartFirms = false;
+                bool judgment = panel.StartJudgment;
+                panel.StartJudgment = false;
                 bool learning = panel.StartLearning;
                 bool policy = panel.StartPolicy;
                 bool election = panel.StartElection;
@@ -394,15 +406,23 @@ namespace CivicObserver
                 bool sequence = panel.StartSequence;
                 bool capacity = panel.StartCapacity;
                 panel.StartLearning = panel.StartPolicy = panel.StartElection = panel.StartWealth = panel.StartJobs = panel.StartWarehouse = panel.StartMargins = panel.StartWholesale = panel.StartReliability = panel.StartQuality = panel.StartRefill = panel.StartLiquidity = panel.StartCredit = panel.StartBanking = panel.StartDebt = panel.StartFraming = panel.StartPrice = panel.StartSequence = panel.StartCapacity = false;
-                if (panel.Firms == null && panel.Recovery == null && audit == null && society == null &&
-                    watch.Pinned && panel.RequestFrame == frame && simulation.selectedSpeed == 0 &&
-                    purchases.Lab.Manual && purchases.Lab.Buttons && !purchases.Lab.Holding &&
-                    purchases.Lab.Trial.Mode == Choice.Unchanged && !purchases.Lab.Trial.Started &&
-                    LabChoice.ManualLab(World))
+                if (panel.Judgment == null && ReadyForFirmLab(simulation, frame))
                 {
                     Inference.Current = new SessionTiming();
-                    panel.Firms = capacity ? CapacityStudy.Create(1) : sequence ? SequenceStudy.Create(1) : priceStudy ? PriceStudy.Create(1) : framing ? FramingStudy.Create(1) : debt ? DebtStudy.Create(1) : banking ? BankingStudy.Create(3) : credit ? CreditStudy.Create(1) : liquidity ? LiquidityStudy.Create(1) : refill ? RefillStudy.Create(1) : quality ? QualityStudy.Create(1) : reliability ? ReliabilityStudy.Create(1) : wholesale ? WholesaleStudy.Create(1) : margins ? MarginsStudy.Create(1) : warehouse ? WarehouseStudy.Create(1) : jobs ? JobsStudy.Create(1) : wealth ? WealthStudy.Create(1) : election ? ElectionStudy.Create(1) : policy ? PolicyStudy.Create(1) :
+                    if (judgment) panel.Judgment = new JudgmentBatch();
+                    else panel.Firms = capacity ? CapacityStudy.Create(1) : sequence ? SequenceStudy.Create(1) : priceStudy ? PriceStudy.Create(1) : framing ? FramingStudy.Create(1) : debt ? DebtStudy.Create(1) : banking ? BankingStudy.Create(3) : credit ? CreditStudy.Create(1) : liquidity ? LiquidityStudy.Create(1) : refill ? RefillStudy.Create(1) : quality ? QualityStudy.Create(1) : reliability ? ReliabilityStudy.Create(1) : wholesale ? WholesaleStudy.Create(1) : margins ? MarginsStudy.Create(1) : warehouse ? WarehouseStudy.Create(1) : jobs ? JobsStudy.Create(1) : wealth ? WealthStudy.Create(1) : election ? ElectionStudy.Create(1) : policy ? PolicyStudy.Create(1) :
                         learning ? LearningStudy.Create(1) : new FirmBatch();
+                }
+            }
+            if (panel.Judgment != null)
+            {
+                // Keep the entire synthetic batch on its original paused, disposable lab frame.
+                if (panel.StopFirms || !ReadyForFirmLab(simulation, frame)) panel.ClearFirms();
+                else
+                {
+                    if (!panel.Judgment.Done) panel.Judgment.Tick();
+                    panel.SampleFrame = frame;
+                    return;
                 }
             }
             if (panel.Firms != null)

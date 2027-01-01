@@ -40,6 +40,8 @@ namespace CivicObserver
                 var labels = LocalModel.Options(q);
                 string key = q == Question.RenamedQuote ? "WholesaleQuote" : q == Question.RenamedAnswer ? "CounterAnswer" :
                     q == Question.RenamedCounter ? "CounterQuote" : q == Question.RenamedTake ? "TakeQuote" :
+                    q == Question.CoverageAB || q == Question.CoverageBA ? "Coverage" :
+                    q == Question.MealABC || q == Question.MealCBA ||
                     q == Question.BorrowOrDecline || q == Question.LoanAB || q == Question.LoanBA ||
                     q == Question.LoanGate || q == Question.SwappedStores || q == Question.BuyHere || q == Question.SwapBuy ? "BothStores" :
                     q == Question.NorthAsSouth ? "NorthOnly" : q == Question.SouthAsNorth ? "SouthOnly" :
@@ -47,7 +49,8 @@ namespace CivicObserver
                     q == Question.FastReverse ? "FastOnly" : q == Question.SaverReverse ? "SaverOnly" : q.ToString();
                 string json = DecisionClient.Payload("A \"snapshot\".\nGive your main reason in 5 to 10 words. " +
                     "Then choose a label. Give a reason in 5 to 10 words. Give a short reason.", q);
-                check(json.Contains("\"model\":\"" + DecisionClient.Model + "\"") &&
+                check(json.Contains("factually correct") == (key == "Coverage") &&
+                    json.Contains("\"model\":\"" + DecisionClient.Model + "\"") &&
                     json.Contains("\"questions\":{\"" + key + "\":{") && json.Contains("\"type\":\"choice\"") &&
                     json.Contains("\"state\":\"A \\\"snapshot\\\".") && json.Contains("Choose a label.\"") &&
                     !json.Contains("\n") && !json.Contains("reason"),

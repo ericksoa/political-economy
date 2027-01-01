@@ -71,6 +71,10 @@ namespace CivicObserver
         {
             switch (q)
             {
+                case Question.CoverageAB:
+                case Question.CoverageBA: return Question.Coverage.ToString();
+                case Question.MealABC:
+                case Question.MealCBA: return Question.BothStores.ToString();
                 case Question.RenamedQuote: return Question.WholesaleQuote.ToString();
                 case Question.RenamedAnswer: return Question.CounterAnswer.ToString();
                 case Question.RenamedTake: return Question.TakeQuote.ToString();
@@ -101,7 +105,8 @@ namespace CivicObserver
             foreach (string label in LocalModel.Menu(q, rotation))
                 criteria.Add(label, "Choose " + label + " as described in the state.");
             var query = new Query { type = "choice", criteria = criteria,
-                instructions = "Which option would the decision maker in this state choose?" };
+                instructions = Key(q) == "Coverage" ? "Which answer about full repayment is factually correct?" :
+                    "Which option would the decision maker in this state choose?" };
             var request = new Request { model = Model, state = state,
                 questions = new Dictionary<string, Query> { { Key(q), query } } };
             using (var buffer = new MemoryStream())

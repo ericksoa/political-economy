@@ -5,11 +5,16 @@ namespace CivicObserver
     public sealed partial class ObserverPanel
     {
         internal FirmBatch Firms;
+        internal JudgmentBatch Judgment;
+        internal bool StartJudgment;
         internal bool StartFirms, StopFirms, StartLearning, StartPolicy, StartElection, StartWealth, StartJobs, StartWarehouse, StartMargins, StartWholesale, StartReliability, StartQuality, StartRefill, StartLiquidity, StartCredit, StartBanking, StartDebt, StartFraming, StartPrice, StartSequence, StartCapacity;
         private int firmTab, firmDay;
 
         internal void ClearFirms()
         {
+            StartJudgment = false;
+            Judgment = null;
+            judgmentWallet = judgmentBand = judgmentPreview = judgmentMissed = 0;
             StartFirms = StopFirms = StartLearning = StartPolicy = StartElection = StartWealth = StartJobs = StartWarehouse = StartMargins = StartWholesale = StartReliability = StartQuality = StartRefill = StartLiquidity = StartCredit = StartBanking = StartDebt = StartFraming = StartPrice = StartSequence = StartCapacity = false;
             plantTerm = 2;
             plantPath = 2;
