@@ -11,18 +11,18 @@ namespace CivicObserver
             return Export(args, false);
         }
 
-        internal static int Export(string[] args, bool banking, System.Action<int, FirmBatch> sample = null, bool framing = false, bool prices = false, bool sequence = false)
+        internal static int Export(string[] args, bool banking, System.Action<int, FirmBatch> sample = null, bool framing = false, bool prices = false, bool sequence = false, bool capacity = false)
         {
             if (args.Length != 1 || !Directory.Exists(args[0])) return 2;
-            return new CreditRunner().Run(args, banking, sample, framing, prices, sequence);
+            return new CreditRunner().Run(args, banking, sample, framing, prices, sequence, capacity);
         }
 
         private bool bankingStudy;
 
-        private int Run(string[] args, bool banking, System.Action<int, FirmBatch> sample, bool framing, bool prices, bool sequence)
+        private int Run(string[] args, bool banking, System.Action<int, FirmBatch> sample, bool framing, bool prices, bool sequence, bool capacity)
         {
             bankingStudy = banking;
-            string prefix = sequence ? "sequence-" : prices ? "price-" : framing ? "framing-" : sample != null ? "debt-" : banking ? "banking-" : "credit-market-";
+            string prefix = capacity ? "capacity-" : sequence ? "sequence-" : prices ? "price-" : framing ? "framing-" : sample != null ? "debt-" : banking ? "banking-" : "credit-market-";
             string orders = Path.Combine(args[0], prefix + "openings.csv");
             string loans = Path.Combine(args[0], prefix + "bridges.csv");
             if (File.Exists(orders) || File.Exists(loans)) return 3;
@@ -31,9 +31,8 @@ namespace CivicObserver
             {
                 openings.WriteLine("run,term,path,shop,cash,stock,ask,accept_max,counter_max,rate,postpay,limit,choice,requested,received,paid");
                 bridges.WriteLine("run,term,path,carried,restricted,released,available,face,day1_cash,ontime,overdue,bank,decision,principal,day2_cash,late,loss,blocked,day8_cash,repaid,bank_loss,closing" + (banking ? ",unlocked" : ""));
-                if (sequence)
-                    return PolicyRunner.Run(args, true, true, true, true, true, true,
-                        sequence: (run, batch) => { Capture(run, batch); });
+                if (capacity) return PolicyRunner.Run(args, true, true, true, true, true, true, capacity: Capture);
+                if (sequence) return PolicyRunner.Run(args, true, true, true, true, true, true, sequence: Capture);
                 if (prices)
                     return PolicyRunner.Run(args, true, true, true, true, true, true,
                         prices: (run, batch) => { Capture(run, batch); sample(run, batch); });

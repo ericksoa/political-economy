@@ -13,6 +13,7 @@ from verify_learning import SHOPS
 PATHS = ("oldJoint", "oldSplit", "nowJoint", "nowSplit", "shortJoint", "shortSplit")
 PAIRS = tuple(zip(PATHS[::2], PATHS[1::2]))
 SPLIT = PATHS[1::2]
+GATES = {p: ("take", "wait") for p in SPLIT}
 ROUNDS = [(0, ("warm1",)), (0, ("warm2",))] + [(t, PATHS) for t in range(1, 5)]
 OPEN = replace(debt.OPEN, wallet=(6, 10, 18, 22))
 
@@ -20,16 +21,18 @@ OPEN = replace(debt.OPEN, wallet=(6, 10, 18, 22))
 class Dock(debt.Dock):
     opening = OPEN
     counters = optional = late_paths = PATHS
+    gates = GATES
 
     def household_offer(self, run, day, home, position, ask, *state):
         def choose(when, stage, actor, labels):
-            if self.path not in SPLIT or not active(self.term, when) or len(labels) != 3:
+            if self.path not in self.gates or not active(self.term, when) or len(labels) != 3:
                 return ask(when, stage, actor, labels)
             stores = SHOPS[::-1] if run == 5 else SHOPS
             require(stage == "loan" and tuple(labels) == stores + ("wait",), "invalid funded options")
-            gate = ask(when, "loanGate", actor, ("take", "wait"))
-            require(gate in ("take", "wait"), "invalid loan decision")
-            if gate == "wait":
+            options = self.gates[self.path]
+            gate = ask(when, "loanGate", actor, options)
+            require(gate in options, "invalid loan decision")
+            if gate == options[1]:
                 return "wait"
             # No mutation or other household can intervene. The existing loan
             # rules decode the selected raw label and settle one purchase.
@@ -58,11 +61,8 @@ def two_stores(e):
     return e["offered"] and e["n_stock"] > 0 and e["s_stock"] > 0
 
 
-def alignment(data, events=None):
-    """Check the first post-switch offer across all paths and first two-store offer within each pair."""
-    if events is None:
-        events = observations(data)
-    flags = framing.alignment(data, events, paths=PATHS, offer_stages=("loan", "loanGate"))
+def dual_histories(data, events):
+    """All actions leading up to the first funded two-store offer, excluding its answer."""
     first, prefix = {}, defaultdict(list)
     for e in events:
         if two_stores(e):
@@ -83,14 +83,22 @@ def alignment(data, events=None):
     def before(e):
         return {k: v for k, v in e.items() if k not in ("path", "reply", "principal", "fee", "due", "protected")}
 
+    return {key: (before(e), prefix[key]) for key, e in first.items()}
+
+
+def alignment(data, events=None):
+    """Check the first post-switch offer across all paths and first two-store offer within each pair."""
+    if events is None:
+        events = observations(data)
+    flags = framing.alignment(data, events, paths=PATHS, offer_stages=("loan", "loanGate"))
+    first = dual_histories(data, events)
     flags["no_dual"] = [(r, p) for r in range(1, 7) for p in PATHS if (r, p) not in first]
     flags["pre_dual"] = []
     for run in range(1, 7):
         for joint, split in PAIRS:
             left, right = (run, joint), (run, split)
-            if left in first and right in first:
-                if before(first[left]) != before(first[right]) or prefix[left] != prefix[right]:
-                    flags["pre_dual"].append(right)
+            if left in first and right in first and first[left] != first[right]:
+                flags["pre_dual"].append(right)
     return flags
 
 
@@ -141,7 +149,11 @@ def test_rules():
 
 def test_denials(data):
     test_rules()
-    count = framing.reject_loan_damage(data, replay, PATHS)
+    return reject_sequence_damage(data, replay, PATHS, GATES)
+
+
+def reject_sequence_damage(data, replay, paths, gates):
+    count = framing.reject_loan_damage(data, replay, paths)
     rows = data["choices"]
 
     def reject(changes):
@@ -165,9 +177,10 @@ def test_denials(data):
             continue
         seen.add(key)
         reject(dict(choices=rows[:i]+rows[i+1:]))
-        alter(i, pick="wait" if gate["pick"] == "take" else "take")
+        take, wait = gates[gate["path"]]
+        alter(i, pick=wait if gate["pick"] == take else take)
         alter(i, stage="loan")
-        if gate["pick"] == "take":
+        if gate["pick"] == take:
             store = rows[i+1]
             require(store["stage"] == "loanStore", "expected store after take")
             reject(dict(choices=rows[:i+1]+rows[i+2:]))

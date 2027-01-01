@@ -75,6 +75,9 @@ namespace CivicObserver
                 case Question.RenamedAnswer: return Question.CounterAnswer.ToString();
                 case Question.RenamedTake: return Question.TakeQuote.ToString();
                 case Question.RenamedCounter: return Question.CounterQuote.ToString();
+                case Question.BorrowOrDecline:
+                case Question.LoanAB:
+                case Question.LoanBA:
                 case Question.LoanGate:
                 case Question.BuyHere:
                 case Question.SwapBuy:

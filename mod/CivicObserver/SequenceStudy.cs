@@ -10,12 +10,13 @@ namespace CivicObserver
             { "oldJoint", "oldSplit", "nowJoint", "nowSplit", "shortJoint", "shortSplit" };
         internal static readonly string[] Styles = { "old", "now", "short" };
         internal static readonly int[] Wallets = { 6, 10, 18, 22 };
-        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0; }
-        internal static bool Split(string path) { return Array.IndexOf(Paths, path) % 2 == 1; }
+        internal static bool Includes(string path) { return Array.IndexOf(Paths, path) >= 0 || CapacityStudy.Includes(path); }
+        internal static bool Split(string path) { return CapacityStudy.Includes(path) ? path != "capJoint" : Array.IndexOf(Paths, path) % 2 == 1; }
         internal static FirmBatch Create(int run) { return JobsStudy.Create(run, Paths); }
 
         internal static FirmRequest Offer(DebtOffer o, string policy, string path, int fee)
         {
+            if (CapacityStudy.Includes(path)) return PriceStudy.Question(o, policy, "shortForm", fee);
             int i = Array.IndexOf(Paths, path);
             if (i < 0) throw new ArgumentException("Unknown sequence path");
             return PriceStudy.Question(o, policy, PriceStudy.Paths[i/2], fee);

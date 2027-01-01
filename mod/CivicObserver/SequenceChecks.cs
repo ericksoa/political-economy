@@ -5,7 +5,7 @@ namespace CivicObserver
 {
     internal static class SequenceChecks
     {
-        private static string Choose(FirmRequest q)
+        internal static string Choose(FirmRequest q)
         {
             if (q.Stage == "bridge") return "take";
             if (q.Stage == "price") return "eight";

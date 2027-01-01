@@ -137,9 +137,9 @@ namespace CivicObserver
             Action<int, FirmBatch> liquidity = null, Action<int, FirmBatch> credit = null,
             Action<int, FirmBatch> banking = null, Action<int, FirmBatch> debt = null,
             Action<int, FirmBatch> framing = null, Action<int, FirmBatch> prices = null,
-            Action<int, FirmBatch> sequence = null)
+            Action<int, FirmBatch> sequence = null, Action<int, FirmBatch> capacity = null)
         {
-            string name = sequence != null ? "sequence" : prices != null ? "price" : framing != null ? "framing" : debt != null ? "debt" : banking != null ? "banking" : credit != null ? "credit-market" : liquidity != null ? "liquidity" : refill != null ? "refill" : quality != null ? "quality" : reliability ? "reliability" : wholesale ? "wholesale" : margins ? "margins" : warehouse ? "warehouse" : jobs ? "jobs" : wealth ? "wealth" : binding ? "election" : "policy";
+            string name = capacity != null ? "capacity" : sequence != null ? "sequence" : prices != null ? "price" : framing != null ? "framing" : debt != null ? "debt" : banking != null ? "banking" : credit != null ? "credit-market" : liquidity != null ? "liquidity" : refill != null ? "refill" : quality != null ? "quality" : reliability ? "reliability" : wholesale ? "wholesale" : margins ? "margins" : warehouse ? "warehouse" : jobs ? "jobs" : wealth ? "wealth" : binding ? "election" : "policy";
             string columns = binding ? "run,term,path," : "run,arm,";
             Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
             if (args.Length != 1 || !Directory.Exists(args[0])) return 2;
@@ -191,7 +191,7 @@ namespace CivicObserver
                     "opening,receipts,outside,slots,hires,inputs,output,payroll,supplier,dividends,d0,d1,d2,d3,closing");
                 for (int run = 1; run <= 6; ++run)
                 {
-                    var batch = sequence != null ? SequenceStudy.Create(run) : prices != null ? PriceStudy.Create(run) : framing != null ? FramingStudy.Create(run) : debt != null ? DebtStudy.Create(run) : banking != null ? BankingStudy.Create(run) : credit != null ? CreditStudy.Create(run) : liquidity != null ? LiquidityStudy.Create(run) : refill != null ? RefillStudy.Create(run) : quality != null ? QualityStudy.Create(run) : reliability ? ReliabilityStudy.Create(run) : wholesale ? WholesaleStudy.Create(run) : margins ? MarginsStudy.Create(run) : warehouse ? WarehouseStudy.Create(run) : jobs ? JobsStudy.Create(run) : wealth ? WealthStudy.Create(run) : binding ? ElectionStudy.Create(run) : PolicyStudy.Create(run);
+                    var batch = capacity != null ? CapacityStudy.Create(run) : sequence != null ? SequenceStudy.Create(run) : prices != null ? PriceStudy.Create(run) : framing != null ? FramingStudy.Create(run) : debt != null ? DebtStudy.Create(run) : banking != null ? BankingStudy.Create(run) : credit != null ? CreditStudy.Create(run) : liquidity != null ? LiquidityStudy.Create(run) : refill != null ? RefillStudy.Create(run) : quality != null ? QualityStudy.Create(run) : reliability ? ReliabilityStudy.Create(run) : wholesale ? WholesaleStudy.Create(run) : margins ? MarginsStudy.Create(run) : warehouse ? WarehouseStudy.Create(run) : jobs ? JobsStudy.Create(run) : wealth ? WealthStudy.Create(run) : binding ? ElectionStudy.Create(run) : PolicyStudy.Create(run);
                     while (!batch.Done)
                     {
                         var q = batch.Current;
@@ -245,6 +245,7 @@ namespace CivicObserver
                     if (framing != null) framing(run, batch);
                     if (prices != null) prices(run, batch);
                     if (sequence != null) sequence(run, batch);
+                    if (capacity != null) capacity(run, batch);
                     days.Flush();
                     calls.Flush();
                     polls.Flush();

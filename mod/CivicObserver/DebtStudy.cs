@@ -111,11 +111,11 @@ namespace CivicObserver
                 Func<bool> valid = () => StillOffered(offer, day);
                 if (SequenceStudy.Split(path) && request.Labels.Length == 3)
                 {
-                    var gate = SequenceStudy.Gate(request, rotation);
+                    var gate = CapacityStudy.Includes(path) ? CapacityStudy.Gate(request, offer, path, rotation) :
+                        SequenceStudy.Gate(request, rotation);
                     gate.StillValid = valid;
                     yield return gate;
-                    if (gate.Pick == "wait") { buyer.Loan = "wait"; yield break; }
-                    if (gate.Pick != "take") throw new InvalidOperationException("Invalid loan intention");
+                    if (!CapacityStudy.Accepts(gate)) { buyer.Loan = "wait"; yield break; }
                     request = SequenceStudy.Store(request);
                 }
                 request.StillValid = valid;

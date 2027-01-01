@@ -40,6 +40,7 @@ namespace CivicObserver
                 var labels = LocalModel.Options(q);
                 string key = q == Question.RenamedQuote ? "WholesaleQuote" : q == Question.RenamedAnswer ? "CounterAnswer" :
                     q == Question.RenamedCounter ? "CounterQuote" : q == Question.RenamedTake ? "TakeQuote" :
+                    q == Question.BorrowOrDecline || q == Question.LoanAB || q == Question.LoanBA ||
                     q == Question.LoanGate || q == Question.SwappedStores || q == Question.BuyHere || q == Question.SwapBuy ? "BothStores" :
                     q == Question.NorthAsSouth ? "NorthOnly" : q == Question.SouthAsNorth ? "SouthOnly" :
                     q == Question.RecoveryReverse ? "Recovery" :

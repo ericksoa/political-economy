@@ -16,7 +16,7 @@ load = audit.load
 observations = audit.observations
 
 
-def opportunities(turns, requests):
+def opportunities(turns, requests, *, gates=audit.GATES):
     """Bind one funded turn to one joint call, one refusal or an uninterrupted gate/store pair."""
     loans = iter(r for r in requests if r["stage"] in ("loan", "loanGate", "loanStore") and
                  audit.active(int(r["term"]), int(r["day"])))
@@ -25,14 +25,14 @@ def opportunities(turns, requests):
         if not e["offered"]:
             continue
         dual = audit.two_stores(e)
-        split = dual and e["path"] in audit.SPLIT
+        split = dual and e["path"] in gates
         draw = e["reply"] != "wait"
         labels = SHOPS[::-1] if e["run"] == 5 else SHOPS
         pick = labels[SHOPS.index(e["reply"])] if draw else "wait"
         keys = {k: e[k] for k in ("run", "path", "term", "day")}
         first = next(loans, None)
         expect(first, "loan request", **keys, actor=e["home"], stage="loanGate" if split else "loan",
-               pick=("take" if draw else "wait") if split else pick)
+               pick=gates[e["path"]][0 if draw else 1] if split else pick)
         chain = (first,)
         if split and draw:
             store = next(loans, None)
@@ -76,19 +76,19 @@ def summarize(offers, requests):
     return menus, costs
 
 
-def market(data, run, path, events=None):
+def market(data, run, path, events=None, *, gates=audit.GATES):
     if events is None:
         events = observations(data)
     run = int(run)
     turns = [e for e in events if e["run"] == run and e["path"] == path]
     m = price.market(data, run, path, turns)
     requests = [r for r in data["choices"] if r["run"] == str(run) and r["path"] == path and int(r["term"]) >= 2]
-    offers = opportunities(turns, requests)
+    offers = opportunities(turns, requests, gates=gates)
     menus, costs = summarize(offers, requests)
     dual = [o["turn"] for o in offers if o["kind"] == "dual"]
     require(menus["single"]["offers"] == m["prices"]["one_store"] and
             menus["dual"]["offers"] == m["prices"]["equal"] + m["prices"]["opportunities"] and
-            menus["dual"]["extra"] == (menus["dual"]["draws"] if path in audit.SPLIT else 0),
+            menus["dual"]["extra"] == (menus["dual"]["draws"] if path in gates else 0),
             "loan menu counts disagree")
     paid = sum(int(d[f"h{h}"].split("/")[3]) for d in data["days"]
                if d["run"] == str(run) and d["path"] == path and audit.active(int(d["term"]), int(d["day"]))

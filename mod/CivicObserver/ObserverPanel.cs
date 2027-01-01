@@ -686,15 +686,16 @@ namespace CivicObserver
             bool margins = Click(108, 85, "Production", 725);
             bool banking = Click(199, 63, "Banking", 725);
             bool sequence = Click(357, 57, "Steps", 725);
-            bool election = Click(16, 91, "Elections", 766);
-            bool wealth = Click(113, 78, "Wealth", 766);
-            bool jobs = Click(197, 59, "Jobs", 766);
-            bool debt = Click(262, 64, "Debt", 766);
-            bool prices = Click(332, 82, "Prices", 766);
+            bool election = Click(16, 74, "Elections", 766);
+            bool wealth = Click(95, 60, "Wealth", 766);
+            bool jobs = Click(160, 48, "Jobs", 766);
+            bool debt = Click(213, 49, "Debt", 766);
+            bool prices = Click(267, 61, "Prices", 766);
+            bool capacity = Click(333, 81, "Capacity", 766);
             bool learning = Click(166, 81, "Learning", 807);
             bool policy = Click(253, 74, "Food aid", 807);
             bool framing = Click(333, 81, "Framing", 807);
-            if (Click(107, 53, "Firms", 807) || learning || policy || election || wealth || jobs || warehouse || margins || wholesale || reliability || quality || refill || liquidity || credit || banking || debt || framing || prices || sequence)
+            if (Click(107, 53, "Firms", 807) || learning || policy || election || wealth || jobs || warehouse || margins || wholesale || reliability || quality || refill || liquidity || credit || banking || debt || framing || prices || sequence || capacity)
             {
                 ClearRequest();
                 StartLiquidity = liquidity;
@@ -704,6 +705,8 @@ namespace CivicObserver
                 StartFraming = framing;
                 StartPrice = prices;
                 StartSequence = sequence;
+                StartCapacity = capacity;
+                if (capacity) { plantTerm = 2; plantPath = 4; plantHome = 0; }
                 if (sequence) { plantTerm = 2; plantPath = 5; plantHome = 0; }
                 if (prices) { plantTerm = 2; plantPath = 2; plantHome = 0; }
                 if (debt || framing) { plantTerm = 2; plantPath = 1; plantHome = 0; }
