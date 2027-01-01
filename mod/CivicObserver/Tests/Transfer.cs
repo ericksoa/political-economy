@@ -21,6 +21,7 @@ namespace CivicObserver
         private const string Grace = "a5e24a9c0ac8d9189732485891571b69a05d29a5c93e054eb8ecdc1f3e24841c";
         private const string Outside = "f54aa00120ec5ce89a7bb48f366c3207f105fe980d64a703365927f71e912777";
         private const string Notice = "61bf2fc80577f7aacfa5cee9c0bff036350f38cdbe522e9690153f7b2dccfca4";
+        private const string Wording = "68f55553d579f00d004dfc96f62800574e85fd167f814a893700d0ef66958579";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -63,12 +64,12 @@ namespace CivicObserver
             bool pairingStudy = digest == Pairing;
             bool bargainStudy = digest == Bargain;
             bool reofferStudy = digest == Reoffer || digest == Notice;
-            bool outsideStudy = digest == Outside;
+            bool outsideStudy = digest == Outside || digest == Wording;
             bool graceStudy = digest == Grace;
             if (!outsideStudy && !graceStudy && !reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
                 !bargainStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            int expected = outsideStudy ? 1820 : graceStudy ? 444 : reofferStudy ? 13824 :
+            int expected = digest == Wording ? 1120 : outsideStudy ? 1820 : graceStudy ? 444 : reofferStudy ? 13824 :
                 bargainStudy ? 2304 : pairingStudy ? 6144 :
                 identityStudy ? 4576 : rolesStudy ? 5256 : subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
             if (lines.Length != expected) return 4;
