@@ -6,6 +6,14 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Who gets the last meal?
+
+Two shopkeepers, six families and six meals. Both shops ordered four. The first received four and sold three. The second received two, sold both and had to turn **family S2** away. Across town, a meal sat unsold.
+
+In the [shared warehouse experiment](docs/studies/2027-01-01-allocation-results.md), both orders maximized the shop’s expected profit on the busy forecast. We replayed the same Nemotron Decision orders under two delivery rules. With three families at each shop, splitting stock evenly served **71 more meals across 288 comparisons**. With four families at North and two at South, the same rule served **41 fewer meals**. This was a standalone model experiment on fictional accounts.
+
+Run `python3 -B research/allocation_receipt.py` to [follow the payments](research/allocation_receipt.py). Try `--north 4` to see the reversal or `--reverse` to change who reaches the counter first. The [next experiment](docs/studies/2027-01-01-allocation-results.md#next-experiment) asks whether a paid delivery between shops could get that meal to S2 in time.
+
 ## Can a city think too much?
 
 A buyer who double-checks a loan might avoid a debt. If a thousand shoppers all pause to reconsider, the last family in line might miss dinner. **When does giving each person more time to think make the city better off?**
@@ -18,7 +26,7 @@ The [follow-up on four new budgets](docs/studies/2027-01-01-order-results.md) re
 
 In a separate test, **Nemotron Decision 8B** saw either a stock code or the price plus fee in the same space. Showing the total raised fully repaid meals from **1,281 to 1,723 of 1,728**. Those are repeated presentations of the same eight profiles. Even a change in the order of the legal answer keys could [turn a purchase into a wait](docs/studies/2027-01-01-order-results.md#a-loan-that-changes-when-the-response-format-changes).
 
-Run `python3 -B research/verify_order.py --test` and `python3 -B research/order_results.py --test --detail` to replay the records offline. [Next up](docs/studies/2027-01-01-order-results.md#next-experiment) are two shops competing for six meals in a shared warehouse. Can one family go hungry while a meal sits unsold across town?
+Run `python3 -B research/verify_order.py --test` and `python3 -B research/order_results.py --test --detail` to replay the records offline. In the [warehouse comparison](docs/studies/2027-01-01-allocation-results.md#did-more-reasoning-help-the-shops), more reasoning at the shops added 14 meals under first-come delivery. Two of six menu orders still showed a decline.
 
 ## What works today
 

@@ -8,7 +8,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Presentation controls completed · 1 January 2027 UTC.** The [second pilot](studies/2027-01-01-order-results.md) crossed physical menu order, action letters and submitted answer order. Qwen’s larger budget reduced fully repaid meals from 27 to 18 of 48 on raw terms. The difference reversed for one order. Of 144 requests without the early transition to an answer, 119 ran out of tokens and 25 chose to wait. Decision 8B did better with price plus fee than with an equally long stock code. Its five remaining waits all occurred on the same budget and shop assignment. These cases are now retired.
 
-The next step is the [shared warehouse example](#when-a-better-answer-can-make-things-worse). Verify the allocation rules with fixed orders first. That separates a family missing dinner because its shop received too little stock from one missing dinner because of the buyer’s decision or a delayed answer.
+**Shared warehouse completed · 1 January 2027 UTC.** The [paired market study](studies/2027-01-01-allocation-results.md) ran 1,176 local requests. Giving Qwen shops more inference added 14 meals under first-come allocation across 288 comparisons. It helped in four menu orders and hurt in two. With Decision 8B orders, alternating deliveries added 71 meals when both districts needed three. With four families near North and two near South, it cost 41 meals. These market replays waited for replies. The effect of deadlines remains open.
+
+The [next test](studies/2027-01-01-allocation-results.md#next-experiment) follows a single paid delivery from an overstocked shop to one with an empty shelf. Match the orders and costs before introducing a deadline. The original research proposal follows.
 
 ## Why ask now?
 
