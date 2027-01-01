@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory=$true)][string]$Server,
     [Parameter(Mandatory=$true)][string]$Model,
     [Parameter(Mandatory=$true)][string]$Folder,
-    [switch]$Score
+    [switch]$Score,
+    [switch]$OrderStudy
 )
 $ErrorActionPreference='Stop'
 $Server = (Resolve-Path -LiteralPath $Server).Path
@@ -27,9 +28,20 @@ function Confirm-ModelFiles {
     Confirm-Input $Model '3D0B790534FE4B79525FC3692950408DCA41171676ED7E21DB57AF5C65EF6AB6'
 }
 Confirm-ModelFiles
-Confirm-Input "$Folder\probe.tsv" 'fa93ac16165bb5d0a167e78d74ca8648bb917c121120d70f310c7bca45d06fc1'
-if ($Score) {
-    Confirm-Input "$Folder\study.tsv" '61d832e806e40c93eb9c143ef681e19e7d5fc9c208236f9b02e0067a2cfd5816'
+$mode = @()
+$budget = 320
+$context = 2048
+$study = 'study'
+if ($OrderStudy) {
+    $mode = @('--order')
+    $budget = -1  # No reasoning cap by default. Each request sets its own limit.
+    $context = 4096
+    $study = 'qwen'
+    Confirm-Input "$Folder\probe.tsv" '467b53665dcf59ba4f7dd4e91f790408c45eb3cda25e4bd681e1d51b3f397d61'
+    if ($Score) { Confirm-Input "$Folder\qwen.tsv" '4441d957ebc6941973a89855aafd49929d6dc454fb232c980da376961596557d' }
+} else {
+    Confirm-Input "$Folder\probe.tsv" 'fa93ac16165bb5d0a167e78d74ca8648bb917c121120d70f310c7bca45d06fc1'
+    if ($Score) { Confirm-Input "$Folder\study.tsv" '61d832e806e40c93eb9c143ef681e19e7d5fc9c208236f9b02e0067a2cfd5816' }
 }
 if ((Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) -or
     (Get-Process -Name Cities2,ollama,llama-server -ErrorAction SilentlyContinue)) { throw 'Study port or machine busy' }
@@ -50,9 +62,9 @@ try {
     $env:PATH="$lib;$lib\cuda_v13;$oldPath"
     $env:GGML_BACKEND_PATH="$lib\cuda_v13\ggml-cuda.dll"
     $arguments=@('--model',('"' + $Model + '"'),'--alias','qwen3-effort','--host','127.0.0.1',
-        '--port',$port,'--parallel','1','--ctx-size','2048','--offline','--no-webui','--no-slots',
+        '--port',$port,'--parallel','1','--ctx-size',$context,'--offline','--no-webui','--no-slots',
         '--log-disable','--jinja','--no-cache-prompt','--cache-ram','0','--reasoning','on',
-        '--reasoning-format','deepseek','--reasoning-budget','320','--device','CUDA0','--n-gpu-layers','all')
+        '--reasoning-format','deepseek','--reasoning-budget',$budget,'--device','CUDA0','--n-gpu-layers','all')
     $watch=[Diagnostics.Stopwatch]::StartNew()
     $p=Start-Process -FilePath $Server -WorkingDirectory $lib -ArgumentList $arguments -PassThru -NoNewWindow
     $ready=$false
@@ -75,10 +87,10 @@ try {
         [Text.Encoding]::UTF8.GetBytes($props.chat_template))).Replace('-','')
     if ($digest -ne '87A2728CB8DC9FE424D624542F6060EC05A1D285EBBEC578BB078900E33396B5') { throw 'Template drift' }
     & nvidia-smi --query-gpu=name,memory.used,driver_version --format=csv
-    & $exe probe "$label-probe.csv"
+    & $exe probe "$label-probe.csv" @mode
     if ($LASTEXITCODE -ne 0) { throw "Preflight failed ($LASTEXITCODE)" }
     if ($Score) {
-        & $exe study "$label-replies.csv"
+        & $exe $study "$label-replies.csv" @mode
         if ($LASTEXITCODE -ne 0) { throw 'Study incomplete' }
     }
     Confirm-ModelFiles

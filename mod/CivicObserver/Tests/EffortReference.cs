@@ -12,11 +12,12 @@ namespace CivicObserver
     {
         private static int Main(string[] args)
         {
-            if (args.Length != 2) return 2;
+            bool order = args.Length == 3 && args[2] == "--order";
+            if (args.Length != 2 && !order) return 2;
             System.Threading.Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
             var lines = File.ReadAllLines(args[0], Encoding.ASCII);
-            if (lines.Length != 120) return 2;
-            const LocalModel.Question q = LocalModel.Question.BothStores;
+            if (lines.Length != (order ? 5232 : 120)) return 2;
+            var q = order ? LocalModel.Question.MealABC : LocalModel.Question.BothStores;
             using (var sha = SHA256.Create())
             using (var log = new StreamWriter(new FileStream(args[1], FileMode.CreateNew), Encoding.ASCII))
             {
@@ -26,7 +27,8 @@ namespace CivicObserver
                 for (int i=0; i<lines.Length; i++)
                 {
                     var f = lines[i].Split('\t');
-                    if (f.Length != 3 || f[0] != (i+1).ToString() || (f[1] != "0" && f[1] != "3")) return 3;
+                    if (f.Length != 3 || f[0] != (i+1).ToString() || (order ? !System.Text.RegularExpressions.Regex.IsMatch(f[1], "^[0-5]$") :
+                        f[1] != "0" && f[1] != "3")) return 3;
                     int rotation = int.Parse(f[1]);
                     var bytes = Convert.FromBase64String(f[2]);
                     var hash = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();

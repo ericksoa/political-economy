@@ -70,7 +70,7 @@ internal static class EffortClient
         }
     }
 
-    private static string Decode(Reply reply, bool probe, out string selection)
+    private static string Decode(Reply reply, bool probe, bool order, out string selection)
     {
         selection = "-";
         if (reply == null || reply.choices == null || reply.choices.Length != 1 ||
@@ -79,7 +79,7 @@ internal static class EffortClient
         if (c.finish_reason == "length") return "truncated";
         if (c.finish_reason != "stop" || c.message == null || c.message.content == null ||
             c.message.content.Length > 100) return "invalid";
-        string labels = probe ? "earlier|noon|later" : "north|south|wait";
+        string labels = order ? "a|b|c" : probe ? "earlier|noon|later" : "north|south|wait";
         Match m = Regex.Match(c.message.content,
             "^\\s*\\{\\s*\"choice\"\\s*:\\s*\"(" + labels + ")\"\\s*\\}\\s*$");
         if (!m.Success) return "invalid";
@@ -95,10 +95,13 @@ internal static class EffortClient
 
     private static int Run(string[] args)
     {
-        if (args.Length != 2 || (args[0] != "probe" && args[0] != "study")) return 2;
+        if (args.Length < 2 || args.Length > 3) return 2;
+        bool order = args.Length == 3 && args[2] == "--order";
         bool probe = args[0] == "probe";
+        if ((!probe && args[0] != (order ? "qwen" : "study")) || (args.Length == 3 && !order)) return 2;
+        int outputLimit = order ? 3072 : 384;
         string[] lines = File.ReadAllLines(args[0] + ".tsv", Encoding.ASCII);
-        if (lines.Length != (probe ? 8 : 240)) return 3;
+        if (lines.Length != (probe ? 8 : order ? 2160 : 240)) return 3;
         ServicePointManager.Expect100Continue = false;
         var session = Stopwatch.StartNew();
         int[] counts = new int[lines.Length];
@@ -110,7 +113,8 @@ internal static class EffortClient
             {
                 string[] fields = lines[i].Split('\t');
                 if (fields.Length != 4 || fields[0] != (i+1).ToString() ||
-                    (fields[1] != "32" && fields[1] != "256") ||
+                    (fields[1] != "32" && fields[1] != "256" && !(order && !probe && fields[1] == "-1")) ||
+                    !fields[3].Contains("\"max_tokens\":"+outputLimit+",") ||
                     !fields[3].Contains("\"reasoning_budget_tokens\":"+fields[1]+","))
                     throw new InvalidDataException("Malformed schedule");
                 byte[] body = Encoding.ASCII.GetBytes(fields[3]);
@@ -128,12 +132,12 @@ internal static class EffortClient
                     Usage u = reply.usage;
                     if (u != null && u.prompt_tokens_details != null)
                     {
-                        if (u.completion_tokens < 1 || u.completion_tokens > 384 || u.prompt_tokens < 1 ||
+                        if (u.completion_tokens < 1 || u.completion_tokens > outputLimit || u.prompt_tokens < 1 ||
                             u.completion_tokens + u.prompt_tokens != u.total_tokens ||
                             u.prompt_tokens_details.cached_tokens != 0) throw new InvalidDataException("Usage drift");
                         counts[i] = u.completion_tokens;
                         usage = u.prompt_tokens+","+u.completion_tokens+",0";
-                        status = Decode(reply, probe, out answer);
+                        status = Decode(reply, probe, order, out answer);
                     }
                     else status = "invalid";
                 }
