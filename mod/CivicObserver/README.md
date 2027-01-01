@@ -64,6 +64,17 @@ Pin one household member and let time advance. The bottom section checks the sel
 
 Changing the selected person while unpinned, changing households or reloading clears the result. See the [transaction evidence](../../docs/transaction-attribution.md) for what the original footage establishes and how to interpret a fresh run.
 
+## Linked borrowing and store decisions
+
+Start **Cities II + Decision 8B**. Use the [lab precautions](#access-lab), turn off autosave, pause the disposable city, pin a resident and open **Access lab → Steps**. The panel runs setting A. The four families have fictional accounts separate from the pinned resident.
+
+1. Select a term and compare **Old1** with **Old2**, **Now1** with **Now2**, or **Short1** with **Short2**. These are the Banking, Debt and Short loan descriptions. In a two-store loan offer, **1** means a single choice among both shops and waiting. **2** asks whether to take the loan first and requests a store only if the buyer accepts. A single available store still takes one question.
+2. The bank advances eight and claims nine at the next opening. Prices and stock stay fixed during the two steps. No transfer occurs at the first answer. **Study turns** begin on day 2 of term 2. **Whole term** includes earlier decisions.
+3. In **Study calls**, “first” counts funded opportunities. “Gates” counts the subset asked whether to borrow first. “Second” counts seller requests after acceptance. Add first and second for total calls. Select a home for its offers, meals, wages, collections and debt. Click the header for model timing.
+4. Exit without saving, restore autosave and close the game to stop local inference.
+
+[Tests/Sequence.cmd](Tests/Sequence.cmd) builds the standalone study. With local inference running, pass an existing empty directory for the six series and separate controlled questions. See the [study plan](../../docs/studies/2026-12-31-sequence.md) and [report and replay](../../docs/studies/2026-12-31-sequence-results.md).
+
 ## Prices and purchase decisions
 
 Start **Cities II + Decision 8B** and follow the [lab precautions](#access-lab). Turn off autosave, pause the disposable city and pin a resident. Open **Access lab → Prices**. The seven fictional markets use setting A. A household that accepts a loan buys one ration with an eight-credit advance and owes nine at the next opening.
