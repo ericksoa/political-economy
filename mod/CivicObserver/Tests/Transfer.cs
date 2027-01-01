@@ -19,6 +19,8 @@ namespace CivicObserver
         private const string Bargain = "2ceb4a3b1738551a06db400dae7d5e634b19b4da71e7da6704198279a683c343";
         private const string Reoffer = "500d307ed6d000d863d85490275fff30c2a08bf2b5a93b0e0c5a6d7e590b3117";
         private const string Grace = "a5e24a9c0ac8d9189732485891571b69a05d29a5c93e054eb8ecdc1f3e24841c";
+        private const string Outside = "f54aa00120ec5ce89a7bb48f366c3207f105fe980d64a703365927f71e912777";
+        private const string Notice = "61bf2fc80577f7aacfa5cee9c0bff036350f38cdbe522e9690153f7b2dccfca4";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -60,12 +62,13 @@ namespace CivicObserver
             bool rolesStudy = digest == Roles;
             bool pairingStudy = digest == Pairing;
             bool bargainStudy = digest == Bargain;
-            bool reofferStudy = digest == Reoffer;
+            bool reofferStudy = digest == Reoffer || digest == Notice;
+            bool outsideStudy = digest == Outside;
             bool graceStudy = digest == Grace;
-            if (!graceStudy && !reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
+            if (!outsideStudy && !graceStudy && !reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
                 !bargainStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            int expected = graceStudy ? 444 : reofferStudy ? 13824 :
+            int expected = outsideStudy ? 1820 : graceStudy ? 444 : reofferStudy ? 13824 :
                 bargainStudy ? 2304 : pairingStudy ? 6144 :
                 identityStudy ? 4576 : rolesStudy ? 5256 : subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
             if (lines.Length != expected) return 4;
@@ -89,8 +92,7 @@ namespace CivicObserver
                 }
                 if (reofferStudy)
                 {
-                    // Two fresh negotiations per market. The unannounced path also supplies
-                    // the stop baseline, up to and including any refusal.
+                    // Reoffer and Notice both use six slots per potential negotiation.
                     for (int j = 0; j < lines.Length; j += 6)
                     {
                         if (Ask(lines, j, log) != 0) continue;
@@ -110,7 +112,7 @@ namespace CivicObserver
                         }
                         Ask(lines, j + 5, log);
                     }
-                    Console.WriteLine("Reoffer {0} requests in {1} ms", count, run.ElapsedMilliseconds);
+                    Console.WriteLine("{0} {1} requests in {2} ms", digest == Notice ? "Notice" : "Reoffer", count, run.ElapsedMilliseconds);
                     return 0;
                 }
                 if (subsidyStudy || rolesStudy || bargainStudy)
@@ -128,10 +130,10 @@ namespace CivicObserver
                     Console.WriteLine("{0} {1} requests in {2} ms", bargainStudy ? "Bargain" : "Funding", count, run.ElapsedMilliseconds);
                     return 0;
                 }
-                if (clockStudy || identityStudy || pairingStudy)
+                if (clockStudy || identityStudy || pairingStudy || outsideStudy)
                 {
                     for (int j = 0; j < lines.Length; ++j) Ask(lines, j, log);
-                    Console.WriteLine("{0} {1} requests in {2} ms", pairingStudy ? "Pairing" : identityStudy ? "Identity" : "Clock", count, run.ElapsedMilliseconds);
+                    Console.WriteLine("{0} {1} requests in {2} ms", outsideStudy ? "Outside" : pairingStudy ? "Pairing" : identityStudy ? "Identity" : "Clock", count, run.ElapsedMilliseconds);
                     return 0;
                 }
                 for (int i = 0; i < 426; i += 6)
