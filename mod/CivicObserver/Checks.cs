@@ -325,6 +325,7 @@ internal static class Checks
 
     public static void Main()
     {
+        MonthStoryChecks.Run(Check);
         Check(Observation.Amount(null) == "Unknown", "missing amount");
         Check(Observation.Amount(0) == "0", "observed zero");
         Check(Observation.Stamp(2026, 0.5f, 23) == "2026  12:00   |   Frame 23", "half day");

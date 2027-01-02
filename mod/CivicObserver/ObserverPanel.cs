@@ -116,6 +116,7 @@ namespace CivicObserver
             var oldColor = GUI.color;
             try
             {
+                if (DrawMonth()) return;
                 float scale = Mathf.Min(Mathf.Clamp(Screen.height / 990f, 0.9f, 2.3f),
                     Screen.width / (Width + 12f), Screen.height / (FullHeight + 12f));
                 float wide = Screen.width / scale;

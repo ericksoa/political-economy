@@ -2,6 +2,8 @@
 
 Civic Observer follows a pinned resident in Cities: Skylines II. You can let one household shop, hold an advisory vote in one building, or elect a neighborhood representative across two buildings. Observation is the default.
 
+Use [Crossing Paths](#crossing-paths) to play a recorded month in the disposable lab. The city supplies the backdrop. Dialogue, votes and consequences come from the recording.
+
 ## Play with Nemotron
 
 1. Open **Cities II + Nemotron** on the Windows desktop. Choose **Play** if the Paradox launcher appears. Leave Steam signed in. The shortcut starts the private local model before launching the game.
@@ -433,6 +435,48 @@ Each adult receives a synthetic disposition based on the game’s random value a
 
 Only the local loopback endpoint at `127.0.0.1:11434` receives the numerical facts and synthetic profile. The game sends the health band, whether cash covers rent and prior shopping, and the supply range. Current cash, rent and stock amounts stay in the panel. The prompt can also include the last outcome for that adult. No player credentials, household names, addresses, game IDs or tool commands are sent. An accepted answer must arrive within 20 seconds and precede the buying update. Any change to the prompt inputs or an hour of simulation time invalidates the answer. The game saves ordinary consequences. The model’s decision memory lives only in this session.
 
+## Crossing Paths
+
+This optional in-game viewer reads a local recording. It makes no model requests, starts no council, moves no money and writes no game saves. You can let ordinary city traffic run during playback. A resident’s current location can differ from the events in the recording. The follow control aims the native camera at a linked avatar, vehicle, building or home exterior. The recording cannot establish that the person visibly acted out the dialogue.
+
+1. Start the game with the mod. Load the original **Civic Observer Lab**, disable autosave, pause and leave the normal selection tool active. Stop other experiments first. Ordinary cities have no access to this mode.
+2. In `%LOCALAPPDATA%\CivicObserver\CrossingPaths`, create `export.request` containing only `EXPORT`. The viewer consumes that request once. Keep an earlier `roster.tsv` elsewhere to avoid overwriting it. Check `export.status` for success or a failure reason.
+3. Use the 20 slots and the new session token in `roster.tsv` to prepare `month.tsv` and, optionally, an edited `film.tsv`. The [cue reader](MonthStory.cs) checks the header, session and time order before replacing a recording.
+4. Choose **Open month** or **Film cut**. Pick a resident to see scenes in which that person speaks or listens. **All residents** restores the ensemble. Select an available day or nearby scene, then choose **Play**. **Hide controls** keeps the day, chapter, dialogue and consequence visible. **Ctrl+F8** brings the controls back. Keep construction tools off because native clicks can reach the map underneath.
+5. **Find** follows the selected person. **Home** shows their linked residence. **Follow speaker** changes targets with the dialogue. **Release camera** returns control to the player. **Exit replay** closes the recording. Quit without saving and restore autosave.
+
+The [month study](../../docs/studies/2027-01-02-crossing-paths.md) explains where the decisions and messages come from. For a prepared recording, place its original roster as `cast.tsv` alongside `month.tsv`, `film.tsv` and the compiled [MonthReplay helper](Launcher/MonthReplay.cs) in a separate private folder. With the lab paused, autosave off and the viewer closed, run the helper to repeat the identity checks, update the session tokens and open the full month. With `--check` it validates the source cue files without contacting the game.
+
+### Identity and files
+
+The [read-only export](MonthRoster.cs) looks first for Todd Martin, then for an eligible pair of buildings if his neighborhood cannot provide 20 households. Each adult must belong to the linked household and have a valid lease. The game can render a first name and a separate family label, or a building model name instead of a street address. The site key includes the current building label and X/Z coordinates. `identity-<session>.tsv` records the raw labels and links used by that export. Keep rosters, diagnostics, recordings, commands and captures local and outside the repository.
+
+A reload clears all active links. To reuse an earlier cast order on the same lab save, place the earlier, unedited roster in `cast.tsv` and request a fresh export. The viewer requires a unique matching adult, family size and linked site in each slot. It discards prior entity handles. Only after a successful match, update the session column in both recordings. If a match fails, inspect the diagnostics before continuing.
+
+Both cue files use UTF-8 and this exact tab-separated header.
+
+```text
+session	day	durationMs	chapter	speaker	listener	line	consequence
+```
+
+Keep days 1–30 in order. Use one utterance per row, 1,000–60,000 milliseconds, up to 80 characters for the chapter, 240 for the line and 120 for the optional consequence. Preserve the final tab when leaving the consequence empty. Do not embed tabs or newlines in a field. Use slots 1–20, with 0 for a narrator or an absent listener. Each file accepts up to 10,000 cues.
+
+### Local playback commands
+
+For capture, write one line to a temporary file in the same folder and rename it to `command.request`. Begin with the current session token and a space, then one of the following commands. Wait for consumption and a new `command.status` before sending the next one.
+
+| Commands | Effect |
+|---|---|
+| `OPEN month`, `OPEN film` | Open the recording paused with controls visible |
+| `START month`, `START film` | Play from the beginning with controls hidden |
+| `PLAY`, `PAUSE`, `PREV`, `NEXT` | Control playback independently of game speed |
+| `SEEK 15000`, `DAY 4`, `CUE 7` | Seek to elapsed milliseconds in the active track, an available day, or the original one-based cue number |
+| `PERSON 3`, `PERSON 0` | Follow a participant’s scenes or return to the ensemble |
+| `CAMERA 3`, `CAMERA AUTO`, `HOME 3`, `HOME AUTO` | Follow a named slot or the current speaker at their location or home |
+| `CAMERA 0`, `SHOW`, `HIDE`, `STATUS`, `END` | Release the camera, show or hide controls, report state, or exit playback |
+
+`position.status` gives the session, playback state, cut, elapsed and total milliseconds, day, original cue number, speaker, selected participant, control visibility and camera description. A completed cut holds the last cue. [Playback checks](MonthStoryChecks.cs) run with the standard mod build.
+
 ## Windows shortcut
 
 [Build the launcher](Launcher/build.cmd) with the existing 64-bit Windows .NET Framework C# compiler. Point the current user’s desktop shortcut to `Launcher\CivicObserverLauncher.exe`. It expects the installed Steam game on D: and the project’s portable Ollama v0.40.26 under `Documents\PoliticalEconomy\Inference`. It verifies the executable digest, model digest and owned loopback listener. The model is preloaded locally, with cloud operation disabled, context 2,048 and parallelism one. If the game does not start within ten minutes it closes the model it started. If a server is already using that port, the shortcut refuses to take it over. Close the conflicting instance first. Updating the runtime or model requires verifying the new files and updating the launcher's pinned digests.
@@ -473,4 +517,4 @@ Use an ordinary personal play session and a separate copy of a city. Leave the o
 4. Pause, resume, return to the menu and load the same city again. The previous selection must clear. Re-select by visible evidence. If the person cannot be identified reliably, record that limitation.
 5. Compare the same in-game interval with and without the panel. Distinguish normal variation in routes or timing from any change in simulation throughput. Do not claim stability from one trip.
 
-The mod does not send player inputs, move the camera or write saves. The optional loopback client serves only the opt-in modes described above. For this private trial the owner separately authorized remote computer use and local recording. The recordings, game files and save stay outside this repository. See [the proposed intervention test](../../docs/city-and-scale.md#first-pc-trial-card) and [usage boundaries](../../docs/clearance.md).
+Ordinary observation leaves the camera alone. Crossing Paths offers explicit native camera controls. The mod sends no player inputs and writes no game saves. The optional loopback client serves only the opt-in modes described above. For this private trial the owner separately authorized remote computer use and local recording. The recordings, game files and save stay outside this repository. See [the proposed intervention test](../../docs/city-and-scale.md#first-pc-trial-card) and [usage boundaries](../../docs/clearance.md).

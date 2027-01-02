@@ -6,6 +6,16 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## The Last Bus Home
+
+Two neighbors go for a walk instead of working late. By the following evening neither has enough for dinner. One eventually sends four credits to the other. Three days later four credits go back the other way.
+
+[Crossing Paths](docs/studies/2027-01-02-crossing-paths.md) follows the same 20 residents for 30 days. A decision model chooses shifts, votes and favors. A separate language model writes the messages that neighbors actually receive. Their relationships and account balances carry into tomorrow. The [in-game viewer](mod/CivicObserver/README.md#crossing-paths) follows one person or the ensemble, with a shorter film cut drawn from the recorded messages.
+
+On day three the residents voted 19–1 to keep the night bus. The city spent 336 credits. We replayed the same opening with the rejected meal fund instead. Across 600 evenings, the bus branch recorded **571 dinners** and the meal fund **480**. Commuters accounted for 90 of the 91 extra dinners. That result depends on the assumed fare, wages and aid rules.
+
+Cities II supplied the roster, homes and camera views. Civic Observer simulated the month, including the relationships, side jobs and public accounts. This was one fictional comparison. The [code and audit](research/crossing_paths/verify_month.py) are public. The game capture and individual conversations stay private.
+
 ## Should the city pay for better forecasts or for meals that arrive?
 
 In the sixth household’s order, the forecast was already right. The city spent a credit to double-check it, the supplier took the risk and the meal never arrived. With the same credit offered as a delivery bonus, the supplier chose the guarantee. The family received its meal. [Four places later, another family lost out.](docs/studies/2027-01-02-mealpolicy-results.md#two-families-in-market-6)
@@ -14,7 +24,7 @@ Across the first 256 fictional households, the same 96 public credits bought **3
 
 ![Additional expected meals under delivery bonuses and forecast checks in four matched comparisons](docs/studies/mealpolicy.svg)
 
-[Read the study](docs/studies/2027-01-02-mealpolicy-results.md) or run `python3 -B research/mealpolicy_results.py --market 6 --order 6 --prompts`. These are local model choices and simulated accounts outside Cities II. [Next we’ll test whether reserving funds for later families improves access.](docs/studies/2027-01-02-mealpolicy-results.md#next-experiment)
+[Read the study](docs/studies/2027-01-02-mealpolicy-results.md) or run `python3 -B research/mealpolicy_results.py --market 6 --order 6 --prompts`. These are local model choices and simulated accounts outside Cities II. [A proposed follow-up tests whether reserving funds for later families improves access.](docs/studies/2027-01-02-mealpolicy-results.md#next-experiment)
 
 ## When saving money costs a meal
 

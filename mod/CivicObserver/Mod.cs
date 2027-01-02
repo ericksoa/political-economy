@@ -77,6 +77,7 @@ namespace CivicObserver
         private uint lastFrame;
         private bool ready;
         private float nextRead;
+        private readonly MonthSession month = new MonthSession();
 
         internal static void Release()
         {
@@ -155,7 +156,7 @@ namespace CivicObserver
         internal static void BuyingStep(World world, bool before)
         {
             var system = current;
-            if (system == null || system.World != world) return;
+            if (system == null || system.World != world || system.month.Viewing) return;
             try
             {
                 system.purchases.Lab.Release(system.EntityManager);
@@ -272,6 +273,7 @@ namespace CivicObserver
 
         private void ResetCity()
         {
+            month.Clear();
             Forget();
             society = null;
             purchases.Lab.DiscardForLoad();
@@ -295,6 +297,7 @@ namespace CivicObserver
             var manager = GameManager.instance;
             if (manager == null || manager.isGameLoading || manager.gameMode != GameMode.Game)
             {
+                month.Clear();
                 Forget();
                 reader = null;
                 if (panel != null) panel.enabled = false;
@@ -308,6 +311,7 @@ namespace CivicObserver
                 panel = host.AddComponent<ObserverPanel>();
                 panel.Data = watch;
                 panel.Purchases = purchases;
+                panel.Month = month;
             }
             panel.enabled = true;
             float now = UnityEngine.Time.realtimeSinceStartup;
@@ -339,6 +343,7 @@ namespace CivicObserver
             var simulation = World.GetExistingSystemManaged<SimulationSystem>();
             if (selection == null || simulation == null)
             {
+                month.Clear();
                 Forget();
                 panel.Status = "Waiting for city systems";
                 return;
@@ -346,11 +351,26 @@ namespace CivicObserver
             uint frame = simulation.frameIndex;
             if (frame < lastFrame)
             {
+                month.Clear();
                 Forget();
                 reader = null;
                 nextRead = 0;
             }
             lastFrame = frame;
+            try
+            {
+                bool idle = society == null && audit == null && panel.Firms == null && panel.Recovery == null &&
+                    panel.Judgment == null && !panel.StartBuilding && !panel.StartTrace && !panel.StartFirms &&
+                    !panel.StartRecovery && purchases.Lab.Session == null && !purchases.Lab.Holding &&
+                    purchases.Lab.Trial.Mode == Choice.Unchanged && !purchases.Lab.Trial.Started;
+                month.Tick(World, watch.Pinned ? observed : Entity.Null, frame, now, simulation.selectedSpeed == 0, idle);
+                if (month.Viewing) return;
+            }
+            catch (System.Exception)
+            {
+                month.Clear();
+                panel.Status = "Month viewer unavailable";
+            }
             Entity selected = selection.selectedEntity;
             if (!watch.Pinned && selected != lastSelection)
             {

@@ -15,12 +15,15 @@ namespace CivicObserver
         {
             internal readonly string EventId, OrderId, Kind;
             internal readonly int Home, Seller, Buyer, Units, Credits, Loss, Shortfall, Aid, Fee, ProtectedCash;
+            // A household recipient is never a merchant index, even for a gift of food.
+            internal readonly int Recipient;
 
             // A delivery from escrow does not debit the household a second time.
             internal int HouseholdPaid
             {
                 get { return Kind == "Reserve" || Kind == "Levy" || Kind == "Repay" ||
-                    Kind == "Default" || Kind == "SponsoredSale" ? Credits - Aid : 0; }
+                    Kind == "Default" || Kind == "SponsoredSale" || Kind == "Gift" ||
+                    Kind == "Bill" ? Credits - Aid : 0; }
             }
 
             internal Receipt(string eventId, string orderId, string kind, int home,
@@ -37,7 +40,7 @@ namespace CivicObserver
 
             internal Receipt(string eventId, string orderId, string kind, int home,
                 int units, int credits, int loss, int shortfall, int seller, int buyer, int aid = 0,
-                int fee = 0, int protectedCash = 0)
+                int fee = 0, int protectedCash = 0, int recipient = -1)
             {
                 EventId = eventId;
                 OrderId = orderId;
@@ -52,6 +55,7 @@ namespace CivicObserver
                 Shortfall = shortfall;
                 Fee = fee;
                 ProtectedCash = protectedCash;
+                Recipient = recipient;
             }
         }
 
@@ -364,6 +368,53 @@ namespace CivicObserver
             return PayHousehold(eventId, seller, home, amount, false);
         }
 
+        private bool Neighbors(string eventId, int source, int recipient)
+        {
+            return Fresh(eventId) && source >= 0 && source < cash.Length &&
+                recipient >= 0 && recipient < cash.Length && source != recipient;
+        }
+
+        internal bool Give(string eventId, int source, int recipient, int amount)
+        {
+            if (!Neighbors(eventId, source, recipient) || amount <= 0 || amount > cash[source] ||
+                amount > int.MaxValue - cash[recipient]) return false;
+            cash[source] -= amount;
+            cash[recipient] += amount;
+            return Record(new Receipt(eventId, null, "Gift", source, 0, amount, 0, 0, -1, -1,
+                recipient: recipient));
+        }
+
+        internal bool Share(string eventId, int source, int recipient)
+        {
+            if (!Neighbors(eventId, source, recipient) || pantry[source] < 1 ||
+                pantry[recipient] == int.MaxValue) return false;
+            pantry[source]--;
+            pantry[recipient]++;
+            return Record(new Receipt(eventId, null, "Share", source, 1, 0, 0, 0, -1, -1,
+                recipient: recipient));
+        }
+
+        // The same firm supplies household services and the public bus. Neither moves food.
+        internal bool PayBill(string eventId, int home, int seller, int amount)
+        {
+            if (!Fresh(eventId) || home < 0 || home >= cash.Length || seller < 0 || seller >= till.Length ||
+                amount <= 0 || amount > cash[home] || amount > int.MaxValue - SellerCash) return false;
+            cash[home] -= amount;
+            till[seller] += amount;
+            SellerCash += amount;
+            return Record(new Receipt(eventId, null, "Bill", home, 0, amount, 0, 0, seller));
+        }
+
+        internal bool FundBus(string eventId, int seller, int amount)
+        {
+            if (!Fresh(eventId) || seller < 0 || seller >= till.Length || amount <= 0 ||
+                amount > Treasury || amount > int.MaxValue - SellerCash) return false;
+            Treasury -= amount;
+            till[seller] += amount;
+            SellerCash += amount;
+            return Record(new Receipt(eventId, null, "Bus", -1, 0, amount, 0, 0, seller));
+        }
+
         internal bool PayDividend(string eventId, int seller, int home, int amount)
         {
             return PayHousehold(eventId, seller, home, amount, true);
@@ -590,6 +641,11 @@ namespace CivicObserver
             return Audit(journal);
         }
 
+        private static bool Transfer(string kind)
+        {
+            return kind == "Gift" || kind == "Share" || kind == "Bill" || kind == "Bus";
+        }
+
         // A supplied receipt sequence must independently reconcile the same books.
         internal bool Audit(IList<Receipt> receipts)
         {
@@ -601,6 +657,7 @@ namespace CivicObserver
             int[] advances = new int[cash.Length], charges = new int[cash.Length];
             int[] repayments = new int[cash.Length], defaults = new int[cash.Length];
             int[] wallets = (int[])openingCash.Clone(), payouts = new int[cash.Length];
+            int[] onHand = new int[cash.Length];
             int[] tills = (int[])openingTill.Clone();
             int[] shelves = (int[])openingStock.Clone();
             int inputs = 0, batchCount = 0, unlocked = 0;
@@ -655,6 +712,60 @@ namespace CivicObserver
                 // An ending till cannot distinguish an early invoice from a later one.
                 // Match each installment to its original posting before replaying cash.
                 var posted = journal[i];
+                if (receipt.Kind != "Gift" && receipt.Kind != "Share" && receipt.Recipient != -1) return false;
+                if (Transfer(receipt.Kind) || Transfer(posted.Kind))
+                {
+                    if (receipt.Kind != posted.Kind || receipt.EventId != posted.EventId ||
+                        receipt.Home != posted.Home || receipt.Recipient != posted.Recipient ||
+                        receipt.Seller != posted.Seller || receipt.Credits != posted.Credits ||
+                        receipt.Units != posted.Units || receipt.Buyer != -1 || receipt.OrderId != null ||
+                        receipt.Loss != 0 || receipt.Shortfall != 0) return false;
+                    int from = receipt.Home, to = receipt.Recipient, amount = receipt.Credits;
+                    if (receipt.Kind != "Bus" && (from < 0 || from >= cash.Length)) return false;
+                    if (receipt.Kind == "Share" || receipt.Kind == "Gift")
+                    {
+                        if (to < 0 || to >= cash.Length || from == to || receipt.Seller != -1) return false;
+                        if (receipt.Kind == "Share")
+                        {
+                            if (receipt.Units != 1 || amount != 0 || onHand[from] < 1 ||
+                                onHand[to] == int.MaxValue) return false;
+                            onHand[from]--;
+                            onHand[to]++;
+                            food[from]--;
+                            food[to]++;
+                        }
+                        else
+                        {
+                            if (receipt.Units != 0 || amount <= 0 || amount > wallets[from] ||
+                                amount > int.MaxValue - wallets[to]) return false;
+                            wallets[from] -= amount;
+                            wallets[to] += amount;
+                            expense[from] += amount;
+                            expense[to] -= amount;
+                        }
+                    }
+                    else
+                    {
+                        int payee = receipt.Seller;
+                        if (payee < 0 || payee >= till.Length || receipt.Units != 0 || amount <= 0 ||
+                            amount > int.MaxValue - merchants) return false;
+                        if (receipt.Kind == "Bus")
+                        {
+                            if (from != -1 || amount > treasury) return false;
+                            treasury -= amount;
+                        }
+                        else
+                        {
+                            if (amount > wallets[from]) return false;
+                            wallets[from] -= amount;
+                            expense[from] += amount;
+                        }
+                        merchants += amount;
+                        tills[payee] += amount;
+                        netCredits[payee] += amount;
+                    }
+                    continue;
+                }
                 if ((receipt.Kind == "Invoice" || posted.Kind == "Invoice") &&
                     (receipt.Kind != posted.Kind || receipt.EventId != posted.EventId ||
                      receipt.Buyer != posted.Buyer || receipt.Seller != posted.Seller ||
@@ -828,7 +939,9 @@ namespace CivicObserver
                     if (receipt.Kind == "Deliver" || receipt.Kind == "SponsoredSale")
                     {
                         if (receipt.Credits <= 0 || receipt.Credits != (long)receipt.Units * order.Price ||
-                            receipt.Credits > int.MaxValue - merchants) return false;
+                            receipt.Credits > int.MaxValue - merchants ||
+                            receipt.Units > int.MaxValue - onHand[home]) return false;
+                        onHand[home] += receipt.Units;
                         tills[order.Seller] += receipt.Credits;
                         merchants += receipt.Credits;
                     }
@@ -842,7 +955,8 @@ namespace CivicObserver
                     }
                     continue;
                 }
-                if (receipt.Seller != -1) return false;
+                if (receipt.Seller != -1 || receipt.Units > onHand[home]) return false;
+                onHand[home] -= receipt.Units;
                 food[receipt.Home] -= receipt.Units;
                 eaten += receipt.Units;
                 unmet += receipt.Shortfall;
@@ -856,7 +970,7 @@ namespace CivicObserver
                     Owed(home) != openingDebt[home] - repayments[home] - defaults[home] + advances[home] + charges[home] ||
                     cash[home] != wallets[home] || cash[home] + expense[home] + levies[home] +
                         repayments[home] != (long)openingCash[home] + advances[home] + payroll[home] + payouts[home] ||
-                    pantry[home] < 0 || pantry[home] != food[home]) return false;
+                    pantry[home] < 0 || pantry[home] != food[home] || pantry[home] != onHand[home]) return false;
                 units += pantry[home];
             }
             long available = 0, sellerCash = 0;
