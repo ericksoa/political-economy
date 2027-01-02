@@ -34,7 +34,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Forecast study completed · 2 January 2027 UTC.** With identical dated observations, changing the market rule sometimes changes the best contract. The [forecast pilot](studies/2027-01-02-forecast-results.md) found 52 of 192 correct switches without help and all 192 with calculated odds and expected receipts. At a fee of one credit, no check was worth purchasing. Without calculations, the changing-market choices imply about 600 purchases per 1,000 offers. With the check’s gross value supplied, the model skipped them all. The aided task tested use of a calculation supplied by the experiment.
 
-The [next study](studies/2027-01-02-forecast-results.md#next-experiment) asks when to verify a supplied forecast and what to do when it contradicts the evidence. The broader five-city question remains open. The original proposal follows.
+**Advice study completed · 2 January 2027 UTC.** On 528 matched presentations where a bad report favored the wrong contract, the supplier made 369 correct choices without advice and 83 after reading the report. The [verification experiment](studies/2027-01-02-advice-results.md) measured what a second opinion added. The model requested more checks at the higher price. Contract choices improved in this subset while the fees made the policy costly across the broader market. Asking whether to verify took 6,144 extra calls across the two fee panels.
+
+The [next study](studies/2027-01-02-advice-results.md#next-experiment) asks whether the model values verification differently when the same price is expressed in other units or deducted directly from the payoffs. The broader five-city question remains open. The original proposal follows.
 
 ## Why ask now?
 

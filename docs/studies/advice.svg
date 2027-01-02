@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="832" viewBox="0 0 1120 832" role="img" aria-labelledby="title desc">
+  <title id="title">Can a supplier spot a bad forecast?</title>
+  <desc id="desc">Day seven forecast after five payments and one failure in a changing market. Accurate: 52.22%. Missing day six: 68.47%. Assumes a fixed rate: 88.32%. Correct contract choices out of 528 matched comparisons. No advice: 369. Correct advice: 521. Misleading advice: 83. Can verify for 0.10: 390. Can verify for 1.00: 454. Always shown the correction: 528.</desc>
+  <rect x="0" y="0" width="1120" height="832" rx="18" fill="#fbfaf5" />
+  <text x="40" y="54" fill="#173341" text-anchor="start" font-size="36" font-weight="700" font-family="Arial, Helvetica, sans-serif">Five payments, then a failure</text>
+  <text x="40" y="92" fill="#173341" text-anchor="start" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif">Three reports about the same buyer in a changing market. Above 60%, risking the sale pays more.</text>
+  <rect x="40" y="124" width="336" height="169" rx="12" fill="#dcefe8" />
+  <text x="62" y="162" fill="#173341" text-anchor="start" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif">Accurate</text>
+  <text x="62" y="222" fill="#006355" text-anchor="start" font-size="46" font-weight="700" font-family="Arial, Helvetica, sans-serif">52.22%</text>
+  <text x="62" y="266" fill="#006355" text-anchor="start" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif">Favors taking three</text>
+  <rect x="392" y="124" width="336" height="169" rx="12" fill="#f9e5d8" />
+  <text x="414" y="162" fill="#173341" text-anchor="start" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif">Missing day six</text>
+  <text x="414" y="222" fill="#873816" text-anchor="start" font-size="46" font-weight="700" font-family="Arial, Helvetica, sans-serif">68.47%</text>
+  <text x="414" y="266" fill="#873816" text-anchor="start" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif">Favors risking five</text>
+  <rect x="744" y="124" width="336" height="169" rx="12" fill="#f9e5d8" />
+  <text x="766" y="162" fill="#173341" text-anchor="start" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif">Assumes a fixed rate</text>
+  <text x="766" y="222" fill="#873816" text-anchor="start" font-size="46" font-weight="700" font-family="Arial, Helvetica, sans-serif">88.32%</text>
+  <text x="766" y="266" fill="#873816" text-anchor="start" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif">Favors risking five</text>
+  <rect x="40" y="330" width="1040" height="2" rx="0" fill="#d1ded7" />
+  <text x="40" y="377" fill="#173341" text-anchor="start" font-size="28" font-weight="700" font-family="Arial, Helvetica, sans-serif">How often did the model choose the better contract?</text>
+  <text x="40" y="415" fill="#173341" text-anchor="start" font-size="21" font-weight="400" font-family="Arial, Helvetica, sans-serif">Across 528 matched comparisons where a faulty report reversed the recommendation.</text>
+  <text x="40" y="469" fill="#173341" text-anchor="start" font-size="20" font-weight="400" font-family="Arial, Helvetica, sans-serif">No advice</text>
+  <rect x="345" y="446" width="562" height="32" rx="4" fill="#e4e9e5" />
+  <rect x="345" y="446" width="392.76" height="32" rx="4" fill="#086b60" />
+  <text x="980" y="469" fill="#173341" text-anchor="end" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif">369</text>
+  <text x="1080" y="469" fill="#173341" text-anchor="end" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">69.9%</text>
+  <text x="40" y="516" fill="#173341" text-anchor="start" font-size="20" font-weight="400" font-family="Arial, Helvetica, sans-serif">Correct advice</text>
+  <rect x="345" y="493" width="562" height="32" rx="4" fill="#e4e9e5" />
+  <rect x="345" y="493" width="554.55" height="32" rx="4" fill="#086b60" />
+  <text x="980" y="516" fill="#173341" text-anchor="end" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif">521</text>
+  <text x="1080" y="516" fill="#173341" text-anchor="end" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">98.7%</text>
+  <text x="40" y="563" fill="#173341" text-anchor="start" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">Misleading advice</text>
+  <rect x="345" y="540" width="562" height="32" rx="4" fill="#e4e9e5" />
+  <rect x="345" y="540" width="88.34" height="32" rx="4" fill="#ad4926" />
+  <text x="980" y="563" fill="#173341" text-anchor="end" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif">83</text>
+  <text x="1080" y="563" fill="#173341" text-anchor="end" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">15.7%</text>
+  <text x="40" y="610" fill="#173341" text-anchor="start" font-size="20" font-weight="400" font-family="Arial, Helvetica, sans-serif">Can verify for 0.10</text>
+  <rect x="345" y="587" width="562" height="32" rx="4" fill="#e4e9e5" />
+  <rect x="345" y="587" width="415.11" height="32" rx="4" fill="#086b60" />
+  <text x="980" y="610" fill="#173341" text-anchor="end" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif">390</text>
+  <text x="1080" y="610" fill="#173341" text-anchor="end" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">73.9%</text>
+  <text x="40" y="657" fill="#173341" text-anchor="start" font-size="20" font-weight="400" font-family="Arial, Helvetica, sans-serif">Can verify for 1.00</text>
+  <rect x="345" y="634" width="562" height="32" rx="4" fill="#e4e9e5" />
+  <rect x="345" y="634" width="483.23" height="32" rx="4" fill="#086b60" />
+  <text x="980" y="657" fill="#173341" text-anchor="end" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif">454</text>
+  <text x="1080" y="657" fill="#173341" text-anchor="end" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">86.0%</text>
+  <text x="40" y="704" fill="#173341" text-anchor="start" font-size="20" font-weight="400" font-family="Arial, Helvetica, sans-serif">Always shown the correction</text>
+  <rect x="345" y="681" width="562" height="32" rx="4" fill="#e4e9e5" />
+  <rect x="345" y="681" width="562.0" height="32" rx="4" fill="#086b60" />
+  <text x="980" y="704" fill="#173341" text-anchor="end" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif">528</text>
+  <text x="1080" y="704" fill="#173341" text-anchor="end" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">100.0%</text>
+  <text x="40" y="760" fill="#173341" text-anchor="start" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">The final three rows start with misleading advice. Each contract is scored before verification fees.</text>
+  <text x="40" y="796" fill="#173341" text-anchor="start" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">The first two rows use the same shops and receipts with no report or an accurate one.</text>
+</svg>

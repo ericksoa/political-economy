@@ -6,6 +6,16 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Would an AI supplier challenge bad advice?
+
+The supplier saw six receipts and knew the market rule. When a faulty forecast favored the worse contract, it chose correctly in **83 of 528** matched cases. On those same cases it got 369 right without a report and 521 right with an accurate one.
+
+A second opinion helped, but the price response surprised us. Raising the fee from 0.10 to one credit prompted 361 switches from skipping to buying and only 34 in the opposite direction across 3,072 matched questions. [Read the study](docs/studies/2027-01-02-advice-results.md) to see when correcting a bad choice actually covered the fee.
+
+![How accurate advice, misleading advice and paid checks affected contract choices](docs/studies/advice.svg)
+
+Run `python3 -B research/advice_results.py --block 1 --process fixed --history FFFFPP --source other --prompts` to inspect one price reversal. These local model choices used fictional accounts outside Cities II. [Next we’ll test whether the wording and units of the price explain the reversal.](docs/studies/2027-01-02-advice-results.md#next-experiment)
+
 ## When should a failed payment change your mind?
 
 A buyer paid four times, then missed a payment. If its underlying reliability stays fixed, its chance of paying tomorrow is **85.23%**. If its rate can switch overnight, that chance is **52.16%** under our second market rule. The supplier should risk five credits in the first market and take three guaranteed credits in the second.
@@ -14,7 +24,7 @@ We gave the model the same five receipts in both markets and explained the rules
 
 ![Calculated probability of payment on day six and the model’s choices after a single failure](docs/studies/forecast.svg)
 
-Run `python3 -B research/forecast_results.py --history PPPPF --prompts` to inspect the questions. These were local model choices on fictional records. The economic figures are expectations per 1,000 offers. [Next we’ll test whether the model can recognize a bad forecast.](docs/studies/2027-01-02-forecast-results.md#next-experiment)
+Run `python3 -B research/forecast_results.py --history PPPPF --prompts` to inspect the questions. These were local model choices on fictional records. The economic figures are expectations per 1,000 offers. The [follow-up](docs/studies/2027-01-02-advice-results.md) tests how the supplier reacts to an inaccurate calculation.
 
 ## Was the failure recent, or just last on the list?
 

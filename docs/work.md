@@ -122,7 +122,9 @@ The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a tar
 
 [When recency matters](studies/2027-01-02-forecast-results.md) compared fixed and changing payment rates against an exact benchmark using the same evidence. The model got both choices right in 52 of 192 required switches unaided and all 192 with calculated odds and expected receipts. [Replaying support at one step at a time](../research/forecast_support.py) showed larger income gains from help pricing information than from help choosing a contract. The [chart](studies/forecast.svg) follows one failure across five dates.
 
-**Next test.** For #9–11 and #14, [introduce errors into the supplied forecasts](studies/2027-01-02-forecast-results.md#next-experiment) on fresh cases. Compare correct calculations, stale advice and estimates from the wrong market. Test an optional verification step against unaided decisions, automatic acceptance and deterministic recomputation. Track errors caught, good advice overridden, budget and inference costs, avoidable losses and meals.
+[Bad advice and paid verification](studies/2027-01-02-advice-results.md) covered 13,392 local calls. The model resisted 83 of 528 misleading forecasts. Optional verification at 0.10 credits raised correct choices to 390. At one credit it raised them to 454, but only 73 purchases repaid that fee in expectation. The [sensitivity analysis](../research/advice_frequency.py) lets readers vary the share of faulty reports without changing recorded behavior.
+
+**Next test.** For #9–11 and #14, [investigate the price reversal](studies/2027-01-02-advice-results.md#next-experiment) with fresh cases. Vary fees across a ladder and show the same costs in different units. Hold quality fixed and test scaling all payoffs, reversing the options and showing the fee as a deduction from each payout. Measure how often buying corrects a mistake, what it costs and how the change affects meals and income.
 
 The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 
