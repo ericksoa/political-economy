@@ -128,7 +128,9 @@ The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a tar
 
 [When saving money costs a meal](studies/2027-01-02-checklimit-results.md) tested 8,784 local decisions. Compared with a neutral reminder, showing the most a correction could save cut purchases at or above that limit from 524 to 274. It also reduced profitable checks from 247 to 245, missing the joint test. Suppliers gained 392.43 expected credits while families lost 24.53 expected meals. An automatic rule bypassed half the verification questions in replay.
 
-**Next test.** For #9–11 and #14, [compare subsidizing forecasts with rewarding deliveries](studies/2027-01-02-checklimit-results.md#next-experiment). Use fresh orders and identical funding, include an untreated comparison and let suppliers choose again. Reconcile public spending, fees, supplier income, courier pay and which households receive meals. Report both added meals and actual cost, then check whether the ranking survives equivalent money formats.
+[What gets more meals delivered?](studies/2027-01-02-mealpolicy-results.md) used 9,296 local requests across 16 markets. The first eight spent 96 credits for 3.67 additional expected meals with bonuses or 1.77 with funded verification. The bonus led in both groups and both monetary formats. Almost all the change was in the first half of the queues. The [budget replay](../research/mealpolicy_budget.py) varies spending with the same choices.
+
+**Next test.** For #9–11 and #14, [change who gets funding priority](studies/2027-01-02-mealpolicy-results.md#next-experiment). Compare first come, first served with holding six of twelve credits until the second half and with a lottery. Separate queue position from household identity. Check total deliveries, late access, gains and losses, money spent and whether the ranking survives different queues and monetary units.
 
 The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 

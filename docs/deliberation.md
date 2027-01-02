@@ -40,7 +40,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Verification limits completed · 2 January 2027 UTC.** In [the check limit experiment](studies/2027-01-02-checklimit-results.md), the warning reduced purchases that could never cover the fee and raised expected supplier income. It also lost two profitable checks on balance and reduced expected deliveries by 24.53 meals compared with a neutral reminder. The automatic rule would have bypassed 1,280 verification questions representing 39.247 seconds of recorded work. This measures the cost of buying outside information. The model’s internal deliberation remains unmeasured.
 
-The [next study](studies/2027-01-02-checklimit-results.md#next-experiment) asks whether limited public funds deliver more meals when spent on checking forecasts or rewarding delivery. The broader five-city question remains open. The original proposal follows.
+**Meal subsidies completed · 2 January 2027 UTC.** The [meal policy experiment](studies/2027-01-02-mealpolicy-results.md) linked the purchase of a forecast check to a limited public budget. In the primary group, paying for information increased expected deliveries by 1.77 meals. Paying for delivery added 3.67 at the same public cost. In one shared replay, the checks yielded two fewer meals than no subsidy. The discrepancy illustrates why a single observed path cannot settle the policy question.
+
+The [next study](studies/2027-01-02-mealpolicy-results.md#next-experiment) asks how much being early in line determines who benefits. The broader five-city question remains open. The original proposal follows.
 
 ## Why ask now?
 

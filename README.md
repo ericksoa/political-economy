@@ -6,6 +6,16 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Should the city pay for better forecasts or for meals that arrive?
+
+In the sixth household’s order, the forecast was already right. The city spent a credit to double-check it, the supplier took the risk and the meal never arrived. With the same credit offered as a delivery bonus, the supplier chose the guarantee. The family received its meal. [Four places later, another family lost out.](docs/studies/2027-01-02-mealpolicy-results.md#two-families-in-market-6)
+
+Across the first 256 fictional households, the same 96 public credits bought **3.67 extra expected meals with bonuses** and **1.77 with subsidized checks**. Bonuses led in a second set of markets and in both ways of writing the prices. Almost the entire benefit went to families in the first half of each queue.
+
+![Additional expected meals under delivery bonuses and forecast checks in four matched comparisons](docs/studies/mealpolicy.svg)
+
+[Read the study](docs/studies/2027-01-02-mealpolicy-results.md) or run `python3 -B research/mealpolicy_results.py --market 6 --order 6 --prompts`. These are local model choices and simulated accounts outside Cities II. [Next we’ll test whether reserving funds for later families improves access.](docs/studies/2027-01-02-mealpolicy-results.md#next-experiment)
+
 ## When saving money costs a meal
 
 A shop could pay one credit to check a forecast. We told it that even a perfect correction could save at most 0.90. It skipped the check. The shop came out ahead, but the family’s chance of receiving its meal **fell from 100% to 52%**.
@@ -14,7 +24,7 @@ A shop could pay one credit to check a forecast. We told it that even a perfect 
 
 ![Verification choices, income and meals with plain wording, a neutral sentence, a stated limit and an automatic rule](docs/studies/checklimit.svg)
 
-[Follow Stonepine’s order](docs/studies/2027-01-02-checklimit-results.md#a-meal-at-stonepine) or run `python3 -B research/checklimit_results.py --block 1 --process switch --price 100 --menu 10 --unit hundredths --prompts`. These are local AI decisions on fictional orders outside Cities II. [Our next question](docs/studies/2027-01-02-checklimit-results.md#next-experiment) is whether a city should subsidize better forecasts or reward meals that arrive.
+[Follow Stonepine’s order](docs/studies/2027-01-02-checklimit-results.md#a-meal-at-stonepine) or run `python3 -B research/checklimit_results.py --block 1 --process switch --price 100 --menu 10 --unit hundredths --prompts`. These are local AI decisions on fictional orders outside Cities II. The [follow-up study](docs/studies/2027-01-02-mealpolicy-results.md) compares spending on forecasts and deliveries.
 
 ## Is one credit the same as 100 hundredths?
 
