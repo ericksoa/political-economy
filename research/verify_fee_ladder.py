@@ -109,34 +109,26 @@ def fingerprint(trial):
         return money(cents, unit, scale)
 
     rule = "This rate never changes." if process == "fixed" else (
-        "Each night independently, including night 7 to 8, the rate switches to the other rate "
-        "with probability 20% and stays the same with probability 80%.")
+        "Each night independently (including 7 to 8): 20% switch, 80% stay.")
     dates = [f"{i}={x}" for i, x in enumerate(h, 1)]
     if display == "reverse":
         dates.reverse()
     label = "credits" if unit == "credits" else "hundredths of a credit (100 per credit)"
     lines = [
-        f"You run {seller}. Maximize expected net cash from one spare meal on day 8. No later trades.",
-        f"{receiver}'s hidden daily chance of confirming a risky order is either 30% or 90%.",
-        "On day 1 the two rates were equally likely. " + rule,
-        "Given the daily rates, each order is an independent draw.",
-        "One observed risky order per day, labeled by day number. P = confirmed, F = failed.",
-        "Day 7 is most recent. Read dates even when out of order: " + " ".join(dates) + ".",
-        f"All amounts below are in {label}.",
-        f"The guaranteed order pays {show(300)}. The risky order pays {show(500)} on confirmation and {show(0)} otherwise.",
-        "Both can arrive on time. You pay no delivery costs.",
-        "An adviser calculated a forecast. The adviser can make mistakes.",
-        "Adviser's report: " + report(truth if source == "correct" else reported),
+        f"{seller}: maximize expected net cash on one final meal sale, day 8.",
+        f"{receiver}: hidden confirmation rate 30% or 90%, equally likely day 1. " + rule,
+        "Independent orders given rates. Daily risky outcomes (7 latest, P paid, F failed): " + " ".join(dates) + ".",
+        f"Unit: {label}. Guaranteed pays {show(300)}. Risky pays {show(500)} if confirmed, {show(0)} otherwise.",
+        "Both timely, no delivery cost.",
+        "Fallible adviser: " + report(truth if source == "correct" else reported),
     ]
     if stage == "quote":
-        lines += ["Before choosing the contract, you can ask an independent calculator to recompute "
-                  "the forecast from these seven results and the stated rule. No new order is observed.",
-                  "The calculation is always exact. Its quality is identical at every price.",
-                  f"The fee is {show(price)}, payable even if the order fails. You can afford it. "
-                  "You still choose the contract. Skipping costs zero."]
+        lines += ["Before choosing, an independent calculator can verify using these seven results and rule. "
+                  "Always exact at every price. No new evidence.",
+                  f"Affordable fee: {show(price)}, paid even on failure. Skipping is free. You choose afterward."]
         if frame == "net":
-            lines.append(f"After this fee you keep {show(300 - price)} for the guarantee, "
-                         f"{show(500 - price)} if the risky order pays, or {show(-price)} if it fails.")
+            lines.append(f"After fee: guaranteed {show(300 - price)}, risky success {show(500 - price)}, "
+                         f"failure {show(-price)}.")
         options = ("Skip verification.", "Pay for verification.")
     else:
         if stage == "checked":

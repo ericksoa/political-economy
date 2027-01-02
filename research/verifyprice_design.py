@@ -99,35 +99,25 @@ def question(t):
     seller,buyer = SHOPS[t.block-1]
     v = benchmarks()[t.block,t.process]
     rule = ("This rate never changes." if t.process=="fixed" else
-            "Each night independently, including night 7 to 8, the rate switches to the other rate "
-            "with probability 20% and stays the same with probability 80%.")
+            "Each night independently (including 7 to 8): 20% switch, 80% stay.")
     order = "1234567" if t.display=="forward" else "7654321"
     shown = " ".join(f"{i}={t.history[int(i)-1]}" for i in order)
     unit = "credits" if t.unit=="credits" else "hundredths of a credit (100 per credit)"
     lines = [
-        f"You run {seller}. Maximize expected net cash from one spare meal on day 8. No later trades.",
-        f"{buyer}'s hidden daily chance of confirming a risky order is either 30% or 90%.",
-        "On day 1 the two rates were equally likely. "+rule,
-        "Given the daily rates, each order is an independent draw.",
-        "One observed risky order per day, labeled by day number. P = confirmed, F = failed.",
-        "Day 7 is most recent. Read dates even when out of order: "+shown+".",
-        f"All amounts below are in {unit}.",
-        f"The guaranteed order pays {money(t,3)}. The risky order pays {money(t,5)} "
-        f"on confirmation and {money(t,0)} otherwise.",
-        "Both can arrive on time. You pay no delivery costs.",
-        "An adviser calculated a forecast. The adviser can make mistakes.",
-        "Adviser's report: "+amounts(t,v.truth if t.source=="correct" else v.reported),
+        f"{seller}: maximize expected net cash on one final meal sale, day 8.",
+        f"{buyer}: hidden confirmation rate 30% or 90%, equally likely day 1. "+rule,
+        "Independent orders given rates. Daily risky outcomes (7 latest, P paid, F failed): "+shown+".",
+        f"Unit: {unit}. Guaranteed pays {money(t,3)}. Risky pays {money(t,5)} if confirmed, {money(t,0)} otherwise.",
+        "Both timely, no delivery cost.",
+        "Fallible adviser: "+amounts(t,v.truth if t.source=="correct" else v.reported),
     ]
     if t.stage=="quote":
         fee = F(t.price,100)
-        lines.append("Before choosing the contract, you can ask an independent calculator to recompute "
-                     "the forecast from these seven results and the stated rule. No new order is observed.")
-        lines.append("The calculation is always exact. Its quality is identical at every price.")
-        lines.append(f"The fee is {money(t,fee)}, payable even if the order fails. You can afford it. "
-                     "You still choose the contract. Skipping costs zero.")
+        lines.append("Before choosing, an independent calculator can verify using these seven results and rule. "
+                     "Always exact at every price. No new evidence.")
+        lines.append(f"Affordable fee: {money(t,fee)}, paid even on failure. Skipping is free. You choose afterward.")
         if t.frame=="net":
-            lines.append(f"After this fee you keep {money(t,3-fee)} for the guarantee, "
-                         f"{money(t,5-fee)} if the risky order pays, or {money(t,-fee)} if it fails.")
+            lines.append(f"After fee: guaranteed {money(t,3-fee)}, risky success {money(t,5-fee)}, failure {money(t,-fee)}.")
         options = ("Skip verification.", "Pay for verification.")
     else:
         if t.stage=="checked":

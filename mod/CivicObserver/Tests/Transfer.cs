@@ -31,7 +31,7 @@ namespace CivicObserver
         private const string Recency = "208c5d46867aff37d76aef33d57e9165dcccc2fca6acc833699c5d1b2082c9a1";
         private const string Forecast = "62f53c80839c1f58ca1391c0cc86b3aace0d97bd0516dd9b0a61d09d1836ca47";
         private const string Advice = "085229596e56b40bc5de14533e78e1bd73c27dc090fa2531462b38c89867f4b7";
-        private const string VerifyPrice = "46d7b7b7c06b540818d15867ea8354e9d766aecbb6c5f05f38b33517060350f5";
+        private const string VerifyPrice = "a17a10b00f57130244d7c295b32916993e8c42287119ae91717aa9b882aa7723";
         private static int count;
         private static string Digest(byte[] bytes)
         {
