@@ -8,6 +8,7 @@ namespace CivicObserver
     public sealed partial class ObserverPanel
     {
         internal MonthSession Month;
+        internal string NativeVisit { get; set; }
         private readonly Dictionary<int, GUIStyle> monthFonts = new Dictionary<int, GUIStyle>();
         private static readonly Color Night = new Color(.029f, .097f, .124f, .94f);
         private static readonly Color Ivory = new Color(1f, .967f, .884f);
@@ -65,7 +66,8 @@ namespace CivicObserver
             // Preserve a generous view of the actual city between two inset captions.
             Fill(new Rect(48, 40, 774, 109), Night);
             Fill(new Rect(48, 40, 5, 109), Surf);
-            Caption(75, 51, 714, 29, "DAY " + cue.Day.ToString("00") + "    /    RECORDED STORY",
+            string period = story.LastDay > MonthStory.DaysPerMonth ? "MONTH " + story.CurrentMonth + "    /    " : "";
+            Caption(75, 51, 714, 29, period + "DAY " + cue.Day.ToString("00") + "    /    RECORDED STORY",
                 18, Surf, true);
             Caption(75, 79, 716, 61, cue.Chapter, 32, Ivory, true, false, true);
 
@@ -80,6 +82,12 @@ namespace CivicObserver
                 float w = Mathf.Min(720, MonthFont(17, true, false, false).CalcSize(new GUIContent(Month.Shot)).x + 34);
                 Fill(new Rect(48, 154, w, 34), Night);
                 Caption(62, 154, w-28, 34, Month.Shot, 17, Pale, true);
+            }
+            if (!string.IsNullOrEmpty(NativeVisit) && !Month.Controls)
+            {
+                Fill(new Rect(48,196,1120,72),Night);
+                Fill(new Rect(48,196,5,72),Honey);
+                Caption(70,199,1080,66,NativeVisit,22,Honey,true,false,true);
             }
 
             // Width and height depend on the actual line. Do not clip a long quote
@@ -106,15 +114,28 @@ namespace CivicObserver
             const float top = 173;
             Fill(new Rect(48, top, 1504, 410), Night);
             Caption(72, top+13, 410, 28, "FOLLOW A RESIDENT", 16, Surf, true);
-            Caption(635, top+13, 446, 28, "BROWSE THE MONTH", 16, Surf, true);
+            if (story.LastDay <= MonthStory.DaysPerMonth)
+                Caption(635, top+13, 436, 28, "BROWSE THE MONTH", 16, Surf, true);
+            else
+                for (int month = 1; month <= MonthStory.MaxDay / MonthStory.DaysPerMonth; month++)
+                {
+                    float left = 635 + (month-1)*220;
+                    string label = "Month "+month+"    /    Days "+((month-1)*MonthStory.DaysPerMonth+1)+
+                        "–"+month*MonthStory.DaysPerMonth;
+                    if (story.FirstDayOf(month) != 0)
+                        MonthButton(left,top+9,216,label,"MONTH "+month,story.CurrentMonth==month,30);
+                    else
+                        Caption(left,top+9,216,30,label,16,GrayMonth(),false,true);
+                }
             Caption(1100, top+13, 415, 28, "CITY CAMERA", 16, Surf, true);
             MonthButton(448, top+9, 155, "All residents", "PERSON 0", story.Person == 0, 30);
             for (int slot = 1; slot <= MonthRoster.Count; ++slot)
                 MonthButton(72 + ((slot-1)/10)*268, top+48 + 35*((slot-1)%10), 262, Who(slot),
                     "PERSON " + slot, story.Person == slot, 31);
-            for (int day = 1; day <= 30; ++day)
+            for (int cell = 0; cell < MonthStory.DaysPerMonth; ++cell)
             {
-                float x = 635 + (day-1)%10*44, y = top+48+(day-1)/10*38;
+                int day = (story.CurrentMonth-1)*MonthStory.DaysPerMonth+cell+1;
+                float x = 635 + cell%10*44, y = top+48+cell/10*38;
                 if (story.HasDay(day))
                     MonthButton(x,y,40,day.ToString(),"DAY "+day,story.Current.Day == day,34);
                 else Caption(x,y,40,34,day.ToString(),16,GrayMonth(),false,true);
@@ -137,8 +158,17 @@ namespace CivicObserver
             MonthButton(1100,top+130,206,"Follow speaker","CAMERA AUTO");
             MonthButton(1314,top+130,207,"Release camera","CAMERA 0");
             Caption(1100,top+172,421,44,Month.Shot ?? "Free city camera",18,Pale,false,false,true);
-            MonthButton(1100,top+222,206,"Full month","OPEN month",Month.Cut=="month");
-            MonthButton(1314,top+222,207,"Film cut","OPEN film",Month.Cut=="film");
+            if (Month.SecondFilm)
+            {
+                MonthButton(1100,top+222,173,"Full timeline","OPEN month",Month.Cut=="month");
+                MonthButton(1281,top+222,116,"Film 1","OPEN film",Month.Cut=="film");
+                MonthButton(1405,top+222,116,"Film 2","OPEN film2",Month.Cut=="film2");
+            }
+            else
+            {
+                MonthButton(1100,top+222,206,"Full timeline","OPEN month",Month.Cut=="month");
+                MonthButton(1314,top+222,207,"Film cut","OPEN film",Month.Cut=="film");
+            }
             Caption(1100,top+264,420,47,Month.Error ?? "Ctrl + F8 toggles these controls.",17,
                 Month.Error == null ? Pale : Honey,false,false,true);
 
@@ -178,8 +208,9 @@ namespace CivicObserver
                 {
                     if (!folded)
                     {
-                        MonthButton(42,156,174,"Open month","OPEN month");
-                        MonthButton(223,156,138,"Film cut","OPEN film");
+                        MonthButton(42,156,174,"Open timeline","OPEN month");
+                        MonthButton(223,156,138,Month.SecondFilm ? "Film 1" : "Film cut","OPEN film");
+                        if (Month.SecondFilm) MonthButton(368,156,138,"Film 2","OPEN film2");
                         if (Month.Error != null)
                         {
                             Fill(new Rect(42,194,562,41),Night);

@@ -437,29 +437,43 @@ Only the local loopback endpoint at `127.0.0.1:11434` receives the numerical fac
 
 ## Crossing Paths
 
-This optional in-game viewer reads a local recording. It makes no model requests, starts no council, moves no money and writes no game saves. You can let ordinary city traffic run during playback. A resident’s current location can differ from the events in the recording. The follow control aims the native camera at a linked avatar, vehicle, building or home exterior. The recording cannot establish that the person visibly acted out the dialogue.
+The [first month](../../docs/studies/2027-01-02-crossing-paths.md) follows twenty residents through a vote. [Open Doors](../../docs/studies/2027-01-02-open-doors.md) continues their stories on days 31–60. The viewer reads a local recording. Playback makes no model requests, starts no council, moves no money, schedules no trips and writes no game saves. You can let ordinary city traffic run. The camera shows the linked resident’s current avatar, vehicle, building or home exterior. A camera view alone cannot establish that a resident acted out a recorded conversation.
 
 1. Start the game with the mod. Load the original **Civic Observer Lab**, disable autosave, pause and leave the normal selection tool active. Stop other experiments first. Ordinary cities have no access to this mode.
-2. In `%LOCALAPPDATA%\CivicObserver\CrossingPaths`, create `export.request` containing only `EXPORT`. The viewer consumes that request once. Keep an earlier `roster.tsv` elsewhere to avoid overwriting it. Check `export.status` for success or a failure reason.
-3. Use the 20 slots and the new session token in `roster.tsv` to prepare `month.tsv` and, optionally, an edited `film.tsv`. The [cue reader](MonthStory.cs) checks the header, session and time order before replacing a recording.
-4. Choose **Open month** or **Film cut**. Pick a resident to see scenes in which that person speaks or listens. **All residents** restores the ensemble. Select an available day or nearby scene, then choose **Play**. **Hide controls** keeps the day, chapter, dialogue and consequence visible. **Ctrl+F8** brings the controls back. Keep construction tools off because native clicks can reach the map underneath.
+2. For an existing recording, close any open replay and run the [MonthReplay helper](Launcher/MonthReplay.cs) from its prepared folder. It verifies the cast against the live city, updates the session tokens in local playback copies and opens the full timeline. When the recording spans two months, it jumps to the first available scene of month two.
+3. Choose **Month 1** or **Month 2** to jump between the two pages of days. A single-month recording keeps the original calendar. Choose a resident to see scenes in which that person speaks or listens. **All residents** restores the ensemble. Unavailable days are dimmed. Select an available day or nearby scene, then choose **Play**.
+4. **Full timeline** restores the complete story. **Film cut** opens the edited story. When two cuts are available, use **Film 1** or **Film 2**. **Hide controls** keeps the day, chapter, dialogue and consequence visible. **Ctrl+F8** brings the controls back. Keep construction tools off because native clicks can reach the map underneath.
 5. **Find** follows the selected person. **Home** shows their linked residence. **Follow speaker** changes targets with the dialogue. **Release camera** returns control to the player. **Exit replay** closes the recording. Quit without saving and restore autosave.
 
-The [month study](../../docs/studies/2027-01-02-crossing-paths.md) explains where the decisions and messages come from. For a prepared recording, place its original roster as `cast.tsv` alongside `month.tsv`, `film.tsv` and the compiled [MonthReplay helper](Launcher/MonthReplay.cs) in a separate private folder. With the lab paused, autosave off and the viewer closed, run the helper to repeat the identity checks, update the session tokens and open the full month. With `--check` it validates the source cue files without contacting the game.
+### Preparing a replay
+
+Keep the [compiled helper](../../docs/studies/2027-01-02-crossing-paths.md#reproduce-the-workflow) and its source recordings in a private folder separate from the live playback directory. Keep each version in its own folder so the first month remains playable on its own. Run `MonthReplay.exe --check` to validate the package without contacting the game.
+
+| File beside the helper | Contents |
+| --- | --- |
+| `cast.tsv` | Original unedited roster saved under this name |
+| `month.tsv` | Full timeline, including both months for a continuation |
+| `film.tsv` | First film |
+| `film2.tsv` | Optional second film |
+| `visits.tsv` | Optional list of eligible cross-building events on days 31–60, keyed to the full timeline |
+
+The [story exporter](../../research/crossing_paths/story.py) can write the visit list from a verified continuation. The helper checks each event against its full-timeline cue and the two linked sites. Opening a recording never issues a visit request. The [separate live experiment](../../docs/native-visit.md) can display a native observation in amber while controls are hidden. A recorded invitation, a trip request and an observed arrival are separate evidence.
 
 ### Identity and files
 
 The [read-only export](MonthRoster.cs) looks first for Todd Martin, then for an eligible pair of buildings if his neighborhood cannot provide 20 households. Each adult must belong to the linked household and have a valid lease. The game can render a first name and a separate family label, or a building model name instead of a street address. The site key includes the current building label and X/Z coordinates. `identity-<session>.tsv` records the raw labels and links used by that export. Keep rosters, diagnostics, recordings, commands and captures local and outside the repository.
 
-A reload clears all active links. To reuse an earlier cast order on the same lab save, place the earlier, unedited roster in `cast.tsv` and request a fresh export. The viewer requires a unique matching adult, family size and linked site in each slot. It discards prior entity handles. Only after a successful match, update the session column in both recordings. If a match fails, inspect the diagnostics before continuing.
+For a new cast, use `%LOCALAPPDATA%\CivicObserver\CrossingPaths` as the live playback directory. With the lab paused, autosave off and the viewer closed, preserve any earlier roster and cast files elsewhere. Create `export.request` containing only `EXPORT`. The viewer consumes the request once. Check `export.status` and use the 20 slots and session token in the new `roster.tsv` for the [cue reader](MonthStory.cs). Choose **Open timeline** after preparing the recording.
 
-Both cue files use UTF-8 and this exact tab-separated header.
+A reload clears all active links. To reuse an earlier cast order manually on the same lab save, place the earlier unedited roster in `cast.tsv`, move the previous `roster.tsv` aside and request a fresh export. The viewer requires a unique matching adult, family size and linked site in each slot. It discards prior entity handles. Only after a successful match, update the session column in the timeline, films and any visit list. If a match fails, inspect the diagnostics before continuing.
+
+The timeline and films use UTF-8 and this exact tab-separated header.
 
 ```text
 session	day	durationMs	chapter	speaker	listener	line	consequence
 ```
 
-Keep days 1–30 in order. Use one utterance per row, 1,000–60,000 milliseconds, up to 80 characters for the chapter, 240 for the line and 120 for the optional consequence. Preserve the final tab when leaving the consequence empty. Do not embed tabs or newlines in a field. Use slots 1–20, with 0 for a narrator or an absent listener. Each file accepts up to 10,000 cues.
+Keep absolute days 1–60 in chronological order. Day 31 starts the second month. Use one utterance per row, 1,000–60,000 milliseconds, up to 80 characters for the chapter, 240 for the line and 120 for the optional consequence. Preserve the final tab when leaving the consequence empty. Do not embed tabs or newlines in a field. Use slots 1–20, with 0 for a narrator or an absent listener. Each file accepts up to 10,000 cues.
 
 ### Local playback commands
 
@@ -467,10 +481,11 @@ For capture, write one line to a temporary file in the same folder and rename it
 
 | Commands | Effect |
 |---|---|
-| `OPEN month`, `OPEN film` | Open the recording paused with controls visible |
-| `START month`, `START film` | Play from the beginning with controls hidden |
+| `OPEN month`, `OPEN film`, `OPEN film2` | Open the recording paused with controls visible |
+| `START month`, `START film`, `START film2` | Play from the beginning with controls hidden |
 | `PLAY`, `PAUSE`, `PREV`, `NEXT` | Control playback independently of game speed |
-| `SEEK 15000`, `DAY 4`, `CUE 7` | Seek to elapsed milliseconds in the active track, an available day, or the original one-based cue number |
+| `MONTH 1`, `MONTH 2` | Jump to the first available day of that month on the selected track |
+| `SEEK 15000`, `DAY 37`, `CUE 7` | Seek to elapsed milliseconds in the active track, an available day, or the original one-based cue number |
 | `PERSON 3`, `PERSON 0` | Follow a participant’s scenes or return to the ensemble |
 | `CAMERA 3`, `CAMERA AUTO`, `HOME 3`, `HOME AUTO` | Follow a named slot or the current speaker at their location or home |
 | `CAMERA 0`, `SHOW`, `HIDE`, `STATUS`, `END` | Release the camera, show or hide controls, report state, or exit playback |

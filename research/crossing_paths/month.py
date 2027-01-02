@@ -71,6 +71,7 @@ class Month:
                 repair=6+number(["repair",i])%17,inbox="",recent="",vote="")
         self.b.post("open",336,680,10000,*self.opening[1:])
         self.total = self.b.town+self.b.till+sum(self.b.cash)
+        self.units = 680
 
     def name(self,i):
         return self.people[i]["name"]
@@ -184,7 +185,7 @@ class Month:
             opts["give"] = "Offer four credits to ease their bills."
         if p["remote"] and self.b.cash[i]<6:
             opts["ride"] = "Ask them for four credits toward expenses so you can work."
-        if self.day in (3,4,29,30):
+        if (self.day-1)%30+1 in (3,4,29,30):
             opts = dict(react="Talk about what the vote has meant for you.",
                         **{k:v for k,v in opts.items() if k in ("invite","ask","offer")})
         if self.b.food[i] or self.b.cash[i]>=12:
@@ -276,7 +277,7 @@ class Month:
 
     def reflect(self):
         # A recurring thread, always after settlement. Never feed tomorrow's facts into a text.
-        if self.day not in (3,7,10,14,18,21,24,28,30):
+        if (self.day-1)%30+1 not in (3,7,10,14,18,21,24,28,30):
             return
         for i in (1,3,8):
             j = {1:20,3:2,8:9}[i]
@@ -285,6 +286,9 @@ class Month:
             self.say(i,j,"after","Tell your friend what happened tonight and how the vote is affecting you. "
                      "Use one specific detail about your evening or your shared history.")
             self.say(j,i,"reply","Reply directly to the last message. React to your friend's news, in your own words.")
+
+    def open_doors(self):
+        """No organized visits in the original month."""
 
     def run_day(self,day):
         self.day = day
@@ -304,6 +308,7 @@ class Month:
                 p["arrears"] += due
                 self.event("bill",i,amount=due,reason="rent and repairs" if day%7==0 and day==p["repair"] else
                            ("repairs" if day==p["repair"] else "rent"))
+        self.open_doors()
         # Each person initiates every fourth day. Other offers still arrive in between.
         for i in range(1+(day-1)%4,21,4):
             self.talk(i)
@@ -317,7 +322,7 @@ class Month:
                 action = "break"
             else:
                 action = self.choose(i,"shift",f"Your side shift pays {pay} credits, fare {fare}. "
-                      + ("The courtyard supper is tonight. If working you cannot attend. " if day==30 else "") +
+                      + ("The courtyard supper is tonight. If working you cannot attend. " if day%30==0 else "") +
                       "Dinner costs 6. You can work or keep the evening for your own life.",
                       dict(work=f"Take the shift. Keep {pay-fare} after travel.",
                            home="Skip the shift. Rest and work on your personal goal."))
@@ -340,7 +345,7 @@ class Month:
             after_work[i] = dict(shift=action,pay=pay if action=="work" else 0,
                                  fare=fare if action=="work" else 0,paid=paid,met=self.plans.get(i,0))
 
-        if day==30:
+        if day%30==0:
             self.courtyard(after_work)
         # Only one dinner per person per day. Aid is offered in order of need.
         order = sorted(SLOTS,key=lambda i:(-self.people[i]["missed"],self.b.cash[i],(i-day)%20))
@@ -370,11 +375,11 @@ class Month:
                        wallet=self.b.cash[i],arrears=p["arrears"],missed=p["missed"],work=p["work"],
                        personal=p["time"],evenings=p["evenings"])
         self.reflect()
-        if day==30:
+        if day%30==0:
             self.vote(True)
         self.b.post("audit")
         require(self.total==self.b.town+self.b.till+sum(self.b.cash),"unbalanced cash")
-        require(self.b.stock+sum(self.b.food)+self.b.eaten==680 and
+        require(self.b.stock+sum(self.b.food)+self.b.eaten==self.units and
                 self.b.eaten+self.b.unmet==day*20,"food drift")
         require(0<=start-self.b.town<=12 and (day>=3 or start==self.b.town),"appropriation exceeded")
         self.days.append(dict(day=day,policy=self.law,spent=start-self.b.town,remaining=self.b.town,

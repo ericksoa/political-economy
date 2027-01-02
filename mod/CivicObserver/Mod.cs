@@ -78,6 +78,7 @@ namespace CivicObserver
         private bool ready;
         private float nextRead;
         private readonly MonthSession month = new MonthSession();
+        private readonly VisitBridge visit = new VisitBridge();
 
         internal static void Release()
         {
@@ -133,6 +134,11 @@ namespace CivicObserver
         internal static void OrderSample(World world, string phase)
         {
             var system = current;
+            if (Active && system != null && system.World == world && system.ready && system.visit.Sampling)
+            {
+                var clock = world.GetExistingSystemManaged<SimulationSystem>();
+                if (clock != null) system.visit.Observe(world, system.month, clock.frameIndex, phase);
+            }
             if (!Active || system == null || system.World != world || !system.ready ||
                 !system.watch.Pinned || system.reader == null) return;
             var trace = system.audit;
@@ -273,6 +279,7 @@ namespace CivicObserver
 
         private void ResetCity()
         {
+            visit.Reset();
             month.Clear();
             Forget();
             society = null;
@@ -364,6 +371,8 @@ namespace CivicObserver
                     !panel.StartRecovery && purchases.Lab.Session == null && !purchases.Lab.Holding &&
                     purchases.Lab.Trial.Mode == Choice.Unchanged && !purchases.Lab.Trial.Started;
                 month.Tick(World, watch.Pinned ? observed : Entity.Null, frame, now, simulation.selectedSpeed == 0, idle);
+                visit.Tick(World, month, frame, now, simulation.selectedSpeed == 0, idle);
+                panel.NativeVisit = visit.Caption;
                 if (month.Viewing) return;
             }
             catch (System.Exception)

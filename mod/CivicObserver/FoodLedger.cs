@@ -17,6 +17,9 @@ namespace CivicObserver
             internal readonly int Home, Seller, Buyer, Units, Credits, Loss, Shortfall, Aid, Fee, ProtectedCash;
             // A household recipient is never a merchant index, even for a gift of food.
             internal readonly int Recipient;
+            // Only Season receipts split the merchant debit between a public transfer
+            // and a purchase outside this ledger. Credits is the external cost alone.
+            internal readonly int TreasuryTopup;
 
             // A delivery from escrow does not debit the household a second time.
             internal int HouseholdPaid
@@ -40,7 +43,7 @@ namespace CivicObserver
 
             internal Receipt(string eventId, string orderId, string kind, int home,
                 int units, int credits, int loss, int shortfall, int seller, int buyer, int aid = 0,
-                int fee = 0, int protectedCash = 0, int recipient = -1)
+                int fee = 0, int protectedCash = 0, int recipient = -1, int treasuryTopup = 0)
             {
                 EventId = eventId;
                 OrderId = orderId;
@@ -56,6 +59,7 @@ namespace CivicObserver
                 Fee = fee;
                 ProtectedCash = protectedCash;
                 Recipient = recipient;
+                TreasuryTopup = treasuryTopup;
             }
         }
 
@@ -94,6 +98,7 @@ namespace CivicObserver
         internal int BridgeDue { get { return BridgePrincipal == 0 ? 0 : BridgePrincipal + 1 - BridgeRepaid - BridgeLoss; } }
         internal int Unlocked { get; private set; }
         internal int Inputs { get; private set; }
+        internal long ExternalPurchases { get; private set; }
         internal int Available { get; private set; }
         internal int Reserved { get; private set; }
         internal int Transit { get; private set; }
@@ -415,6 +420,24 @@ namespace CivicObserver
             return Record(new Receipt(eventId, null, "Bus", -1, 0, amount, 0, 0, seller));
         }
 
+        // Start the next month without resetting household balances, food, debts,
+        // cumulative receipts or unspent city money. Both debits settle atomically.
+        internal bool BeginSeason(string eventId, int buyer, int topup, int units, int cost)
+        {
+            if (!Fresh(eventId) || buyer < 0 || buyer >= till.Length || topup < 0 || units <= 0 || cost <= 0 ||
+                (long)topup + cost > till[buyer] || topup > int.MaxValue - Treasury ||
+                units > int.MaxValue - openingUnits - Inputs) return false;
+            till[buyer] -= topup + cost;
+            SellerCash -= topup + cost;
+            Treasury += topup;
+            ExternalPurchases += cost;
+            Inputs += units;
+            Available += units;
+            stock[buyer] += units;
+            return Record(new Receipt(eventId, null, "Season", -1, units, cost, 0, 0, -1, buyer,
+                treasuryTopup: topup));
+        }
+
         internal bool PayDividend(string eventId, int seller, int home, int amount)
         {
             return PayHousehold(eventId, seller, home, amount, true);
@@ -700,6 +723,7 @@ namespace CivicObserver
             }
             // Replay in posting order. Later receipts cannot finance earlier payments.
             long eaten = 0, unmet = 0, treasury = openingTreasury, bank = openingBank;
+            long externalPurchases = 0;
             var pending = new HashSet<string>(events, StringComparer.Ordinal);
             for (int i = 0; i < receipts.Count; i++)
             {
@@ -713,6 +737,31 @@ namespace CivicObserver
                 // Match each installment to its original posting before replaying cash.
                 var posted = journal[i];
                 if (receipt.Kind != "Gift" && receipt.Kind != "Share" && receipt.Recipient != -1) return false;
+                if (receipt.Kind == "Season" || posted.Kind == "Season")
+                {
+                    int merchant = receipt.Buyer;
+                    int topup = receipt.TreasuryTopup;
+                    if (receipt.Kind != posted.Kind || receipt.EventId != posted.EventId ||
+                        receipt.Credits != posted.Credits || topup != posted.TreasuryTopup ||
+                        receipt.Units != posted.Units || merchant != posted.Buyer ||
+                        merchant < 0 || merchant >= tills.Length || receipt.Seller != -1 ||
+                        receipt.Home != -1 || receipt.OrderId != null || receipt.Loss != 0 ||
+                        receipt.Shortfall != 0 || receipt.Units <= 0 || receipt.Credits <= 0 ||
+                        topup < 0 || treasury + topup > int.MaxValue ||
+                        receipt.Units > int.MaxValue - openingUnits - inputs ||
+                        (long)topup + receipt.Credits > tills[merchant]) return false;
+                    int debit = topup + receipt.Credits;
+                    merchants -= debit;
+                    tills[merchant] -= debit;
+                    netCredits[merchant] -= debit;
+                    treasury += topup;
+                    externalPurchases += receipt.Credits;
+                    inputs += receipt.Units;
+                    shelves[merchant] += receipt.Units;
+                    drawn[merchant] -= receipt.Units;
+                    continue;
+                }
+                if (receipt.TreasuryTopup != 0) return false;
                 if (Transfer(receipt.Kind) || Transfer(posted.Kind))
                 {
                     if (receipt.Kind != posted.Kind || receipt.EventId != posted.EventId ||
@@ -986,6 +1035,7 @@ namespace CivicObserver
                 borrower == bridgeBorrower && creditor == bridgeCreditor && principal == BridgePrincipal &&
                 due == BridgeDue && recovered == BridgeRepaid && loss == BridgeLoss && unlocked == Unlocked &&
                 fee == paidOperatingFee && batchCount == batches && inputs == Inputs &&
+                externalPurchases == ExternalPurchases &&
                 available == Available && units == openingUnits + inputs && reserved == Reserved &&
                 transit == Transit && lost == Lost && eaten == Eaten && unmet == Unmet &&
                 held == Escrow && sellerCash == SellerCash && refunds == Refunded;

@@ -93,12 +93,12 @@ This is an exploratory paired story, chosen after earlier research on verificati
 
 The [viewer guide](../../mod/CivicObserver/README.md#crossing-paths) covers loading the disposable lab, exporting a roster, camera controls and a safe release. Each new load must match the cast by resident name, household size and exact site before linking new entity handles. The application does not transfer identities across unrelated cities.
 
-Build the standalone ledger and optional Windows replay helper from the mod source directory with the Windows Framework C# compiler. The game mod itself uses the separate [build command](../../mod/CivicObserver/Build.cmd).
+Build the standalone ledger and optional Windows replay helper from the mod source directory with the Windows Framework C# compiler. The current helper includes the [Open Doors](2027-01-02-open-doors.md) visit-list reader and still opens the original thirty-day recording. The game mod itself uses the separate [build command](../../mod/CivicObserver/Build.cmd).
 
 ```bat
 csc /nologo /langversion:5 /out:MonthBook.exe FoodLedger.cs Tests\MonthBook.cs
 MonthBook.exe --test
-csc /nologo /langversion:5 /out:MonthReplay.exe MonthStory.cs Launcher\MonthReplay.cs
+csc /nologo /langversion:5 /out:MonthReplay.exe MonthStory.cs VisitPlan.cs Launcher\MonthReplay.cs
 ```
 
 Keep all output in a private working directory outside the repository. Run these commands using the [scenario directory](../../research/crossing_paths/month.py) on the Python path or replace the script names with full paths. Supply the actual location of the ledger executable. The original run used a local wrapper that passed each batch to that executable on Windows. Use a loopback-only Ollama instance with the two pinned models, adding `--port` if necessary. Save the original roster next to the tape and do not reuse an old tape with edited inputs.

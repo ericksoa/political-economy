@@ -43,6 +43,7 @@ namespace CivicObserver
             switch (op)
             {
                 case "audit": return a.Length == 0 && book.Audit();
+                case "season": return a.Length == 3 && book.BeginSeason(id, 0, a[0], a[1], a[2]);
                 case "bus": return a.Length == 1 && book.FundBus(id, 0, a[0]);
                 case "bill": return a.Length == 2 && book.PayBill(id, a[0] - 1, 0, a[1]);
                 case "wage": return a.Length == 2 && book.PayWage(id, 0, a[0] - 1, a[1]);
@@ -116,6 +117,23 @@ namespace CivicObserver
             altered[4] = b.Journal[5];
             altered[5] = b.Journal[4];
             Check(!b.Audit(altered), "premature sharing");
+            foreach (string bad in new[] { "l season 5 10 33", "l season 5 10 0", "l season 1 0 1",
+                "l season 0 2147483646 1", "l season 2147483647 1 1", "l season 1 1" })
+                Check(!month.Apply(bad) && before == month.Snapshot() && b.Audit(), "accepted " + bad);
+            Check(month.Apply("l season 5 10 20") && b.Audit() && !month.Apply("l season 1 1 1") &&
+                month.Snapshot() == "OK 5 10 12 1 1 3" + zeros + zeros + " 1" &&
+                b.Inputs == 10 && b.ExternalPurchases == 20 && b.Wages(0) == 7 && b.Aid(0) == 2,
+                "opening the next month reset prior balances or counters");
+            altered = new List<FoodLedger.Receipt>(b.Journal);
+            altered[9] = new FoodLedger.Receipt("l", null, "Season", -1, 10, 21, 0, 0, -1, 0, treasuryTopup: 4);
+            Check(!b.Audit(altered), "changed split for same merchant debit");
+            Check(month.Apply("m eat 20") && month.Apply("n meal 1 6 4") && month.Apply("o season 0 1 2") &&
+                month.Apply("p audit") && b.ExternalPurchases == 22 && b.Treasury == 1 &&
+                b.Cash(0) == 1 && b.Eaten == 2 && b.Unmet == 1 && b.Stock(0) == 10,
+                "continued trading after replenishment");
+            var overflow = new FoodLedger(new[] { 2 }, new[] { 0 }, new[] { 0 }, int.MaxValue, 0, new int[1]);
+            Check(!overflow.BeginSeason("t", 0, 1, 1, 1) && overflow.Till(0) == 2 &&
+                overflow.ExternalPurchases == 0 && overflow.Audit(), "treasury overflow");
             var full = new FoodLedger(new[] { int.MaxValue }, new[] { 0 }, new[] { 1, int.MaxValue },
                 1, 0, new int[2], false);
             Check(!full.Give("x", 0, 1, 1) && !full.PayBill("y", 0, 0, 1) && !full.FundBus("z", 0, 1) &&

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
@@ -46,20 +47,73 @@ namespace CivicObserver
             return key;
         }
 
-        private static void Bind(string name,string original,string current)
+        private static string Bind(string text,string original,string current)
         {
-            string text = File.ReadAllText(Master(name),Utf8);
-            using (var reader = new StringReader(text)) MonthStory.Parse(reader,original);
-            var lines = new StringBuilder(MonthStory.Header).AppendLine();
+            var lines = new StringBuilder();
             using (var reader = new StringReader(text))
             {
-                reader.ReadLine();
+                lines.AppendLine(reader.ReadLine());
                 string line;
                 while ((line=reader.ReadLine())!=null)
+                {
+                    if (!line.StartsWith(original+"\t",StringComparison.Ordinal))
+                        throw new InvalidDataException("Wrong recording session.");
                     lines.Append(current).AppendLine(line.Substring(original.Length));
+                }
             }
-            using (var reader = new StringReader(lines.ToString())) MonthStory.Parse(reader,current);
-            Write(name,lines.ToString());
+            return lines.ToString();
+        }
+
+        // Read only known recordings. No request files or native visit commands
+        // can travel with this package.
+        private static Dictionary<string,string> ReadPackage()
+        {
+            var files = new Dictionary<string,string>();
+            foreach (string name in new[] { "month.tsv", "film.tsv", "film2.tsv", "visits.tsv" })
+            {
+                var path = Master(name);
+                Guard(path);
+                if ((name=="film2.tsv" || name=="visits.tsv") && !File.Exists(path)) continue;
+                if (new FileInfo(path).Length > 16777216) throw new InvalidDataException("Oversized recording.");
+                files.Add(name,File.ReadAllText(path,Utf8));
+            }
+            return files;
+        }
+
+        private static bool Validate(Dictionary<string,string> files,string[] cast,string token,bool report)
+        {
+            var sites = new string[MonthStory.People+1];
+            for (int i=1; i<cast.Length; i++)
+            {
+                var f = cast[i].Split('\t');
+                if (f.Length!=19 || f[0]!=token || f[2]!=i.ToString() || string.IsNullOrWhiteSpace(f[13]))
+                    throw new InvalidDataException("Invalid cast slot.");
+                sites[i] = f[13];
+            }
+            MonthStory all;
+            using (var reader = new StringReader(files["month.tsv"])) all = MonthStory.Parse(reader,token);
+            if (report) Console.WriteLine("month.tsv  {0} scenes",all.Count);
+            foreach (string name in new[] { "film.tsv", "film2.tsv" })
+            {
+                if (!files.ContainsKey(name)) continue;
+                MonthStory film;
+                using (var reader = new StringReader(files[name])) film = MonthStory.Parse(reader,token);
+                if (film.LastDay > all.LastDay)
+                    throw new InvalidDataException("Film exceeds available timeline.");
+                if (report) Console.WriteLine("{0}  {1} scenes",name,film.Count);
+            }
+            if (files.ContainsKey("visits.tsv"))
+            {
+                List<VisitPlan> visits;
+                using (var reader = new StringReader(files["visits.tsv"])) visits = VisitPlan.Parse(reader,token);
+                foreach (var v in visits)
+                {
+                    if (sites[v.Host]==sites[v.Guest] || !all.Jump(0,v.Cue,0) || !v.Match(all.Current))
+                        throw new InvalidDataException("Visit and recorded invitation differ.");
+                }
+                if (report) Console.WriteLine("visits.tsv  {0} matched invitations",visits.Count);
+            }
+            return all.FirstDayOf(2)!=0;
         }
 
         private static void Wait(string file)
@@ -84,16 +138,16 @@ namespace CivicObserver
                 Guard(root);
                 string[] saved = Cast(Master("cast.tsv"));
                 string old = Token(saved);
-                foreach (var name in new[]{"month.tsv","film.tsv"})
-                    using (var input=new StreamReader(Master(name),Utf8))
-                        Console.WriteLine("{0}  {1} scenes",name,MonthStory.Parse(input,old).Count);
+                var files = ReadPackage();
+                bool continued = Validate(files,saved,old,true);
                 if (test) return 0;
                 if (Process.GetProcessesByName("Cities2").Length!=1)
                     throw new IOException("First open Civic Observer Lab, disable autosave and pause.");
                 Directory.CreateDirectory(root);
                 foreach (var name in new[]{"cast.tsv","roster.tsv","export.request","command.request",
                     "export.status","command.status","position.status"}) Guard(Live(name));
-                if (File.Exists(Live("export.request")) || File.Exists(Live("command.request")))
+                if (File.Exists(Live("export.request")) || File.Exists(Live("command.request")) ||
+                    File.Exists(Live("visit.request")))
                     throw new IOException("Another request is pending.");
                 if (File.Exists(Live("cast.tsv")) && File.ReadAllText(Live("cast.tsv"),Utf8)!=File.ReadAllText(Master("cast.tsv"),Utf8))
                     throw new IOException("A different cast is active. Preserve it before switching.");
@@ -114,13 +168,24 @@ namespace CivicObserver
                         a[2]!=b[2] || a[3]!=b[3] || a[6]!=b[6] || a[13]!=b[13])
                         throw new IOException("A resident link changed.");
                 }
-                Bind("month.tsv",old,current);
-                Bind("film.tsv",old,current);
+                var rebound = new Dictionary<string,string>();
+                foreach (var entry in files) rebound.Add(entry.Key,Bind(entry.Value,old,current));
+                Validate(rebound,fresh,current,false);
+                foreach (var entry in rebound) Write(entry.Key,entry.Value);
                 Write("command.request",current+" OPEN month");
                 Wait("command.request");
                 if (!File.ReadAllText(Live("command.status"),Utf8).StartsWith("OK "+current+" ",StringComparison.Ordinal))
                     throw new IOException("The viewer did not open. Check command.status.");
-                Console.WriteLine("Ready in Civic Observer. Choose Film cut or a resident.");
+                if (continued)
+                {
+                    Write("command.request",current+" MONTH 2");
+                    Wait("command.request");
+                    string[] status = File.ReadAllText(Live("command.status"),Utf8).Split(' ');
+                    if (status.Length<8 || status[0]!="OK" || status[1]!=current || status[3]!="month" ||
+                        MonthStory.Number(status[6],1,MonthStory.MaxDay)<=MonthStory.DaysPerMonth)
+                        throw new IOException("Could not open the second month. Check command.status.");
+                }
+                Console.WriteLine("Ready in Civic Observer. Choose a day, a film or a resident.");
                 return 0;
             }
             catch (Exception ex)

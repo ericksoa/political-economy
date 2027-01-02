@@ -16,6 +16,7 @@ namespace CivicObserver
         internal MonthStory Story { get; private set; }
         internal bool Viewing { get { return Story != null; } }
         internal bool Controls { get; private set; }
+        internal bool SecondFilm { get; private set; }
         internal string Cut { get; private set; }
         internal string Shot { get { return camera.Shot; } }
         internal string Error { get; private set; }
@@ -28,7 +29,7 @@ namespace CivicObserver
             Story = null;
             Roster = null;
             Cut = Error = UserCommand = null;
-            Controls = false;
+            Controls = SecondFilm = false;
             nextPoll = nextPosition = 0;
             reportedCue = 0;
         }
@@ -55,9 +56,30 @@ namespace CivicObserver
                 Story.Person, Controls ? "SHOW" : "HIDE", Shot ?? "Free");
         }
 
+        // The files from a previous launch may still exist. Never offer a stale second cut.
+        private bool HasSecondFilm()
+        {
+            var path = MonthRoster.FileName("film2.tsv");
+            try
+            {
+                if (!MonthRoster.Regular(path) || new FileInfo(path).Length > 16777216) return false;
+                using (var input = new StreamReader(path, MonthRoster.Utf8, false))
+                {
+                    if (input.Peek() == 0xfeff) input.Read();
+                    if (input.ReadLine() != MonthStory.Header) return false;
+                    string row = input.ReadLine();
+                    return row != null && row.StartsWith(Roster.Session+"\t", StringComparison.Ordinal);
+                }
+            }
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+            catch (System.Text.DecoderFallbackException) { return false; }
+        }
+
         private void Open(string name, bool play, double now, World world, ResidentReader reader, NameSystem names)
         {
-            if (name != "film" && name != "month") throw new InvalidDataException("Unknown recording.");
+            if (name != "film" && name != "film2" && name != "month")
+                throw new InvalidDataException("Unknown recording.");
             string path = MonthRoster.FileName(name + ".tsv");
             if (!MonthRoster.Regular(path) || new FileInfo(path).Length > 16777216)
                 throw new InvalidDataException("Missing or oversized recording.");
@@ -74,6 +96,7 @@ namespace CivicObserver
             camera.Release();
             Story = next;
             Cut = name;
+            SecondFilm = HasSecondFilm();
             Controls = !play;
             Story.Play(play, now);
         }
@@ -107,8 +130,13 @@ namespace CivicObserver
                 {
                     case "SEEK": Story.Seek(MonthStory.Number(command[1], 0, Story.Total), now); return;
                     case "DAY":
-                        if (!Story.Jump(MonthStory.Number(command[1], 1, 30), 0, now))
+                        if (!Story.Jump(MonthStory.Number(command[1], 1, MonthStory.MaxDay), 0, now))
                             throw new InvalidDataException("No scene on this day in the selected track.");
+                        return;
+                    case "MONTH":
+                        if (!Story.Jump(Story.FirstDayOf(MonthStory.Number(command[1], 1,
+                            MonthStory.MaxDay / MonthStory.DaysPerMonth)), 0, now))
+                            throw new InvalidDataException("No scene in this month on the selected track.");
                         return;
                     case "CUE":
                         if (!Story.Jump(0, MonthStory.Number(command[1], 1, 10000), now))
@@ -166,6 +194,7 @@ namespace CivicObserver
                 if (fresh != null)
                 {
                     Roster = fresh;
+                    SecondFilm = HasSecondFilm();
                     Status("position.status", Position());
                 }
             }

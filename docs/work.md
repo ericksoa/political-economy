@@ -132,7 +132,11 @@ The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a tar
 
 [Crossing Paths](studies/2027-01-02-crossing-paths.md) linked the same 20 residents for a full month. Two branches shared the first two days and the vote. The bus branch delivered 571 dinners and the meal fund 480, at equal public spending. The [viewer](../mod/CivicObserver/README.md#crossing-paths) follows each resident or plays an edited story inside the lab city. The clock and accounts belong to the scenario.
 
-**Next question.** For #9–11 and #14, [separate travel costs from political framing](studies/2027-01-02-crossing-paths.md#next-question). Repeat with lower travel prices and independently change whether the active policy is named at the second vote.
+[Open Doors](studies/2027-01-02-open-doors.md) carried all 20 lives into a second month. The model chose nine project evenings and 39 material transfers. The new [live controls](native-visit.md) verified two trips and a balanced four-credit gift in the disposable city. No native meal handoff or joint activity was established.
+
+**Next question.** For #9–11 and #14, [test whether the time cost of visiting impedes new friendships](studies/2027-01-02-open-doors.md#next-question). Hold the introductions fixed and vary how much paid work a visit displaces.
+
+**Open policy question.** For #9–11 and #14, [separate travel costs from political framing](studies/2027-01-02-crossing-paths.md#next-question). Repeat with lower travel prices and independently change whether the active policy is named at the second vote.
 
 **Open policy comparison.** For #9–11 and #14, [change who gets funding priority](studies/2027-01-02-mealpolicy-results.md#next-experiment). Compare first come, first served with holding six of twelve credits until the second half and with a lottery. Separate queue position from household identity. Check total deliveries, late access, gains and losses, money spent and whether the ranking survives different queues and monetary units.
 

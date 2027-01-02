@@ -97,13 +97,23 @@ class Accounts:
         self.food = [0] * 21
         self.city, self.till, self.stock = 336, 10000, 680
         self.initial = sum(opening) + self.city + self.till
+        self.units = self.stock
+        self.outflow = 0
         self.ate = self.missed = 0
         self.flows = Counter()
         self.post("open", 336, 680, 10000, *opening)
 
     def post(self, op, *args):
         self.n += 1
-        if op == "bus":
+        if op == "season":
+            topup, new_stock, cost = args
+            check(all(map(amount, args)) and new_stock and cost, "invalid stock order")
+            self.till -= topup + cost
+            self.city += topup
+            self.outflow += cost
+            self.stock += new_stock
+            self.units += new_stock
+        elif op == "bus":
             self.till += 12
             self.city -= 12
             self.flows["bus"] += 12
@@ -138,8 +148,8 @@ class Accounts:
         else:
             check(op in ("open", "audit"), "unknown posting")
         state = [self.city, self.stock, self.till, self.ate, self.missed] + self.money[1:] + self.food[1:]
-        check(all(map(amount, state)) and sum(self.money) + self.till + self.city == self.initial
-              and self.stock + sum(self.food) + self.ate == 680, f"unbalanced receipt {self.n}")
+        check(all(map(amount, state)) and sum(self.money) + self.till + self.city + self.outflow == self.initial
+              and self.stock + sum(self.food) + self.ate == self.units, f"unbalanced receipt {self.n}")
         line = " ".join(map(str, [f"R{self.n}", op, *args]))
         check(self.n <= len(self.rows), f"missing receipt {self.n}")
         match(self.rows[self.n - 1], dict(post=line, state=state), f"receipt {self.n}")
@@ -253,7 +263,7 @@ class Audit:
             return labels[act["choice"]]
 
         chosen, masked = read("", p["inbox"]), None
-        if p["inbox"] and topic in ("opinion", "vote", "answer", "reaction", "courtyard", "review"):
+        if p["inbox"] and topic in ("opinion", "vote", "answer", "reaction", "courtyard", "review", "visit"):
             masked = read("/shadow", "[withheld]")
             self.masked[topic] += 1
             self.flips[topic] += int(masked != chosen)
@@ -277,8 +287,8 @@ class Audit:
                 f"Your friend {other} hopes to {self.p[j]['goal']}. Messages between you, oldest first: "
                 + " ".join(history[-3:]) + "\nWhat to say now: " + brief)
         # The override stopped on day 24 after five overlength replies.
-        # Preserve those attempts. Only this branch can use the amended prompt.
-        limit = 10 if self.data["opposite"] and self.day >= 24 else 5
+        # Preserve those attempts. The continuation starts with the amended cap.
+        limit = 10 if (self.data["opposite"] and self.day >= 24) or self.day > 30 else 5
         for attempt in range(limit):
             if attempt == 5:
                 self.stats["messages_needing_format_repair"] += 1
@@ -355,7 +365,7 @@ class Audit:
             self.say(j, i, "opinion_text", f"Answer in your own words. You favor {topic} Explain in a personal detail.")
             return
 
-        special = self.day in (3, 4, 29, 30)
+        special = self.day in (3, 4, 29, 30, 33, 34, 59, 60)
         menu = {"react": "Talk about what the vote has meant for you."} if special else {}
         if not self.b.food[i] and self.b.money[i] < 12:
             menu["ask"] = "Ask for a supper tonight."
@@ -434,7 +444,7 @@ class Audit:
             action = "meet" if partner else "break"
         else:
             scene = f"Your side shift pays {pay} credits, fare {fare}. "
-            if self.day == 30:
+            if self.day in (30, 60):
                 scene += "The courtyard supper is tonight. If working you cannot attend. "
             scene += "Dinner costs 6. You can work or keep the evening for your own life."
             action = self.choose(i, "shift", scene, {
@@ -467,7 +477,7 @@ class Audit:
         guests = [i for i in SLOTS if shifts[i]["shift"] != "work" and
                   self.choose(i, "courtyard", invitation, menu) == "join"]
         self.event("courtyard", guests=guests)
-        self.stats["guests"] = len(guests)
+        self.stats["guests"] += len(guests)
         # A buyer can become short of cash by buying a plate. Re-evaluate
         # eligibility in seat order using only favors already transferred.
         b = self.b
@@ -486,6 +496,9 @@ class Audit:
                 self.help.append((self.day, self.events, i, j, "plate", b.n))
                 self.say(i, j, "plate_text", "You just paid for your friend's supper. Tell them their plate is ready.")
                 self.say(j, i, "thanks", "They paid for your supper. Reply to them in person at the table.")
+
+    def visits(self, meetings):
+        """Only a continuation can add a visit round."""
 
     def day_end(self, day):
         self.day = day
@@ -507,11 +520,12 @@ class Audit:
                 self.stats["billed"] += due
                 p["arrears"] += due
         meetings = {}
+        self.visits(meetings)
         for i in SLOTS:
             if (i-day) % 4 == 0:
                 self.conversation(i, meetings)
         shifts = {i: self.shift(i, meetings.get(i, 0)) for i in SLOTS}
-        if day == 30:
+        if day in (30, 60):
             self.supper(shifts)
         priority = sorted(SLOTS, key=lambda i: (-self.p[i]["missed"], b.money[i], (i-day) % 20))
         discounts = 3 if self.law == "meals" else 0
@@ -545,13 +559,13 @@ class Audit:
             self.event("evening", i, met, **row, supper=supper, ate=ate, aid=subsidy,
                        wallet=b.money[i], arrears=p["arrears"], missed=p["missed"], work=p["work"],
                        personal=p["time"], evenings=p["evenings"])
-        if day in REFLECTION_DAYS:
+        if day in REFLECTION_DAYS or day-30 in REFLECTION_DAYS:
             for pair in ((1, 20), (3, 2), (8, 9)):
                 i, j = pair if day % 2 else pair[::-1]
                 self.say(i, j, "after", "Tell your friend what happened tonight and how the vote is affecting you. "
                          "Use one specific detail about your evening or your shared history.")
                 self.say(j, i, "reply", "Reply directly to the last message. React to your friend's news, in your own words.")
-        if day == 30:
+        if day in (30, 60):
             self.election(True)
         b.post("audit")
         check(0 <= before-b.city <= (12 if day >= 3 else 0) and b.ate+b.missed == 20*day, "daily limits")
@@ -560,23 +574,27 @@ class Audit:
               pantries=b.food[1:], last=self.events, receipts=b.n), f"day {day}")
 
     def report(self):
-        b, s = self.b, self.stats
         days = len(self.data["days"])
         for day in range(1, days+1):
             self.day_end(day)
+        messages = 10*days + 6*sum(d <= days for d in REFLECTION_DAYS) + 2*self.stats["plate"]
+        return self.finish(messages, 336)
+
+    def finish(self, messages, funding):
+        b, s = self.b, self.stats
+        days = len(self.data["days"])
         match(self.data["people"], {str(i): p for i, p in self.p.items()}, "final profiles")
         match(self.data["polls"], {str(i): b for i, b in self.polls.items()}, "votes")
         match(self.data["model_calls"], [row["id"] for row in self.tape], "call sequence")
         check(self.events == len(self.data["events"]) and self.calls == len(self.tape)
               and b.n == len(b.rows), "extra events, replies or postings")
-        messages = 10*days + 6*sum(d <= days for d in REFLECTION_DAYS) + 2*s["plate"]
         check(s["message"] == messages and all(len(v) % 2 == 0 for v in self.threads.values())
               and s["evening"] == 20*days, "incomplete conversations or evenings")
         owed = sum(p["arrears"] for p in self.p.values())
         check(owed == s["billed"] - s["debt_service"] and b.flows["bill"] == s["fares"]+s["debt_service"]
               and b.flows["wage"] == sum(p["wage"]*p["work"] for p in self.p.values())
-              and b.flows["sales"] == 6*(680-b.stock)
-              and b.flows["bus"]+b.flows["meal_aid"] == 336-b.city, "aggregate flow mismatch")
+              and b.flows["sales"] == 6*(b.units-b.stock)
+              and b.flows["bus"]+b.flows["meal_aid"] == funding-b.city, "aggregate flow mismatch")
         return dict(days=days, receipts=self.b.n, accounts=dict(self.b.flows, remaining=self.b.city,
                     arrears=owed, meals=self.b.ate, unmet=self.b.missed, stock=self.b.stock,
                     till=self.b.till, wallets=sum(self.b.money)), events=s, ballots=self.results,

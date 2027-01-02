@@ -10,6 +10,7 @@ namespace CivicObserver
     {
         internal const string Header = "session\tday\tdurationMs\tchapter\tspeaker\tlistener\tline\tconsequence";
         internal const int People = 20;
+        internal const int DaysPerMonth = 30, MaxDay = 2 * DaysPerMonth;
         internal sealed class Cue
         {
             internal int Row, Day, Duration, Speaker, Listener;
@@ -18,6 +19,8 @@ namespace CivicObserver
 
         private readonly List<Cue> cues = new List<Cue>();
         private readonly List<int> track = new List<int>(), starts = new List<int>();
+        // One-based positions on this resident's track. Zero denotes a day without a scene.
+        private readonly int[] first = new int[MaxDay + 1];
         private int index, offset;
         private double started;
         internal int Total { get; private set; }
@@ -29,6 +32,8 @@ namespace CivicObserver
         internal int Position { get { return index + 1; } }
         internal bool Finished { get { return Elapsed == Total; } }
         internal int Within { get { return Elapsed - starts[index]; } }
+        internal int CurrentMonth { get { return 1 + (Current.Day - 1) / DaysPerMonth; } }
+        internal int LastDay { get { return cues[cues.Count-1].Day; } }
 
         internal static int Number(string s, int low, int high)
         {
@@ -64,7 +69,7 @@ namespace CivicObserver
                     throw new InvalidDataException("Wrong session, fields or length at cue " + row + ".");
                 try
                 {
-                    day = Number(f[1], day, 30);
+                    day = Number(f[1], day, MaxDay);
                     story.cues.Add(new Cue {
                         Row = row, Day = day, Duration = Number(f[2], 1000, 60000),
                         Chapter = Field(f[3], 80, true), Speaker = Number(f[4], 0, People),
@@ -88,6 +93,7 @@ namespace CivicObserver
             if (slot != 0 && !cues.Exists(c => c.Speaker == slot || c.Listener == slot)) return false;
             track.Clear();
             starts.Clear();
+            Array.Clear(first, 0, first.Length);
             Person = slot;
             Total = 0;
             int target = -1;
@@ -98,6 +104,7 @@ namespace CivicObserver
                 if (target < 0 && c.Row >= row) target = Total;
                 track.Add(i);
                 starts.Add(Total);
+                if (first[c.Day] == 0) first[c.Day] = track.Count;
                 Total += c.Duration;
             }
             Seek(Math.Max(0, target), now);
@@ -130,6 +137,12 @@ namespace CivicObserver
 
         internal bool Jump(int day, int row, double now)
         {
+            if (row == 0)
+            {
+                if (!HasDay(day)) return false;
+                Seek(starts[first[day]-1], now);
+                return true;
+            }
             for (int i = 0; i < Count; ++i)
             {
                 var cue = cues[track[i]];
@@ -144,7 +157,15 @@ namespace CivicObserver
             return n < 0 || n >= Count ? null : cues[track[n]];
         }
 
-        internal bool HasDay(int day) { return track.Exists(i => cues[i].Day == day); }
+        internal bool HasDay(int day) { return day >= 1 && day <= MaxDay && first[day] != 0; }
+
+        internal int FirstDayOf(int month)
+        {
+            if (month < 1 || month > MaxDay / DaysPerMonth) return 0;
+            for (int day = (month-1)*DaysPerMonth+1; day <= month*DaysPerMonth; day++)
+                if (HasDay(day)) return day;
+            return 0;
+        }
 
         internal void Step(int delta, double now)
         {

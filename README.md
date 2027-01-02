@@ -6,6 +6,14 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Open Doors
+
+On day 20, a neighbor covered someone else’s dinner. On day 28, they did it again. On day 33 the recipient bought dinner for the original giver.
+
+[The second month](docs/studies/2027-01-02-open-doors.md) continues all 20 residents’ accounts, conversations and relationships. The cast shared 26 more dinners, exchanged 13 cash gifts and made time for nine joint projects. They sent 356 messages, all between people who had already talked in month one.
+
+In a separate live lab session, **Cities II routed two residents to their neighbors’ buildings**. In both cases the traveler and host were present at arrival. A four-credit gift also changed the two actual game balances. The [action guide](docs/native-visit.md) explains the evidence and the limits. These are individually confirmed enactments in the lab. Watching the [60-day timeline](mod/CivicObserver/README.md#crossing-paths) or either private film cannot change the city.
+
 ## The Last Bus Home
 
 Two neighbors go for a walk instead of working late. By the following evening neither has enough for dinner. One eventually sends four credits to the other. Three days later four credits go back the other way.
