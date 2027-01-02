@@ -36,7 +36,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Advice study completed · 2 January 2027 UTC.** On 528 matched presentations where a bad report favored the wrong contract, the supplier made 369 correct choices without advice and 83 after reading the report. The [verification experiment](studies/2027-01-02-advice-results.md) measured what a second opinion added. The model requested more checks at the higher price. Contract choices improved in this subset while the fees made the policy costly across the broader market. Asking whether to verify took 6,144 extra calls across the two fee panels.
 
-The [next study](studies/2027-01-02-advice-results.md#next-experiment) asks whether the model values verification differently when the same price is expressed in other units or deducted directly from the payoffs. The broader five-city question remains open. The original proposal follows.
+**Verification prices completed · 2 January 2027 UTC.** The model chose the more valuable contract in 560 of 1,024 direct questions and all 1,024 questions with the certified calculation. [Letting it buy the calculation](studies/2027-01-02-verifyprice-results.md) raised expected earnings at 0.10 credits and lowered them at one credit in all eight formats. Converting to hundredths changed 2,083 of 6,144 purchase decisions. Asking whether to check used 12,288 calls and 381.477 seconds across both displays.
+
+The [next study](studies/2027-01-02-verifyprice-results.md#next-experiment) asks whether showing the most a second opinion could possibly save can reduce wasted fees while preserving useful checks. The broader five-city question remains open. The original proposal follows.
 
 ## Why ask now?
 

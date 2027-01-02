@@ -124,7 +124,9 @@ The [budget and ballot study](studies/2026-12-30-policy-results.md) tested a tar
 
 [Bad advice and paid verification](studies/2027-01-02-advice-results.md) covered 13,392 local calls. The model resisted 83 of 528 misleading forecasts. Optional verification at 0.10 credits raised correct choices to 390. At one credit it raised them to 454, but only 73 purchases repaid that fee in expectation. The [sensitivity analysis](../research/advice_frequency.py) lets readers vary the share of faulty reports without changing recorded behavior.
 
-**Next test.** For #9–11 and #14, [investigate the price reversal](studies/2027-01-02-advice-results.md#next-experiment) with fresh cases. Vary fees across a ladder and show the same costs in different units. Hold quality fixed and test scaling all payoffs, reversing the options and showing the fee as a deduction from each payout. Measure how often buying corrects a mistake, what it costs and how the change affects meals and income.
+[The price of checking](studies/2027-01-02-verifyprice-results.md) covered 14,416 local requests after a [documented restart](studies/2027-01-02-verifyprice-amendment.md). At 0.10 and 1.00 credits purchases fell from 106 to 89 in the main comparison. Converting to hundredths gave 151 and 182. At the two highest prices the supplier paid for 1,833 checks across 4,096 offers even though no correction could recover the fee.
+
+**Next test.** For #9–11 and #14, [show what a check can possibly save](studies/2027-01-02-verifyprice-results.md#next-experiment). On fresh records, change the possible gain while keeping the price fixed. Compare a stated upper limit with ordinary instructions, a neutral sentence and a rule that declines fees at or above that limit. Measure wasted fees, profitable checks missed, supplier income, meals, choice stability across units and model cost.
 
 The [checkout replay](../receipt-replay.html) shows earlier observations. For #4 and #13 the [Census check](qwi-coverage.md) established row and status coverage only. The labor outcomes remain held back.
 

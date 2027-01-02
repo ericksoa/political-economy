@@ -6,6 +6,16 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## Is one credit the same as 100 hundredths?
+
+A supplier can pay to double-check a forecast before selling its last meal. Raise the price of checking from 0.10 credits to one credit and the AI bought **106 checks, then 89**, out of 256 offers at each price. Write the same amounts in hundredths and purchases went the other way, **from 151 to 182**.
+
+[We tested eight ways of showing the prices](docs/studies/2027-01-02-verifyprice-results.md). Four produced an increase and four a decrease. In the main comparison, 38 of the 89 one-credit checks corrected a bad choice. **Only one earned back its fee** in expected supplier income. These were local model decisions on fictional offers outside Cities II.
+
+![How often the supplier paid for verification at six prices under eight displays](docs/studies/verifyprice.svg)
+
+[Follow Greenmoor’s last sale](docs/studies/2027-01-02-verifyprice-results.md#one-sale-at-greenmoor) or run `python3 -B research/verifyprice_results.py --block 7 --prompts` and repeat with `--unit hundredths`. [Next we’ll test whether showing the most a check could save helps suppliers avoid overpaying.](docs/studies/2027-01-02-verifyprice-results.md#next-experiment)
+
 ## Would an AI supplier challenge bad advice?
 
 The supplier saw six receipts and knew the market rule. When a faulty forecast favored the worse contract, it chose correctly in **83 of 528** matched cases. On those same cases it got 369 right without a report and 521 right with an accurate one.
@@ -14,7 +24,7 @@ A second opinion helped, but the price response surprised us. Raising the fee fr
 
 ![How accurate advice, misleading advice and paid checks affected contract choices](docs/studies/advice.svg)
 
-Run `python3 -B research/advice_results.py --block 1 --process fixed --history FFFFPP --source other --prompts` to inspect one price reversal. These local model choices used fictional accounts outside Cities II. [Next we’ll test whether the wording and units of the price explain the reversal.](docs/studies/2027-01-02-advice-results.md#next-experiment)
+Run `python3 -B research/advice_results.py --block 1 --process fixed --history FFFFPP --source other --prompts` to inspect one price reversal. These local model choices used fictional accounts outside Cities II. The [six-price follow-up](docs/studies/2027-01-02-verifyprice-results.md) found that the direction depended on how the amounts were shown.
 
 ## When should a failed payment change your mind?
 
