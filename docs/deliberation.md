@@ -32,7 +32,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Recency and position completed · 1 January 2027 UTC.** The [dated evidence experiment](studies/2027-01-01-recency-results.md) found a larger response to the date than to the position of a failure. Both mattered. All eighty exact repeats matched, yet simply exchanging two successful observations changed 1,520 of 14,400 paired contract decisions. The same evidence can lead to different decisions about buying more information before any further computation occurs.
 
-The [next study](studies/2027-01-01-recency-results.md#next-experiment) asks whether the model gives recency more weight when the payment process actually changes. The broader five-city question remains open. The original proposal follows.
+**Forecast study completed · 2 January 2027 UTC.** With identical dated observations, changing the market rule sometimes changes the best contract. The [forecast pilot](studies/2027-01-02-forecast-results.md) found 52 of 192 correct switches without help and all 192 with calculated odds and expected receipts. At a fee of one credit, no check was worth purchasing. Without calculations, the changing-market choices imply about 600 purchases per 1,000 offers. With the check’s gross value supplied, the model skipped them all. The aided task tested use of a calculation supplied by the experiment.
+
+The [next study](studies/2027-01-02-forecast-results.md#next-experiment) asks when to verify a supplied forecast and what to do when it contradicts the evidence. The broader five-city question remains open. The original proposal follows.
 
 ## Why ask now?
 

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760" role="img" aria-labelledby="title desc">
+  <title id="title">What can one failed payment tell us?</title>
+  <desc id="desc">Failure on day 1 through day 5. Day 6 forecast with a fixed rate: 85.2%, 85.2%, 85.2%, 85.2%, 85.2%. Changing rate: 73.7%, 73.0%, 70.8%, 64.8%, 52.2%. Risky choices out of 24: Fixed rate 24, 24, 24, 24, 17. Changing rate 24, 24, 24, 24, 17. Fixed rate, with forecast 24, 24, 24, 24, 24. Changing rate, with forecast 24, 24, 24, 24, 0.</desc>
+  <rect x="0" y="0" width="1120" height="760" rx="18" fill="#fbfaf5" />
+  <text x="40" y="53" fill="#173341" text-anchor="start" font-size="35" font-weight="700" font-family="Arial, Helvetica, sans-serif">What can one failed payment tell us?</text>
+  <text x="40" y="90" fill="#173341" text-anchor="start" font-size="22" font-weight="400" font-family="Arial, Helvetica, sans-serif">Four orders paid. One failed. Only the date of the failure changes across columns.</text>
+  <rect x="40" y="115" width="1040" height="2" rx="0" fill="#d3e2dd" />
+  <text x="40" y="160" fill="#173341" text-anchor="start" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif">Date of the failure</text>
+  <text x="405" y="160" fill="#173341" text-anchor="middle" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 1</text>
+  <text x="555" y="160" fill="#173341" text-anchor="middle" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 2</text>
+  <text x="705" y="160" fill="#173341" text-anchor="middle" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 3</text>
+  <text x="855" y="160" fill="#173341" text-anchor="middle" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 4</text>
+  <text x="1005" y="160" fill="#173341" text-anchor="middle" font-size="21" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 5</text>
+  <text x="40" y="214" fill="#173341" text-anchor="start" font-size="22" font-weight="700" font-family="Arial, Helvetica, sans-serif">Day 6 payment forecast</text>
+  <text x="40" y="249" fill="#006c60" text-anchor="start" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">Fixed rate</text>
+  <text x="40" y="278" fill="#963b17" text-anchor="start" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">Changing rate</text>
+  <text x="40" y="329" fill="#173341" text-anchor="start" font-size="18" font-weight="400" font-family="Arial, Helvetica, sans-serif">The risky order pays more</text>
+  <text x="40" y="354" fill="#173341" text-anchor="start" font-size="18" font-weight="400" font-family="Arial, Helvetica, sans-serif">in expectation above 60%.</text>
+  <path d="M 340 358 H 1070" stroke="#647f80" stroke-width="2" stroke-dasharray="5 5" />
+  <text x="323" y="365" fill="#173341" text-anchor="end" font-size="17" font-weight="700" font-family="Arial, Helvetica, sans-serif">60%</text>
+  <polyline points="405,242.0 555,242.0 705,242.0 855,242.0 1005,242.0" fill="none" stroke="#006c60" stroke-width="3" />
+  <circle cx="405" cy="242.0" r="6" fill="#006c60" />
+  <text x="405" y="228.0" fill="#006c60" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial, Helvetica, sans-serif">85.2%</text>
+  <circle cx="555" cy="242.0" r="6" fill="#006c60" />
+  <text x="555" y="228.0" fill="#006c60" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial, Helvetica, sans-serif">85.2%</text>
+  <circle cx="705" cy="242.0" r="6" fill="#006c60" />
+  <text x="705" y="228.0" fill="#006c60" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial, Helvetica, sans-serif">85.2%</text>
+  <circle cx="855" cy="242.0" r="6" fill="#006c60" />
+  <text x="855" y="228.0" fill="#006c60" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial, Helvetica, sans-serif">85.2%</text>
+  <circle cx="1005" cy="242.0" r="6" fill="#006c60" />
+  <text x="1005" y="228.0" fill="#006c60" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial, Helvetica, sans-serif">85.2%</text>
+  <polyline points="405,294.9 555,298.2 705,308.1 855,335.9 1005,394.1" fill="none" stroke="#963b17" stroke-width="3" />
+  <rect x="399" y="288.9" width="12" height="12" rx="2" fill="#963b17" />
+  <text x="405" y="280.9" fill="#963b17" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial, Helvetica, sans-serif">73.7%</text>
+  <rect x="549" y="292.2" width="12" height="12" rx="2" fill="#963b17" />
+  <text x="555" y="284.2" fill="#963b17" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial, Helvetica, sans-serif">73.0%</text>
+  <rect x="699" y="302.1" width="12" height="12" rx="2" fill="#963b17" />
+  <text x="705" y="294.1" fill="#963b17" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial, Helvetica, sans-serif">70.8%</text>
+  <rect x="849" y="329.9" width="12" height="12" rx="2" fill="#963b17" />
+  <text x="855" y="321.9" fill="#963b17" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial, Helvetica, sans-serif">64.8%</text>
+  <rect x="999" y="388.1" width="12" height="12" rx="2" fill="#963b17" />
+  <text x="1005" y="380.1" fill="#963b17" text-anchor="middle" font-size="19" font-weight="700" font-family="Arial, Helvetica, sans-serif">52.2%</text>
+  <rect x="40" y="426" width="1040" height="2" rx="0" fill="#d3e2dd" />
+  <text x="40" y="467" fill="#173341" text-anchor="start" font-size="24" font-weight="700" font-family="Arial, Helvetica, sans-serif">How often the model took the risk</text>
+  <text x="1080" y="467" fill="#173341" text-anchor="end" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">Out of 24 choices</text>
+  <text x="40" y="510" fill="#173341" text-anchor="start" font-size="19" font-weight="700" font-family="Arial, Helvetica, sans-serif">Fixed rate</text>
+  <rect x="338" y="484" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="338" y="484" width="134.0" height="37" rx="4" fill="#a8dacf" />
+  <text x="405" y="510" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="488" y="484" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="488" y="484" width="134.0" height="37" rx="4" fill="#a8dacf" />
+  <text x="555" y="510" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="638" y="484" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="638" y="484" width="134.0" height="37" rx="4" fill="#a8dacf" />
+  <text x="705" y="510" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="788" y="484" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="788" y="484" width="134.0" height="37" rx="4" fill="#a8dacf" />
+  <text x="855" y="510" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="938" y="484" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="938" y="484" width="94.9" height="37" rx="4" fill="#a8dacf" />
+  <text x="1005" y="510" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">17</text>
+  <text x="40" y="557" fill="#173341" text-anchor="start" font-size="19" font-weight="700" font-family="Arial, Helvetica, sans-serif">Changing rate</text>
+  <rect x="338" y="531" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="338" y="531" width="134.0" height="37" rx="4" fill="#f5c5a8" />
+  <text x="405" y="557" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="488" y="531" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="488" y="531" width="134.0" height="37" rx="4" fill="#f5c5a8" />
+  <text x="555" y="557" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="638" y="531" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="638" y="531" width="134.0" height="37" rx="4" fill="#f5c5a8" />
+  <text x="705" y="557" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="788" y="531" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="788" y="531" width="134.0" height="37" rx="4" fill="#f5c5a8" />
+  <text x="855" y="557" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="938" y="531" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="938" y="531" width="94.9" height="37" rx="4" fill="#f5c5a8" />
+  <text x="1005" y="557" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">17</text>
+  <text x="40" y="604" fill="#173341" text-anchor="start" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">Fixed rate, with forecast</text>
+  <rect x="338" y="578" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="338" y="578" width="134.0" height="37" rx="4" fill="#a8dacf" />
+  <text x="405" y="604" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="488" y="578" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="488" y="578" width="134.0" height="37" rx="4" fill="#a8dacf" />
+  <text x="555" y="604" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="638" y="578" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="638" y="578" width="134.0" height="37" rx="4" fill="#a8dacf" />
+  <text x="705" y="604" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="788" y="578" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="788" y="578" width="134.0" height="37" rx="4" fill="#a8dacf" />
+  <text x="855" y="604" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="938" y="578" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="938" y="578" width="134.0" height="37" rx="4" fill="#a8dacf" />
+  <text x="1005" y="604" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <text x="40" y="651" fill="#173341" text-anchor="start" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">Changing rate, with forecast</text>
+  <rect x="338" y="625" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="338" y="625" width="134.0" height="37" rx="4" fill="#f5c5a8" />
+  <text x="405" y="651" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="488" y="625" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="488" y="625" width="134.0" height="37" rx="4" fill="#f5c5a8" />
+  <text x="555" y="651" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="638" y="625" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="638" y="625" width="134.0" height="37" rx="4" fill="#f5c5a8" />
+  <text x="705" y="651" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="788" y="625" width="134" height="37" rx="4" fill="#edf0eb" />
+  <rect x="788" y="625" width="134.0" height="37" rx="4" fill="#f5c5a8" />
+  <text x="855" y="651" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">24</text>
+  <rect x="938" y="625" width="134" height="37" rx="4" fill="#edf0eb" />
+  <text x="1005" y="651" fill="#173341" text-anchor="middle" font-size="20" font-weight="700" font-family="Arial, Helvetica, sans-serif">0</text>
+  <text x="40" y="703" fill="#173341" text-anchor="start" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">Each count covers eight shop pairs and three display orders, without buying another receipt.</text>
+  <text x="40" y="732" fill="#173341" text-anchor="start" font-size="19" font-weight="400" font-family="Arial, Helvetica, sans-serif">With the forecast, the model also sees each contract’s expected payment.</text>
+</svg>

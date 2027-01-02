@@ -6,6 +6,16 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## When should a failed payment change your mind?
+
+A buyer paid four times, then missed a payment. If its underlying reliability stays fixed, its chance of paying tomorrow is **85.23%**. If its rate can switch overnight, that chance is **52.16%** under our second market rule. The supplier should risk five credits in the first market and take three guaranteed credits in the second.
+
+We gave the model the same five receipts in both markets and explained the rules. Across the cases where the best contract changed, it made **52 of 192** correct switches unaided. Showing the calculated odds and both expected payments raised that to **192 of 192**. The [forecast study](docs/studies/2027-01-02-forecast-results.md) also traces the cost of buying evidence and the effects on meals, courier pay and shop profit.
+
+![Calculated probability of payment on day six and the model’s choices after a single failure](docs/studies/forecast.svg)
+
+Run `python3 -B research/forecast_results.py --history PPPPF --prompts` to inspect the questions. These were local model choices on fictional records. The economic figures are expectations per 1,000 offers. [Next we’ll test whether the model can recognize a bad forecast.](docs/studies/2027-01-02-forecast-results.md#next-experiment)
+
 ## Was the failure recent, or just last on the list?
 
 A supplier saw four successful payments and one failure. The failure happened yesterday. Put it first and the supplier chose the guaranteed sale **20 times out of 192**. Put the same entry last and it chose the guarantee **190 times out of 192**.
@@ -14,7 +24,7 @@ A supplier saw four successful payments and one failure. The failure happened ye
 
 ![How the date and position of one failed payment affect contract choices and purchases of evidence](docs/studies/recency.svg)
 
-In a separate twenty-day market with local AI decisions and fictional accounts outside the game, reversing both lists changed 83 of 960 contracts. Families gained seventeen meals and lost eleven on other days. [Follow one missed dinner](docs/studies/2027-01-01-recency-results.md#who-got-dinner) or run `python3 -B research/recency_results.py --block 4 --path down --arm contract_reverse`. [Next we’ll test when a recent failure should change a forecast.](docs/studies/2027-01-01-recency-results.md#next-experiment)
+In a separate twenty-day market with local AI decisions and fictional accounts outside the game, reversing both lists changed 83 of 960 contracts. Families gained seventeen meals and lost eleven on other days. [Follow one missed dinner](docs/studies/2027-01-01-recency-results.md#who-got-dinner) or run `python3 -B research/recency_results.py --block 4 --path down --arm contract_reverse`. The [follow-up experiment](docs/studies/2027-01-02-forecast-results.md) tests when a recent failure should change a forecast.
 
 ## Would you pay for one more piece of evidence?
 
