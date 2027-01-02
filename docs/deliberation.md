@@ -38,7 +38,9 @@ We propose measuring **when additional computation changes a decision, what it c
 
 **Verification prices completed · 2 January 2027 UTC.** The model chose the more valuable contract in 560 of 1,024 direct questions and all 1,024 questions with the certified calculation. [Letting it buy the calculation](studies/2027-01-02-verifyprice-results.md) raised expected earnings at 0.10 credits and lowered them at one credit in all eight formats. Converting to hundredths changed 2,083 of 6,144 purchase decisions. Asking whether to check used 12,288 calls and 381.477 seconds across both displays.
 
-The [next study](studies/2027-01-02-verifyprice-results.md#next-experiment) asks whether showing the most a second opinion could possibly save can reduce wasted fees while preserving useful checks. The broader five-city question remains open. The original proposal follows.
+**Verification limits completed · 2 January 2027 UTC.** In [the check limit experiment](studies/2027-01-02-checklimit-results.md), the warning reduced purchases that could never cover the fee and raised expected supplier income. It also lost two profitable checks on balance and reduced expected deliveries by 24.53 meals compared with a neutral reminder. The automatic rule would have bypassed 1,280 verification questions representing 39.247 seconds of recorded work. This measures the cost of buying outside information. The model’s internal deliberation remains unmeasured.
+
+The [next study](studies/2027-01-02-checklimit-results.md#next-experiment) asks whether limited public funds deliver more meals when spent on checking forecasts or rewarding delivery. The broader five-city question remains open. The original proposal follows.
 
 ## Why ask now?
 

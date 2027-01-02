@@ -6,6 +6,16 @@ Todd Martin asked for 44 to write a demand forecast. The firm agreed. He turned 
 
 [Follow the project’s history](docs/history.md) from the first paper factory to live city experiments, including failed predictions and the evidence behind each change.
 
+## When saving money costs a meal
+
+A shop could pay one credit to check a forecast. We told it that even a perfect correction could save at most 0.90. It skipped the check. The shop came out ahead, but the family’s chance of receiving its meal **fell from 100% to 52%**.
+
+[Across 2,560 matched offers](docs/studies/2027-01-02-checklimit-results.md), showing that limit cut purchases that could never pay off from 524 to 274 compared with a neutral reminder. Suppliers earned 392.43 more expected credits. Families received 24.53 fewer expected meals. **The intervention missed our test** because it also lost two profitable checks on balance.
+
+![Verification choices, income and meals with plain wording, a neutral sentence, a stated limit and an automatic rule](docs/studies/checklimit.svg)
+
+[Follow Stonepine’s order](docs/studies/2027-01-02-checklimit-results.md#a-meal-at-stonepine) or run `python3 -B research/checklimit_results.py --block 1 --process switch --price 100 --menu 10 --unit hundredths --prompts`. These are local AI decisions on fictional orders outside Cities II. [Our next question](docs/studies/2027-01-02-checklimit-results.md#next-experiment) is whether a city should subsidize better forecasts or reward meals that arrive.
+
 ## Is one credit the same as 100 hundredths?
 
 A supplier can pay to double-check a forecast before selling its last meal. Raise the price of checking from 0.10 credits to one credit and the AI bought **106 checks, then 89**, out of 256 offers at each price. Write the same amounts in hundredths and purchases went the other way, **from 151 to 182**.
@@ -14,7 +24,7 @@ A supplier can pay to double-check a forecast before selling its last meal. Rais
 
 ![How often the supplier paid for verification at six prices under eight displays](docs/studies/verifyprice.svg)
 
-[Follow Greenmoor’s last sale](docs/studies/2027-01-02-verifyprice-results.md#one-sale-at-greenmoor) or run `python3 -B research/verifyprice_results.py --block 7 --prompts` and repeat with `--unit hundredths`. [Next we’ll test whether showing the most a check could save helps suppliers avoid overpaying.](docs/studies/2027-01-02-verifyprice-results.md#next-experiment)
+[Follow Greenmoor’s last sale](docs/studies/2027-01-02-verifyprice-results.md#one-sale-at-greenmoor) or run `python3 -B research/verifyprice_results.py --block 7 --prompts` and repeat with `--unit hundredths`. The [follow-up](docs/studies/2027-01-02-checklimit-results.md) tested a warning about the most a check could save.
 
 ## Would an AI supplier challenge bad advice?
 
