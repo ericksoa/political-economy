@@ -33,6 +33,7 @@ namespace CivicObserver
         private const string Advice = "085229596e56b40bc5de14533e78e1bd73c27dc090fa2531462b38c89867f4b7";
         private const string VerifyPrice = "a17a10b00f57130244d7c295b32916993e8c42287119ae91717aa9b882aa7723";
         private const string CheckLimit = "523ca88ef15ee3d7457248e844541cdfbbb2679de54b4370f427803cbe5ee99e";
+        private const string MealPolicy = "f6b44808de6d51fc8cbabe09e227350fa3b8a3d9408358e447730fe540985ed4";
         private static int count;
         private static string Digest(byte[] bytes)
         {
@@ -234,11 +235,11 @@ namespace CivicObserver
             bool outsideStudy = digest == Outside || digest == Wording;
             bool graceStudy = digest == Grace;
             bool historyStudy = digest == History || digest == Refresh || digest == Reputation;
-            bool trustStudy = digest == Trust || historyStudy || digest == Adaptive || digest == Curiosity || digest == Recency || digest == Forecast || digest == Advice || digest == VerifyPrice || digest == CheckLimit;
+            bool trustStudy = digest == Trust || historyStudy || digest == Adaptive || digest == Curiosity || digest == Recency || digest == Forecast || digest == Advice || digest == VerifyPrice || digest == CheckLimit || digest == MealPolicy;
             if (!trustStudy && !outsideStudy && !graceStudy && !reofferStudy && !clockStudy && !subsidyStudy && !identityStudy && !rolesStudy && !pairingStudy &&
                 !bargainStudy && digest != Plan) return 3;
             var lines = Encoding.ASCII.GetString(bytes).TrimEnd('\n').Split('\n');
-            int expected = digest == CheckLimit ? 8784 : digest == VerifyPrice ? 14416 : digest == Advice ? 13392 : digest == Forecast ? 15440 : digest == Recency ? 19360 : digest == Curiosity ? 23424 : digest == Adaptive ? 11520 : digest == Reputation ? 9216 : digest == Refresh ? 1280 : digest == Trust ? 2800 : digest == History ? 3200 :
+            int expected = digest == MealPolicy ? 9296 : digest == CheckLimit ? 8784 : digest == VerifyPrice ? 14416 : digest == Advice ? 13392 : digest == Forecast ? 15440 : digest == Recency ? 19360 : digest == Curiosity ? 23424 : digest == Adaptive ? 11520 : digest == Reputation ? 9216 : digest == Refresh ? 1280 : digest == Trust ? 2800 : digest == History ? 3200 :
                 digest == Wording ? 1120 : outsideStudy ? 1820 : graceStudy ? 444 : reofferStudy ? 13824 :
                 bargainStudy ? 2304 : pairingStudy ? 6144 :
                 identityStudy ? 4576 : rolesStudy ? 5256 : subsidyStudy ? 3504 : clockStudy ? 432 : 3126;
@@ -249,12 +250,12 @@ namespace CivicObserver
                 log.AutoFlush = true;
                 log.WriteLine("index,slot,labels,text_sha256,status,pick,scores,ms,input,output");
                 var run = Stopwatch.StartNew();
-                if (digest == Forecast || digest == Advice || digest == VerifyPrice || digest == CheckLimit)
+                if (digest == Forecast || digest == Advice || digest == VerifyPrice || digest == CheckLimit || digest == MealPolicy)
                 {
                     // Score every contingent choice separately. The offline ledger
                     // follows only the branch selected by the purchase decision.
                     for (int i = 0; i < lines.Length; ++i) Ask(lines, i, log);
-                    Console.WriteLine("{0} {1} requests in {2} ms", digest == CheckLimit ? "CheckLimit" : digest == VerifyPrice ? "VerifyPrice" : digest == Advice ? "Advice" : "Forecast", count, run.ElapsedMilliseconds);
+                    Console.WriteLine("{0} {1} requests in {2} ms", digest == MealPolicy ? "MealPolicy" : digest == CheckLimit ? "CheckLimit" : digest == VerifyPrice ? "VerifyPrice" : digest == Advice ? "Advice" : "Forecast", count, run.ElapsedMilliseconds);
                     return 0;
                 }
                 if (digest == Recency)
